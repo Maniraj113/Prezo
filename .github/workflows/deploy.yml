@@ -1,4 +1,4 @@
-name: Deploy to Cloud Run
+name: Deploy Prezo to Cloud Run
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   test-and-deploy:
-    name: Test and Deploy to Cloud Run
+    name: Test and Deploy Prezo
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -42,11 +42,12 @@ jobs:
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
 
-      - name: Deploy via Cloud Build
+      - name: Deploy Prezo via Cloud Build
         if: ${{ env.GCP_SA_KEY != '' }}
         run: |
           gcloud builds submit \
             --config=cloudbuild.yaml \
-            --project=meu-amor-prod-2026
+            --project=meu-amor-prod-2026 \
+            --substitutions=_IMAGE_NAME=asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app,_SERVICE_NAME=prezo-app,_REGION=asia-south1
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
