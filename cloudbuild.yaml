@@ -1,4 +1,5 @@
 steps:
+  # 1. Build Docker image
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'build'
@@ -16,6 +17,36 @@ steps:
       - '${_IMAGE_NAME}'
       - '.'
 
-images:
+  # 2. Push Docker image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_IMAGE_NAME}'
 
+  # 3. Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE_NAME}'
+      - '--image'
+      - '${_IMAGE_NAME}'
+      - '--region'
+      - '${_REGION}'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+
+substitutions:
+  _IMAGE_NAME: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/meu-amor-app-qa'
+  _SERVICE_NAME: 'meu-amor-app-qa'
+  _REGION: 'asia-south1'
+  _SUPABASE_URL: 'https://qmhmpsxxnioyikxforei.supabase.co'
+  _SUPABASE_KEY: 'sb_publishable_gJq1cbJhN91UalMR5ZJPTw_KGfS0FJn'
+  _POSTHOG_KEY: 'phc_CXENh6AymvoWrFNouXqTwZmV5DTqJKaQ54H9McnnNxiJ'
+  _POSTHOG_HOST: 'https://us.i.posthog.com'
+  _ALLOW_DEV_LOGIN: 'true'
+
+images:
   - '${_IMAGE_NAME}'
