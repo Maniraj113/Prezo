@@ -14,6 +14,8 @@ npm run dev
 Checks: `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Database
-`db/schema.sql` is the schema; `db/migrations/` are the incremental scripts. Load into a NEW Supabase project, never an existing customer database.
+- **Prototype (use this):** `db/alloydb/` has a lean 10-table schema, synthetic demo data and a check script. Plain PostgreSQL, so it also runs on AlloyDB Express. Run in order: `01_schema.sql`, `02_seed.sql`, `03_verify.sql`. Antigravity prompt: `db/alloydb/ANTIGRAVITY_PROMPT.md`. Rebuild the data with `node db/seed/generate_seed.mjs`.
+- **Legacy:** `db/schema.sql` and `db/migrations/` are the full Supabase schema of the original app. The existing screens use it. Keep for reference.
+- The existing screens talk to Supabase through `supabase-js`. They do not read AlloyDB. New Prezo AI screens read the prototype schema through server code in `src/ai/`.
 
 © 2026 Tetraedge Tech. All rights reserved.
