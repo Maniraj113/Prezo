@@ -181,7 +181,7 @@ BEGIN
     GROUP BY v.doctor_id
   ),
   lv AS (   -- last visit by anyone, all time
-    SELECT v.doctor_id, max(v.visit_date) AS last_visit
+    SELECT v.doctor_id, max(v.visit_date)::timestamptz AS last_visit
     FROM public.visits v
     WHERE v.tenant_id = p_tenant_id AND v.doctor_id IN (SELECT id FROM d0)
     GROUP BY v.doctor_id
@@ -1021,7 +1021,7 @@ AS $$
   v AS (
     SELECT v.doctor_id, count(*) FILTER (WHERE v.rep_id = p_rep_id)::int AS rep_calls,
            count(*) FILTER (WHERE v.rep_id <> p_rep_id)::int AS mgr_calls, count(*)::int AS total,
-           bool_or(v.committed) AS committed_visit, max(v.visit_date) AS last_visit
+           bool_or(v.committed) AS committed_visit, max(v.visit_date)::timestamptz AS last_visit
     FROM public.visits v
     WHERE v.tenant_id = p_tenant_id AND v.doctor_id IN (SELECT id FROM docs)
       AND (p_tf_start IS NULL OR v.visit_date >= p_tf_start) AND (p_tf_end IS NULL OR v.visit_date <= p_tf_end)

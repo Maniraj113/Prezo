@@ -4,6 +4,14 @@ steps:
     args:
       - 'build'
       - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_POSTHOG_KEY=${_POSTHOG_KEY}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_POSTHOG_HOST=${_POSTHOG_HOST}'
+      - '--build-arg'
       - 'NEXT_PUBLIC_ALLOW_DEV_LOGIN=${_ALLOW_DEV_LOGIN}'
       - '-t'
       - '${_IMAGE_NAME}'
@@ -30,12 +38,16 @@ steps:
       - 'managed'
       - '--allow-unauthenticated'
       - '--set-env-vars'
-      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true'
+      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL},NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY},SUPABASE_SERVICE_KEY=${_SUPABASE_KEY}'
 
 substitutions:
   _IMAGE_NAME: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app'
   _SERVICE_NAME: 'prezo-app'
   _REGION: 'asia-south1'
+  _SUPABASE_URL: 'https://prezo-postgrest-1093797978925.asia-south1.run.app'
+  _SUPABASE_KEY: 'prezo-alloydb-anon-key-2026'
+  _POSTHOG_KEY: 'phc_CXENh6AymvoWrFNouXqTwZmV5DTqJKaQ54H9McnnNxiJ'
+  _POSTHOG_HOST: 'https://us.i.posthog.com'
   _ALLOW_DEV_LOGIN: 'true'
   _ALLOYDB_HOST: '8.231.89.226'
 

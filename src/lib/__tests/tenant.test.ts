@@ -5,8 +5,8 @@ import { DEFAULT_TENANT_CONFIG, getTenantDivisions, getDefaultDivision, isValidD
 describe('Universal Tenant Configuration Suite (TEN-02)', () => {
   it('resolves default tenant configuration correctly', () => {
     expect(DEFAULT_TENANT_CONFIG).toBeDefined()
-    expect(DEFAULT_TENANT_CONFIG.branding.slug).toBe('meu-amor')
-    expect(DEFAULT_TENANT_CONFIG.branding.name).toBe('Meu Amor')
+    expect(DEFAULT_TENANT_CONFIG.branding.slug).toBe('prezo')
+    expect(DEFAULT_TENANT_CONFIG.branding.name).toBe('Prezo')
     expect(DEFAULT_TENANT_CONFIG.settings.defaultDivision).toBe('Beta')
   })
 

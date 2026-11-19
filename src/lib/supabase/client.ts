@@ -5,6 +5,20 @@ import type { Database } from '@/types/database'
 
 let supabase: ReturnType<typeof createBrowserClient<Database>> | null = null
 
+const customDbFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const isPostgrest = url.includes('prezo-postgrest') || url.includes('postgrest')
+  const newUrl = isPostgrest ? url.replace('/rest/v1/', '/') : url
+
+  const headers = new Headers(init?.headers)
+  if (isPostgrest) {
+    headers.delete('Authorization')
+    headers.delete('apikey')
+  }
+
+  return fetch(newUrl, { ...init, headers })
+}
+
 export function createClient() {
   if (supabase) return supabase
 
@@ -19,6 +33,7 @@ export function createClient() {
     supabaseUrl,
     supabaseAnonKey,
     {
+      global: { fetch: customDbFetch },
       cookieOptions: {
         maxAge: 60 * 60 * 24 * 30, // 30 days
         path: '/',

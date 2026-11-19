@@ -7,20 +7,29 @@ import { createClient as createJSClient } from '@supabase/supabase-js'
 import { DEV_AUTH_COOKIE_NAME, isDevAuthEnabled, verifyDevToken } from '@/lib/dev-auth'
 
 /**
- * DB_TIMING=1 logs every database call with its duration, e.g.
- *   [db] 212ms GET doctors?select=id,name…
- * Use it to see which calls are slow or run one after another. Off by default.
+ * Custom fetch wrapper:
+ * 1. PostgREST adapter: rewrites /rest/v1/ -> / and strips Auth/apikey for direct AlloyDB PostgREST
+ * 2. Optional DB_TIMING=1 telemetry
  */
-const timedFetch: typeof fetch | undefined = process.env.DB_TIMING === '1'
-  ? async (input, init) => {
-      const t0 = performance.now()
-      const res = await fetch(input, init)
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-      const path = url.replace(/^https?:\/\/[^/]+\/(rest|auth)\/v1\//, '').slice(0, 110)
-      console.log(`[db] ${Math.round(performance.now() - t0)}ms ${init?.method || 'GET'} ${path} → ${res.status}`)
-      return res
-    }
-  : undefined
+const customDbFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const isPostgrest = url.includes('prezo-postgrest') || url.includes('postgrest')
+  const newUrl = isPostgrest ? url.replace('/rest/v1/', '/') : url
+
+  const headers = new Headers(init?.headers)
+  if (isPostgrest) {
+    headers.delete('Authorization')
+    headers.delete('apikey')
+  }
+
+  const t0 = performance.now()
+  const res = await fetch(newUrl, { ...init, headers })
+  if (process.env.DB_TIMING === '1') {
+    const path = newUrl.replace(/^https?:\/\/[^/]+(\/(rest\/v1)?)?\/?/, '').slice(0, 110)
+    console.log(`[db] ${Math.round(performance.now() - t0)}ms ${init?.method || 'GET'} ${path} → ${res.status}`)
+  }
+  return res
+}
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -70,7 +79,7 @@ export async function createClient() {
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
       },
-      ...(timedFetch ? { global: { fetch: timedFetch } } : {}),
+      global: { fetch: customDbFetch },
     }
   )
 }
@@ -89,7 +98,7 @@ export function createAdminClient() {
       persistSession: false,
       autoRefreshToken: false,
     },
-    ...(timedFetch ? { global: { fetch: timedFetch } } : {}),
+    global: { fetch: customDbFetch },
   })
 }
 

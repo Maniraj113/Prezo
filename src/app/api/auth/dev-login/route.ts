@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = new URL(request.url)
-  const idOrCode = searchParams.get('id') || searchParams.get('role') || 'MEU0065'
+  const idOrCode = searchParams.get('id') || searchParams.get('role') || 'EMP-101'
 
   // Dev/QA only (isDevAuthEnabled). No Supabase session yet: use the service role.
   const supabase = createAdminClient()
@@ -23,17 +23,19 @@ export async function GET(request: NextRequest) {
     .select('id, employee_id, name, role, email, auth_user_id')
 
   if (idOrCode === 'rep') {
-    query = query.eq('employee_id', 'MEU0065')
+    query = query.or('employee_id.eq.EMP-101,emp_code.eq.EMP-101')
+  } else if (idOrCode === 'rep-beta') {
+    query = query.or('employee_id.eq.EMP-104,emp_code.eq.EMP-104')
   } else if (idOrCode === 'area_manager') {
-    query = query.eq('employee_id', 'MEU0020')
+    query = query.or('employee_id.eq.EMP-004,emp_code.eq.EMP-004')
   } else if (idOrCode === 'division_manager') {
-    query = query.eq('employee_id', 'MEU0003')
+    query = query.or('employee_id.eq.EMP-002,emp_code.eq.EMP-002')
   } else if (idOrCode === 'ceo' || idOrCode === 'admin') {
-    query = query.eq('employee_id', 'MEU0001')
-  } else if (idOrCode.includes('-')) {
+    query = query.or('employee_id.eq.EMP-001,emp_code.eq.EMP-001')
+  } else if (idOrCode.includes('-') && idOrCode.length > 20) {
     query = query.eq('id', idOrCode)
   } else {
-    query = query.eq('employee_id', idOrCode.toUpperCase())
+    query = query.or(`employee_id.eq.${idOrCode.toUpperCase()},emp_code.eq.${idOrCode.toUpperCase()}`)
   }
 
   const { data: employees, error } = await query

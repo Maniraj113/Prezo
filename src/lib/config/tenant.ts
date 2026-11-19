@@ -90,14 +90,14 @@ export const DEFAULT_TENANT_ID = 'bc9186de-1ef3-4064-82e3-7d33b5bc9aac'
 export const DEFAULT_TENANT_CONFIG: TenantFullConfig = {
   id: DEFAULT_TENANT_ID,
   branding: {
-    name: 'Meu Amor',
-    slug: 'meu-amor',
+    name: 'Prezo',
+    slug: 'prezo',
     primaryColor: '#3B6FFF',
     secondaryColor: '#EA580C',
-    appTitle: 'Meu Amor - Field Intelligence System'
+    appTitle: 'Prezo - AI Field Copilot'
   },
   settings: {
-    divisions: ['Beta', 'Alpha', 'Kerala', 'Karnataka'],
+    divisions: ['Alpha', 'Beta'],
     defaultDivision: 'Beta',
     dailyVisitTarget: 10,
     monthlyVisitTarget: 250,

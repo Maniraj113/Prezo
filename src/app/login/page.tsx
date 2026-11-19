@@ -17,10 +17,10 @@ const STATS = [
 
 // Test employee IDs used in dev mode for instant role switching
 const DEV_ROLES = [
-  { role: 'rep', label: '👤 Field Rep', employeeId: 'MEU0065' },
-  { role: 'area_manager', label: '📋 Area Manager (Udayan)', employeeId: 'MEU0020' },
-  { role: 'division_manager', label: '🗺️ Division Manager (G.Mohan)', employeeId: 'MEU0003' },
-  { role: 'admin', label: '🏢 CEO / Admin', employeeId: 'MEU0001' },
+  { role: 'ceo', label: '🏢 CEO (Kavitha Raman)', employeeId: 'EMP-001' },
+  { role: 'division_manager', label: '🗺️ Div Mgr (Suresh Iyer)', employeeId: 'EMP-002' },
+  { role: 'area_manager', label: '📋 Area Mgr (Anil Kumar)', employeeId: 'EMP-004' },
+  { role: 'rep', label: '👤 Rep (Karthik S)', employeeId: 'EMP-101' },
 ]
 
 function LoginContent() {
@@ -43,11 +43,9 @@ function LoginContent() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    // Detect dev mode only on the client after hydration
-    const host = window.location.hostname;
-    // Dev mode is strictly enabled ONLY when NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true' (never in production releases)
-    const isLocalOrLan = host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.') || host.endsWith('.local') || host.includes('trycloudflare.com') || host.includes('loca.lt');
-    const devMode = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true' && (isLocalOrLan || searchParams.get('devMode') === 'true');
+    // Detect dev mode on the client after hydration
+    // For Prezo demo / buildathon prototype, enable role picker when NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true'
+    const devMode = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true' || searchParams.get('devMode') === 'true';
     // eslint-disable-next-line react-hooks/set-state-in-effect -- window.location is only available on the client after hydration
     setIsDevMode(devMode)
     if (devMode && !searchParams.get('email')) {
@@ -477,10 +475,11 @@ function LoginContent() {
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.375rem' }}>
                     {[
-                      { label: '👤 Rep (Manoj)', id: 'MEU0065' },
-                      { label: '📋 Area Mgr (Udayan)', id: 'MEU0020' },
-                      { label: '🗺️ Div Mgr (G. Mohan)', id: 'MEU0003' },
-                      { label: '🏢 CEO (Balaji)', id: 'MEU0001' }
+                      { label: '🏢 CEO (Kavitha Raman)', id: 'EMP-001' },
+                      { label: '🗺️ Div Mgr (Suresh Iyer)', id: 'EMP-002' },
+                      { label: '📋 Area Mgr (Anil Kumar)', id: 'EMP-004' },
+                      { label: '👤 Field Rep (Karthik S)', id: 'EMP-101' },
+                      { label: '👤 Field Rep (Anita Joseph)', id: 'EMP-104' },
                     ].map(preset => (
                       <a
                         key={preset.id}
