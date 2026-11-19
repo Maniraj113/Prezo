@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prezo AI Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --bg:#F8FAFC; --card:#FFFFFF; --blue:#1D4ED8; --green:#047857; --amber:#B45309; --red:#B91C1C; --soft-blue:#EFF6FF; --soft-green:#ECFDF5; --soft-amber:#FFFBEB; --soft-red:#FEF2F2; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { background:var(--ink); color:#FFFFFF; padding:20px 16px 0; }
+  .wrap { max-width:960px; margin:0 auto; }
+  header h1 { margin:0; font-size:24px; font-weight:800; letter-spacing:-0.01em; }
+  header p { margin:4px 0 14px; color:#CBD5E1; font-size:13px; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav button { flex-shrink:0; min-height:42px; padding:0 16px; border-radius:999px; border:1px solid #334155; background:transparent; color:#CBD5E1; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  nav button.on { background:#FFFFFF; color:var(--ink); border-color:#FFFFFF; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  section { display:none; }
+  section.on { display:block; }
+  h2 { font-size:20px; margin:4px 0 10px; letter-spacing:-0.01em; }
+  h3 { font-size:15px; margin:0 0 6px; }
+  p, li { font-size:14px; }
+  ul, ol { padding-left:20px; margin:6px 0; }
+  li { margin:3px 0; }
+  .lead { font-size:16px; font-weight:700; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .grid { display:grid; gap:12px; grid-template-columns:1fr; }
+  @media (min-width:700px) { .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:1fr 1fr 1fr; } .g4 { grid-template-columns:1fr 1fr 1fr 1fr; } }
+  .top-blue { border-top:4px solid var(--blue); } .top-green { border-top:4px solid var(--green); } .top-amber { border-top:4px solid var(--amber); } .top-red { border-top:4px solid var(--red); } .top-ink { border-top:4px solid var(--ink); }
+  .big { font-size:22px; font-weight:800; margin:0 0 4px; }
+  .callout { background:var(--ink); color:#FFFFFF; border-radius:14px; padding:16px; margin:12px 0; }
+  .callout p { color:#FFFFFF; margin:0; font-size:15px; font-weight:700; }
+  .callout small { color:#CBD5E1; display:block; margin-top:6px; font-size:12px; font-weight:400; }
+  .note { border-left:4px solid var(--amber); background:var(--soft-amber); padding:10px 12px; border-radius:8px; margin:10px 0; font-size:13px; }
+  .note.red { border-color:var(--red); background:var(--soft-red); }
+  .note.green { border-color:var(--green); background:var(--soft-green); }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; }
+  .t-real { background:#D1FAE5; color:#065F46; } .t-mock { background:#FEF3C7; color:#92400E; } .t-next { background:#E2E8F0; color:#0F172A; } .t-must { background:#DBEAFE; color:#1E40AF; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .scroll { overflow-x:auto; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; position:relative; padding:10px 12px 10px 48px; background:var(--card); border:1px solid var(--line); border-radius:12px; margin:8px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:12px; top:10px; width:26px; height:26px; border-radius:50%; background:var(--blue); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .phone { max-width:340px; background:#fff; border:3px solid var(--ink); border-radius:24px; padding:14px; margin:0 auto; }
+  .phone .hd { font-weight:800; font-size:14px; }
+  .phone .sub { color:var(--muted); font-size:12px; margin-bottom:8px; }
+  .lane { border-radius:10px; padding:8px 10px; margin:7px 0; font-size:12.5px; }
+  .l-acad { background:var(--soft-blue); } .l-int { background:var(--soft-green); } .l-prac { background:var(--soft-amber); }
+  .lane b { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
+  .btns { display:flex; gap:6px; margin-top:10px; }
+  .btns span { flex:1; text-align:center; background:var(--ink); color:#fff; border-radius:9px; padding:8px 4px; font-size:12px; font-weight:700; }
+  .mermaid { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; text-align:center; overflow-x:auto; }
+  .check label { display:flex; gap:10px; align-items:flex-start; padding:10px 4px; border-bottom:1px solid var(--line); font-size:14px; cursor:pointer; min-height:44px; }
+  .check input { width:20px; height:20px; margin-top:2px; flex-shrink:0; }
+  .check input:checked + span { color:var(--muted); text-decoration:line-through; }
+  .toolbar { display:flex; gap:8px; margin:10px 0 14px; flex-wrap:wrap; }
+  .toolbar button { min-height:42px; padding:0 14px; border-radius:10px; border:1px solid var(--ink); background:var(--ink); color:#fff; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16px 32px; }
+  .pb { break-inside:avoid; }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    body { background:#fff; }
+    header { background:#fff; color:var(--ink); padding:0 0 8px; border-bottom:2px solid var(--ink); }
+    header p { color:var(--muted); }
+    nav, .toolbar { display:none !important; }
+    section { display:block !important; page-break-before:always; }
+    section:first-of-type { page-break-before:auto; }
+    main { padding:8px 0; max-width:none; }
+    .card, .callout, .note, .steps li, table, .mermaid, .phone { break-inside:avoid; }
+    .callout { background:var(--ink) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Prezo AI: make every rep worth listening to</h1>
+    <p>Startup Buildathon India 2026 · Plan for team review · Draft v2 · 19 Nov 2026 · REQ-20261119-1</p>
+    <nav id="tabs">
+      <button class="on" data-t="overview">Overview</button>
+      <button data-t="flow">How it works</button>
+      <button data-t="cards">Talk cards</button>
+      <button data-t="tech">AI and tech</button>
+      <button data-t="guard">Guardrails</button>
+      <button data-t="build">Prototype plan</button>
+      <button data-t="measure">Measure and roadmap</button>
+      <button data-t="review">Team review</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="on">
+  <h2>The idea in one page</h2>
+  <p class="lead">Doctors don't want to hear about a product. They listen to people who are useful to them. Prezo's AI makes every rep that person.</p>
+
+  <div class="grid g3">
+    <div class="card top-blue"><div class="big">Rep</div><h3>Personal connect</h3><p class="muted">Visits, relationships, trust. This stays human.</p></div>
+    <div class="card top-green"><div class="big">AI</div><h3>Intelligence connect</h3><p class="muted">Gives each rep a curiosity line for each doctor, then supplies the detail to share, in their own language, with a source link.</p></div>
+    <div class="card top-amber"><div class="big">CEO</div><h3>Execution</h3><p class="muted">Mandates it, reviews it weekly, owns the result.</p></div>
+  </div>
+
+  <div class="card top-green">
+    <h3>The rep does not need to be an expert</h3>
+    <p>The rep only <b>sparks curiosity</b>, with one line or a question. The AI supplies the detail: a short summary and a source link. The rep taps Share and the doctor receives it.</p>
+    <p class="muted">The rep stays the human connection. The AI carries the knowledge.</p>
+  </div>
+
+  <div class="card">
+    <h3>The problem</h3>
+    <ul>
+      <li>Reps pitch products. Doctors tune out.</li>
+      <li>Doctors respond to what matters to them: their specialty, their interests, their practical problems.</li>
+      <li>Small pharma reps are non-technical and have no time to research each doctor.</li>
+      <li>Reps skip data entry, so adoption is the biggest cost of any field app.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>What changes</h3>
+    <div class="scroll"><table>
+      <tr><th></th><th>Today (CRM-style)</th><th>With Prezo AI</th></tr>
+      <tr><td><b>Rep opens the app to…</b></td><td>Enter data</td><td>Get something useful to say</td></tr>
+      <tr><td><b>Doctor conversation</b></td><td>Product pitch</td><td>Value first, product second</td></tr>
+      <tr><td><b>Rep's effort</b></td><td>Type reports at night</td><td>Read a 20-second card, tap 2 buttons</td></tr>
+      <tr><td><b>Manager sees</b></td><td>Visit counts</td><td>What was talked about and what worked</td></tr>
+    </table></div>
+  </div>
+
+  <div class="callout">
+    <p>Prezo is not another CRM. A CRM records visits. Prezo helps the rep win the doctor.</p>
+    <small>Doctor details stay as in a normal CRM. The new part is the AI layer on top.</small>
+  </div>
+
+  <div class="card">
+    <h3>The result we expect (a hypothesis to prove)</h3>
+    <p class="muted">Relevant talk → trust → doctor welcomes the visit → commitment → prescriptions → revenue.</p>
+    <p class="muted">The Buildathon prototype shows the potential. It does not prove conversion yet. The pilot does.</p>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="flow">
+  <h2>How it works</h2>
+  <p class="lead">Instruction from the top. Execution by the rep. AI in between.</p>
+
+  <div class="mermaid">
+flowchart TB
+  A["Doctor profile<br/>specialty, age band,<br/>interests, signals"] --> M["AI matching"]
+  B["Rep profile<br/>strengths, interests,<br/>languages"] --> M
+  C["Sources<br/>PubMed, government,<br/>Google grounded search,<br/>approved library"] --> M
+  M --> T["Talk card<br/>spark line + share pack"]
+  T --> V["Rep sparks curiosity<br/>personal connect"]
+  V --> S["Rep taps Share<br/>doctor gets sourced detail"]
+  S --> F["1 tap<br/>doctor's reaction"]
+  F --> L["Learning loop"]
+  L --> M
+  F --> E["CEO and managers<br/>see what works"]
+  </div>
+
+  <h3>A rep's day</h3>
+  <ol class="steps">
+    <li><b>Morning.</b> The rep opens today's 10 doctors. Each has a talk card.</li>
+    <li><b>Before the call.</b> Read for 20 seconds, or listen to it in their own language.</li>
+    <li><b>In the clinic.</b> Open with the spark line to create curiosity. The rep does not need to know the answer.</li>
+    <li><b>Share.</b> Rep taps Share. The doctor gets the short summary and source link on their phone. Then the rep talks about the product.</li>
+    <li><b>After the visit.</b> Two taps in total: Share (this records what was shared) and the doctor's reaction.</li>
+    <li><b>Evening.</b> AI learns what worked and sharpens tomorrow's cards.</li>
+  </ol>
+
+  <div class="note green"><b>Why reps will use it.</b> It makes them look smart in front of doctors without making them experts. That gives them a reason to open the app. Data entry shrinks to two taps.</div>
+</section>
+
+<!-- ============ TALK CARDS ============ -->
+<section id="cards">
+  <h2>The talk card</h2>
+  <p class="lead">One card per doctor. Three lanes. Every item has a source link.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Lane 1: Academic</h3>
+      <p class="muted">Something in the doctor's specialty they may not know. Latest study or guideline, in two plain lines, with a PubMed or society link.</p>
+    </div>
+    <div class="card">
+      <h3>Lane 2: Interest and current trends</h3>
+      <p class="muted">Sports, general knowledge, tech, gaming, travel, culture, based on the doctor's age band and what they have told the rep.</p>
+    </div>
+    <div class="card">
+      <h3>Lane 3: Practical help</h3>
+      <p class="muted">Government rules, clinic or hospital setup, travel information. Things a busy doctor does not have time to look up.</p>
+    </div>
+    <div class="card">
+      <h3>Personal moments</h3>
+      <p class="muted">Birthday, anniversary and what they said last time. Prezo already stores these.</p>
+    </div>
+  </div>
+
+  <h3>Spark and share</h3>
+  <div class="grid g2">
+    <div class="card top-blue"><h3>Rep: the spark line</h3><p class="muted">One curious line or question. Example: "A new study on this just came out. Shall I send it to you?" No lecture, no expert knowledge needed.</p></div>
+    <div class="card top-green"><h3>AI: the share pack</h3><p class="muted">A 2-line plain summary, the source link, in the doctor's preferred language. The rep taps Share.</p></div>
+  </div>
+  <div class="note green"><b>Why this works.</b> The rep keeps the relationship. The doctor gets real detail from a real source. The rep never has to answer a question they cannot answer.</div>
+
+  <h3>Matching the rep to the doctor</h3>
+  <p>The card picks topics the rep can talk about naturally. A rep who follows cricket gets the cricket hook. If the best topic is outside the rep's strength, the spark line is enough. The AI supplies the detail through the share pack.</p>
+  <ul>
+    <li><b>Rep onboarding:</b> a 10-tap "What do you enjoy?" and language choice. No typing.</li>
+    <li><b>Doctor side:</b> age band, specialty, interests, and signals from visit notes.</li>
+    <li><b>Score:</b> doctor interest × rep strength × freshness. Fresh and strong topics rank first.</li>
+  </ul>
+
+  <h3>Age-band starting points</h3>
+  <div class="scroll"><table>
+    <tr><th>Doctor</th><th>Starting ideas</th></tr>
+    <tr><td>Younger (Gen Z, early career)</td><td>Tech, gaming (e.g. GTA), travel, fitness, startups, sports</td></tr>
+    <tr><td>Mid-career</td><td>Family, children's education, sports, investments, travel</td></tr>
+    <tr><td>Senior</td><td>Temples, heritage and culture, health and wellness, history</td></tr>
+  </table></div>
+  <div class="note"><b>These are guesses, not rules.</b> A wrong guess is awkward. The card offers 2 to 3 options and the rep follows the doctor's lead. The taps teach the system what each doctor really likes. Politics and religion debates are excluded.</div>
+
+  <h3>Example cards (illustrative)</h3>
+  <div class="grid g2">
+    <div class="phone">
+      <div class="hd">Dr. PRIYA S · Paediatrics</div>
+      <div class="sub">Age band: younger · Rep: Karthik (cricket, tech)</div>
+      <div class="lane l-int"><b>Spark line (rep says)</b>Last night's cricket result, or the new open-world game release. Ask which one she follows. <i>[sources fetched live]</i></div>
+      <div class="lane l-acad"><b>Academic</b>Rep: "A new study on this just came out. Shall I send it?" Share pack: 2-line summary. <i>[PubMed link fetched live]</i></div>
+      <div class="lane l-prac"><b>Practical</b>She is planning a new clinic: setup checklist with official links. <i>[government links fetched live]</i></div>
+      <div class="btns"><span style="background:#1D4ED8">Share</span><span>Met</span><span>Committed</span></div>
+    </div>
+    <div class="phone">
+      <div class="hd">Dr. RAMAN K · Orthopaedics</div>
+      <div class="sub">Age band: senior · Rep: Suresh (temples, Tamil)</div>
+      <div class="lane l-int"><b>Spark line (rep says)</b>A temple festival or pilgrimage route this month. Let him lead. <i>[sources fetched live]</i></div>
+      <div class="lane l-acad"><b>Academic</b>Recent orthopaedic update in 2 lines. <i>[PubMed link fetched live]</i></div>
+      <div class="lane l-prac"><b>Practical</b>New government notification affecting clinics. <i>[official link fetched live]</i></div>
+      <div class="btns"><span style="background:#1D4ED8">Share</span><span>Met</span><span>Committed</span></div>
+    </div>
+  </div>
+  <p class="muted">All names and details are made up. Real doctor data is never sent to AI Studio. Links in the prototype are fetched live from the real sources.</p>
+</section>
+
+<!-- ============ AI AND TECH ============ -->
+<section id="tech">
+  <h2>AI and technology</h2>
+  <p class="lead">Gemini reasons and writes. Real sources supply the facts. Prezo's rules keep it safe.</p>
+
+  <div class="card top-blue">
+    <h3>The Google academic layer (our "built on Google" story)</h3>
+    <p class="muted">There is no single Google publisher we can call that holds all academic content. The Google-native way to get the same result has three parts:</p>
+    <ul>
+      <li><b>Gemini with Grounding with Google Search.</b> An official feature. Answers come back with source citations.</li>
+      <li><b>Vertex AI Search over an approved library.</b> Index the content the customer approves (society guidelines, journals they license). Cards then cite only from that library. To confirm in the documentation and pricing.</li>
+      <li><b>PubMed stays the main source for medical papers.</b> It is free and official.</li>
+    </ul>
+    <p class="muted"><b>Google Scholar:</b> I found no official API, and Google's terms restrict automated access. We will not scrape it. A person can still use it by hand.</p>
+  </div>
+
+  <div class="scroll"><table>
+    <tr><th>Job</th><th>What it does</th><th>How</th></tr>
+    <tr><td><b>Know the doctor</b></td><td>Builds a connect profile from notes and fields. Spots events like "building a new clinic".</td><td>Gemini structured output (JSON) over visit notes. Existing fields: specialty, DOB, interests, behaviour notes.</td></tr>
+    <tr><td><b>Know the rep</b></td><td>Strengths, interests, language.</td><td>10-tap onboarding stored in Prezo.</td></tr>
+    <tr><td><b>Find real content</b></td><td>Academic papers, government rules, current trends. Each with a link.</td><td>PubMed public API (primary for medical papers), official government pages, Gemini with Google Search grounding (cites its web sources) for current trends and public academic sources.</td></tr>
+    <tr><td><b>Match and write</b></td><td>Picks the best item per doctor, writes the card in the rep's language.</td><td>Gemini, calling Prezo's team-scoped functions.</td></tr>
+    <tr><td><b>Make the share pack</b></td><td>Writes a short summary and source link the rep can send to the doctor.</td><td>Gemini, using only the approved source. Rep taps Share.</td></tr>
+    <tr><td><b>Check before showing</b></td><td>Rejects anything without a source.</td><td>Rules in code, plus an approval queue for company content.</td></tr>
+    <tr><td><b>Learn</b></td><td>Which topics click, by age band and specialty.</td><td>2-tap feedback stored and summarised. Starts simple.</td></tr>
+  </table></div>
+
+  <div class="mermaid">
+flowchart TB
+  D["Rep's phone<br/>Prezo app"] --> R["Cloud Run<br/>Prezo app"]
+  R --> DB[("Prezo database<br/>doctors, visits, plans")]
+  R --> G["Gemini<br/>Vertex AI or AI Studio"]
+  G --> P["PubMed API"]
+  G --> W["Official government sites"]
+  G --> S["Google Search grounding<br/>current trends"]
+  G --> V["Vertex AI Search<br/>approved academic library"]
+  R --> Q["Approval queue<br/>company reviewer"]
+  </div>
+
+  <h3>Where Google tools fit</h3>
+  <div class="scroll"><table>
+    <tr><th>Tool</th><th>Use</th><th>Status</th></tr>
+    <tr><td>Google AI Studio</td><td>Prototype prompts and JSON schemas on made-up notes</td><td><span class="tag t-must">Use</span></td></tr>
+    <tr><td>Google Antigravity</td><td>Build and review the prototype</td><td><span class="tag t-must">Use</span></td></tr>
+    <tr><td>Gemini (text, structured output, grounding)</td><td>Signals, matching, card writing</td><td><span class="tag t-must">Use</span></td></tr>
+    <tr><td>Grounding with Google Search</td><td>Cited web sources for trends and public academic content</td><td><span class="tag t-must">Use</span></td></tr>
+    <tr><td>Vertex AI Search</td><td>Index the customer's approved academic library, so cards cite only from it</td><td><span class="tag t-mock">Confirm, then use</span></td></tr>
+    <tr><td>Google Agent Skills</td><td>Package "build talk card" and "check sources" as reusable skills</td><td><span class="tag t-must">Use</span></td></tr>
+    <tr><td>Gemini Live or audio</td><td>Listen to the card, voice notes in local languages</td><td><span class="tag t-mock">If time</span></td></tr>
+    <tr><td>Gemma</td><td>Offline or on-device idea for weak signal</td><td><span class="tag t-next">Mention only</span></td></tr>
+  </table></div>
+  <p class="muted">Pick the Gemini model in AI Studio by testing speed and cost. We must keep AI cost per rep well under the ₹499 monthly price. We will measure it in the prototype.</p>
+</section>
+
+<!-- ============ GUARDRAILS ============ -->
+<section id="guard">
+  <h2>Guardrails</h2>
+  <p class="lead">Useful and trusted. One wrong fact ends the rep's credibility.</p>
+
+  <div class="grid g2">
+    <div class="card top-red"><h3>No source, no card</h3><p class="muted">Every academic, trend or rule item needs a real link. Gemini must never invent a study, guideline or law.</p></div>
+    <div class="card top-red"><h3>Company reviews content</h3><p class="muted">A medical or regulatory person at the customer approves academic and regulatory items before reps see them.</p></div>
+    <div class="card top-amber"><h3>No claims about our own products</h3><p class="muted">AI says nothing about our drugs beyond approved labelling. Product talk stays with the rep.</p></div>
+    <div class="card top-amber"><h3>Follow the marketing code</h3><p class="muted">India regulates pharma promotion (the UCPMP code restricts gifts and hospitality). Information is the safe direction. Confirm with the customer's regulatory head.</p></div>
+    <div class="card top-blue"><h3>Respect personal data</h3><p class="muted">Use only what the doctor has shared with the rep. No social media scraping. Check the DPDP Act position with the customer.</p></div>
+    <div class="card top-blue"><h3>Rep stays in charge</h3><p class="muted">Rep decides what to say. Team-scoped data only. Real doctor data is never sent to AI Studio.</p></div>
+  </div>
+
+  <div class="note"><b>Regulation content needs care.</b> Rules differ by state. Practical checklists must show the official source and say "verify with the authority". They are information, not legal advice.</div>
+  <div class="note"><b>Share pack rules.</b> It contains only approved, sourced content. Check with the customer's regulatory head before sending anything to doctors, and confirm doctors are comfortable receiving messages from reps.</div>
+  <div class="note red"><b>Topics to avoid:</b> politics, religious disputes, health claims, anything unverified.</div>
+</section>
+
+<!-- ============ PROTOTYPE PLAN ============ -->
+<section id="build">
+  <h2>Prototype plan</h2>
+  <p class="lead">Goal: show the potential in a live demo. Not a finished product.</p>
+
+  <h3>What is real and what is mocked</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Prototype</th></tr>
+    <tr><td>Doctor and visit data</td><td><span class="tag t-real">Real structure</span> made-up doctors and notes</td></tr>
+    <tr><td>Doctor connect profile (from notes)</td><td><span class="tag t-real">Real</span> Gemini extracts it</td></tr>
+    <tr><td>Rep strength profile</td><td><span class="tag t-real">Real</span> 10-tap screen</td></tr>
+    <tr><td>Talk card with links</td><td><span class="tag t-real">Real</span> PubMed and grounded sources, live</td></tr>
+    <tr><td>Share pack and Share button</td><td><span class="tag t-real">Real</span> pack generated live; sending shown as a phone preview (WhatsApp needs approval)</td></tr>
+    <tr><td>Card in Tamil and one more language</td><td><span class="tag t-real">Real</span></td></tr>
+    <tr><td>2-tap feedback</td><td><span class="tag t-real">Real</span></td></tr>
+    <tr><td>Company approval queue</td><td><span class="tag t-mock">Simple screen</span></td></tr>
+    <tr><td>Manager view of what works</td><td><span class="tag t-mock">Seeded sample data</span></td></tr>
+    <tr><td>Audio card, WhatsApp delivery</td><td><span class="tag t-next">Slide only</span></td></tr>
+  </table></div>
+
+  <h3>Tonight: before Day 1</h3>
+  <ul>
+    <li>Test the card and share-pack prompts in AI Studio on 6 made-up doctors.</li>
+    <li>Confirm the PubMed API call works for 2 specialties.</li>
+    <li>Install and open the repo in Antigravity.</li>
+    <li>Record a 60-second backup video of the best working run.</li>
+  </ul>
+
+  <h3>Day 1: idea and design</h3>
+  <ol class="steps">
+    <li>Fix the demo story and the 2 specialties.</li>
+    <li>Design the talk card and the 2-tap feedback.</li>
+    <li>Write the Gemini JSON schemas: doctor profile, rep profile, card.</li>
+    <li>Decide the source list per lane. Agree the approval step.</li>
+    <li>Get mentor feedback. Ask what judges score.</li>
+  </ol>
+
+  <h3>Day 2: build</h3>
+  <div class="scroll"><table>
+    <tr><th>Block</th><th>Build</th></tr>
+    <tr><td>First 2 hours</td><td>Doctor connect profile from notes, and rep onboarding screen</td></tr>
+    <tr><td>Next 2 hours</td><td>Talk card and share pack with PubMed and grounded links, in the rep's language</td></tr>
+    <tr><td>Next 2 hours</td><td>2-tap feedback, approval queue screen, manager view with sample data</td></tr>
+    <tr><td>Last 2 hours</td><td>Freeze. Rehearse 3 times. Record backup.</td></tr>
+  </table></div>
+
+  <h3>The 90-second demo</h3>
+  <ol class="steps">
+    <li>Rep says: "Dr. Priya is planning a new clinic." Prezo adds it to her profile.</li>
+    <li>Next day's card has a cricket spark line, a sourced paediatrics update and the clinic checklist.</li>
+    <li>The rep says one curious line, not a lecture, and taps Share. The doctor's phone shows the 2-line summary and source link.</li>
+    <li>Same doctor, different rep strength: the opener changes.</li>
+    <li>Rep taps the doctor's reaction. The manager sees which shared topics are working.</li>
+    <li>Close: "The rep brings the personal connect. Prezo brings the intelligence."</li>
+  </ol>
+</section>
+
+<!-- ============ MEASURE AND ROADMAP ============ -->
+<section id="measure">
+  <h2>Measure and roadmap</h2>
+
+  <h3>How we will know it works</h3>
+  <div class="scroll"><table>
+    <tr><th>Question</th><th>Measure</th></tr>
+    <tr><td>Do reps use it?</td><td>Share of planned doctors whose card was opened. Visits closed with 2 taps the same day.</td></tr>
+    <tr><td>Do the cards help?</td><td>Share of cards rated "clicked" by the rep.</td></tr>
+    <tr><td>Do doctors get the detail?</td><td>Share rate: cards where Share was tapped, and doctor replies or opens where trackable.</td></tr>
+    <tr><td>Does it convert?</td><td>Commitment rate for visits where value was shared vs product-only visits. Visits to commit.</td></tr>
+    <tr><td>Is it affordable?</td><td>AI cost per rep per month vs the ₹499 price.</td></tr>
+    <tr><td>Is it accurate?</td><td>Cards rejected for missing or wrong sources. Target: zero wrong facts shown.</td></tr>
+  </table></div>
+  <div class="note">The pilot has about 295 commitments. That is enough to show a direction, not proof. We will say so.</div>
+
+  <h3>After the Buildathon</h3>
+  <ol class="steps">
+    <li><b>Pilot with the first customer.</b> 2 specialties, a content reviewer named, 2-tap feedback on for all reps.</li>
+    <li><b>Content library.</b> Approved items grouped by specialty. Reuse what has been proven to convert.</li>
+    <li><b>Voice.</b> Listen to the card, speak the notes, in Tamil, Malayalam, Hindi and English.</li>
+    <li><b>Smarter ranking.</b> Learn which topics convert which doctors, and which visits to prioritise.</li>
+    <li><b>New customers.</b> Self-serve setup. Shared learning only with each company's consent.</li>
+  </ol>
+</section>
+
+<!-- ============ TEAM REVIEW ============ -->
+<section id="review">
+  <h2>For team review</h2>
+  <p class="lead">Please mark what you agree with and add comments directly on this page or in chat.</p>
+
+  <div class="toolbar"><button onclick="window.print()">Print or save as PDF</button></div>
+
+  <div class="card top-green">
+    <h3>What changed in v2</h3>
+    <ul>
+      <li><b>Spark and share:</b> the rep sparks curiosity, the AI supplies the detail, and the rep taps Share. The rep does not need to be an expert.</li>
+      <li><b>Google academic layer:</b> Gemini with Google Search grounding plus Vertex AI Search over an approved library. PubMed stays the main medical source. Google Scholar is not scraped (no official API).</li>
+    </ul>
+  </div>
+
+  <h3>Decisions needed</h3>
+  <div class="check card" id="decisions">
+    <label><input type="checkbox"><span>Which 2 specialties and products do we show? (Match the first customer.)</span></label>
+    <label><input type="checkbox"><span>Which languages do we show: Tamil plus Malayalam, Hindi or English?</span></label>
+    <label><input type="checkbox"><span>Who at the customer approves academic and regulatory content?</span></label>
+    <label><input type="checkbox"><span>Can we record "what was shared" for every visit, so we can measure conversion?</span></label>
+    <label><input type="checkbox"><span>Is the Practical lane (government rules, clinic setup) in the prototype, or a slide?</span></label>
+    <label><input type="checkbox"><span>Do we show the Google academic layer (grounded search plus approved library) as the "built on Google" story?</span></label>
+    <label><input type="checkbox"><span>How does the doctor receive the share pack: WhatsApp, SMS or a link? (The prototype shows a preview.)</span></label>
+    <label><input type="checkbox"><span>Do we include Gemini Live or audio in the demo, or keep it as a slide?</span></label>
+    <label><input type="checkbox"><span>Who builds and who owns the demo script and pitch?</span></label>
+  </div>
+
+  <h3>Assumptions to validate</h3>
+  <ul>
+    <li>Doctors respond better to value-led visits. This comes from the CEO discussion and has not been measured.</li>
+    <li>Reps will tap 2 buttons after a visit. We do not know why reps skip logging today.</li>
+    <li>Doctors are happy to receive a link or summary from the rep.</li>
+    <li>Age-band interest guesses are useful starting points. The rep's feedback will correct them.</li>
+    <li>AI cost per rep stays low enough for ₹499 a month.</li>
+  </ul>
+
+  <h3>Open questions</h3>
+  <ul>
+    <li>What do reps open every day? If it is WhatsApp, delivery matters more than the app.</li>
+    <li>Does the customer's marketing code allow sharing educational links and leave-behinds, and can the customer approve a library for Vertex AI Search?</li>
+    <li>What is the judges' scoring: working demo, Google tool use, or business case?</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>© 2026 Tetraedge Tech. All rights reserved. · Prezo, built on the Meu Amor Field Intelligence System · Draft for review. Examples are illustrative.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#tabs button');
+  var secs = document.querySelectorAll('main > section');
+  function show(id) {
+    var found = false;
+    secs.forEach(function (s) { var on = s.id === id; s.classList.toggle('on', on); if (on) found = true; });
+    tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.t === id); });
+    if (!found) { secs[0].classList.add('on'); tabs[0].classList.add('on'); }
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.t); }); });
+  if (location.hash) show(location.hash.slice(1));
+
+  var boxes = document.querySelectorAll('#decisions input');
+  var KEY = 'prezo_plan_decisions_v2';
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+    boxes.forEach(function (c, i) { c.checked = !!saved[i]; });
+  } catch (e) {}
+  boxes.forEach(function (c) {
+    c.addEventListener('change', function () {
+      try { localStorage.setItem(KEY, JSON.stringify(Array.prototype.map.call(boxes, function (x) { return x.checked; }))); } catch (e) {}
+    });
+  });
+
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', flowchart: { htmlLabels: true, useMaxWidth: true } });
+    var all = document.querySelectorAll('section'), saveOn = [];
+    all.forEach(function (s) { saveOn.push(s.classList.contains('on')); s.style.display = 'block'; });
+    mermaid.run({ querySelector: '.mermaid' }).then(function () {
+      all.forEach(function (s, i) { s.style.display = ''; });
+      document.body.setAttribute('data-mermaid', 'done');
+    }).catch(function () { all.forEach(function (s) { s.style.display = ''; }); document.body.setAttribute('data-mermaid', 'error'); });
+  } else {
+    document.body.setAttribute('data-mermaid', 'missing');
+  }
+})();
+</script>
+</body>
+</html>

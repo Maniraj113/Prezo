@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0051A1">
+  <title>Offline · Meu Amor</title>
+  <link rel="icon" href="/icon.png">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      padding: max(1.5rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
+      background: #F0F2F8; color: #0F172A;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .card {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 1.5rem;
+      padding: 2rem 1.5rem; text-align: center; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+    }
+    img { width: 72px; height: 72px; border-radius: 18px; }
+    h1 { font-size: 1.375rem; margin: 1rem 0 0.5rem; font-weight: 900; }
+    p { margin: 0 0 1.25rem; color: #4B5563; font-size: 0.9375rem; line-height: 1.5; }
+    .note { font-size: 0.8125rem; color: #64748B; background: #F1F5F9; border-radius: 0.75rem; padding: 0.75rem; }
+    button {
+      width: 100%; min-height: 48px; border: none; border-radius: 0.875rem; cursor: pointer;
+      background: #3B6FFF; color: #fff; font-family: inherit; font-weight: 800; font-size: 1rem; margin-bottom: 1rem;
+    }
+    .foot { margin-top: 1.25rem; font-size: 0.75rem; color: #94A3B8; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="/icon.png" alt="Meu Amor">
+    <h1>You're offline</h1>
+    <p>No internet connection right now. Reconnect and tap retry.</p>
+    <button type="button" onclick="location.reload()">Retry</button>
+    <div class="note">Visits you saved offline stay on this phone and sync automatically once you're back online.</div>
+    <div class="foot">© 2026 Tetraedge Tech. All rights reserved.</div>
+  </main>
+  <script>
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>
