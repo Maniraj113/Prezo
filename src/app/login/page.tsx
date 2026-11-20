@@ -25,8 +25,7 @@ const DEV_ROLES = [
 
 function LoginContent() {
   const supabase = createClient()
-  const isDevConfigured = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true'
-  const [activeTab, setActiveTab] = useState<'otp' | 'dev'>(isDevConfigured ? 'dev' : 'otp')
+  const [activeTab, setActiveTab] = useState<'otp' | 'dev'>('dev')
   const [step, setStep] = useState<'email' | 'otp'>('email')
   const [inputVal, setInputVal] = useState('') // stores either Employee ID or Email
   const [otpToken, setOtpToken] = useState('')
@@ -38,23 +37,14 @@ function LoginContent() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [signupSuccess, setSignupSuccess] = useState(false)
-  const [isDevMode, setIsDevMode] = useState(isDevConfigured)
+  const [isDevMode, setIsDevMode] = useState(true)
 
   const router = useRouter()
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    // Detect dev mode on the client after hydration
-    // For Prezo demo / buildathon prototype, enable role picker when NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true'
-    const devMode = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true' || searchParams.get('devMode') === 'true';
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- window.location is only available on the client after hydration
-    if (devMode !== isDevMode) {
-      setIsDevMode(devMode)
-    }
     if (searchParams.get('email')) {
       setActiveTab('otp')
-    } else if (devMode && activeTab !== 'dev') {
-      setActiveTab('dev')
     }
 
     const emailParam = searchParams.get('email')
@@ -560,8 +550,10 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0D1117', color: '#fff', fontFamily: 'Inter, sans-serif' }}>
-        Loading...
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#0F172A', color: '#fff', fontFamily: 'Inter, sans-serif' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Prezo Logo" width={56} height={56} style={{ marginBottom: 16, borderRadius: '0.75rem' }} />
+        <div style={{ fontSize: '0.875rem', color: '#94A3B8', fontWeight: 600 }}>Loading Prezo...</div>
       </div>
     }>
       <LoginContent />
