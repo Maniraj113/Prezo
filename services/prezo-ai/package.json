@@ -12,6 +12,8 @@
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
+    "eval": "tsx eval/run.ts",
+    "eval:plan": "tsx eval/dump_plan.ts",
     "test": "node --experimental-require-module ./node_modules/vitest/vitest.mjs run"
   },
   "dependencies": {
