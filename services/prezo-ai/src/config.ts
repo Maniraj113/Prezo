@@ -50,8 +50,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
     gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'global',
     maxToolCalls: num(env.MAX_TOOL_CALLS, 6),
-    toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 8000),
-    cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 25000),
+    toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 30000),
+    cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 90000),
     sourceCheck: env.SOURCE_CHECK ? env.SOURCE_CHECK === 'true' : mode === 'live',
     version: '0.1.0',
   }

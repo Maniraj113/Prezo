@@ -13,6 +13,8 @@ const istToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/
  * The talk card, loaded by the browser. Used inside the existing screens (the Doctor 360 "Prep (AI)" tab,
  * Today's prep) where the page itself should not wait for the AI.
  */
+const inflight = new Map<string, Promise<{ status: number; json: ApiResult }>>()
+
 export function TalkCardClient({ repId, doctorId }: { repId: string | null; doctorId: string }) {
   const [date] = useState(istToday)
   const [phase, setPhase] = useState<'loading' | 'done' | 'error'>('loading')
@@ -23,9 +25,15 @@ export function TalkCardClient({ repId, doctorId }: { repId: string | null; doct
     if (!repId) return
     setPhase('loading'); setError('')
     try {
-      const r = await fetch(`/api/prezo/card?rep_id=${repId}&doctor=${doctorId}&date=${date}${refresh ? '&refresh=1' : ''}`, { cache: 'no-store' })
-      const j = (await r.json()) as ApiResult
-      if (r.status === 401 || r.status === 403) { setError(j.error ?? 'Please sign in again.'); setPhase('error'); return }
+      // One request per card at a time (React dev mode runs effects twice).
+      const url = `/api/prezo/card?rep_id=${repId}&doctor=${doctorId}&date=${date}${refresh ? '&refresh=1' : ''}`
+      let p = inflight.get(url)
+      if (!p) {
+        p = fetch(url, { cache: 'no-store' }).then(async (r) => ({ status: r.status, json: (await r.json()) as ApiResult })).finally(() => inflight.delete(url))
+        inflight.set(url, p)
+      }
+      const { status, json: j } = await p
+      if (status === 401 || status === 403) { setError(j.error ?? 'Please sign in again.'); setPhase('error'); return }
       setRes(j); setPhase('done')
     } catch { setError('Could not reach the app. Check your connection and try again.'); setPhase('error') }
   }, [repId, doctorId, date])
@@ -35,7 +43,7 @@ export function TalkCardClient({ repId, doctorId }: { repId: string | null; doct
   return (
     <div className="pz pz-embed">
       {!repId ? <p className="small">No rep is assigned to this doctor, so there is no talk card.</p>
-        : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take 10 to 20 seconds while the AI reads today's news and papers.</div>
+        : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take up to a minute while the AI reads today's news and papers.</div>
         : phase === 'error' ? <div className="banner red">{error} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(false)}>Try again</button></div></div>
         : res?.card ? (
           <>

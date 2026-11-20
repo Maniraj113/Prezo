@@ -26,7 +26,7 @@ export class GeminiLlm implements Llm {
     readonly model: string,
     private readonly apiKey: string,
     private readonly fetchImpl: FetchLike = fetch,
-    private readonly timeoutMs = 20000,
+    private readonly timeoutMs = 45000,
   ) {}
 
   /** Where to send the request and how to sign it. Google AI Studio by default; Vertex AI overrides this. */
@@ -91,7 +91,7 @@ export class VertexLlm extends GeminiLlm {
     private readonly location: string,
     private readonly getToken: () => Promise<string>,
     fetchImpl: FetchLike = fetch,
-    timeoutMs = 25000,
+    timeoutMs = 45000,
   ) { super(model, '', fetchImpl, timeoutMs) }
 
   protected override async target() {
