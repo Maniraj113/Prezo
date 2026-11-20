@@ -6,13 +6,13 @@ import fs from 'node:fs'
 import { loadEnvFile } from './lib/prezo_db_config.mjs'
 
 loadEnvFile('.env.local')
-const AI = (process.env.PREZO_AI_URL || 'http://localhost:8787').replace(/\/$/, '')
+const AI = ((process.env.PREZO_AI_URL && !process.env.PREZO_AI_URL.includes('localhost') ? process.env.PREZO_AI_URL : 'https://prezo-ai-1093797978925.asia-south1.run.app')).replace(/\/$/, '')
 const headers = { 'Content-Type': 'application/json', ...(process.env.PREZO_AI_TOKEN ? { Authorization: `Bearer ${process.env.PREZO_AI_TOKEN}` } : {}) }
 const line = (c = '-') => c.repeat(78)
 
 let health
-try { health = await (await fetch(`${AI}/health`, { signal: AbortSignal.timeout(5000) })).json() }
-catch { console.error(`Cannot reach the AI service at ${AI}. Start it first:  npm run prezo:ai:dev`); process.exit(1) }
+try { health = await (await fetch(`${AI}/health`, { signal: AbortSignal.timeout(20000) })).json() }
+catch { console.error(`Cannot reach the AI service at ${AI}. Check the URL or your internet.`); process.exit(1) }
 console.log(`${line('=')}\nAI service: mode=${health.mode}  model=${health.model}\n${line('=')}`)
 if (health.mode !== 'live') {
   console.log(`\nMOCK MODE: the content below is DEMO text, not real news. To see real headlines, facts and links:\n  1. Get a free key from Google AI Studio (aistudio.google.com)\n  2. In services/prezo-ai/.env set:  AI_MODE=live   GEMINI_API_KEY=<your key>   GEMINI_MODEL=<model name from AI Studio>\n  3. Restart the service, then run this check again.\n`)
@@ -21,7 +21,7 @@ if (health.mode !== 'live') {
 const packFile = path.join('services', 'prezo-ai', 'sample_context_pack.json')
 const pack = JSON.parse(fs.readFileSync(packFile, 'utf8'))
 const t0 = Date.now()
-const res = await fetch(`${AI}/v1/cards:generate`, { method: 'POST', headers, body: JSON.stringify(pack), signal: AbortSignal.timeout(90000) })
+const res = await fetch(`${AI}/v1/cards:generate`, { method: 'POST', headers, body: JSON.stringify(pack), signal: AbortSignal.timeout(150000) })
 if (!res.ok) { console.error(`Service answered ${res.status}: ${(await res.text()).slice(0, 300)}`); process.exit(1) }
 const out = await res.json()
 console.log(`Built ${out.cards.length} card(s) in ${((Date.now() - t0) / 1000).toFixed(1)}s. Failures: ${out.failures.length ? JSON.stringify(out.failures) : 'none'}\n`)

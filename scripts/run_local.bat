@@ -1,21 +1,23 @@
 @echo off
 setlocal
 echo ===================================================
-echo   Prezo - Starting local servers
+echo   Prezo - local app (real AI service on Cloud Run)
 echo ===================================================
 echo.
 
 cd /d "%~dp0.."
 
-rem --- Real content only: the app uses the live AI service on Cloud Run (Gemini + Google Search on Vertex AI).
-rem     To use your own service instead, set PREZO_AI_URL in .env.local.
-echo AI service: see PREZO_AI_URL in .env.local (live Cloud Run service by default)
-
-rem --- Open the browser on the Prezo cards after the app has had time to start
-start "" cmd /c "timeout /t 12 >nul & start http://localhost:3000/prezo"
-
+rem Always use the live AI service. This overrides any old localhost value in .env.local.
+rem To use a different service, run:  set PREZO_AI_URL=https://your-service   before this file.
+if "%PREZO_AI_URL%"=="" set PREZO_AI_URL=https://prezo-ai-1093797978925.asia-south1.run.app
+echo AI service: %PREZO_AI_URL%
+curl -s -m 20 %PREZO_AI_URL%/health
 echo.
-echo Starting the app on http://localhost:3000   (Prezo cards: http://localhost:3000/prezo)
-echo Close this window to stop the app. Close the "Prezo AI Agent Service" window to stop the AI service.
+echo.
+
+start "" cmd /c "timeout /t 12 >nul & start http://localhost:3000/dashboard/doctors"
+
+echo App: http://localhost:3000   (open a doctor, tab PREP (AI); first card can take up to a minute)
+echo Close this window to stop.
 echo.
 call npm run dev
