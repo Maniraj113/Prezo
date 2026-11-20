@@ -38,7 +38,7 @@ steps:
       - 'managed'
       - '--allow-unauthenticated'
       - '--set-env-vars'
-      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL},NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY},SUPABASE_SERVICE_KEY=${_SUPABASE_KEY}'
+      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL},NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY},SUPABASE_SERVICE_KEY=${_SUPABASE_KEY},PREZO_AI_URL=${_AI_URL}'
 
 substitutions:
   _IMAGE_NAME: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app'
@@ -50,6 +50,7 @@ substitutions:
   _POSTHOG_HOST: 'https://us.i.posthog.com'
   _ALLOW_DEV_LOGIN: 'true'
   _ALLOYDB_HOST: '8.231.89.226'
+  _AI_URL: 'https://prezo-ai-1093797978925.asia-south1.run.app'
 
 images:
   - '${_IMAGE_NAME}'

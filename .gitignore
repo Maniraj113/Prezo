@@ -56,3 +56,6 @@ backups/
 
 # keep the template of env names
 !.env.example
+
+# Prezo AI service build output
+services/prezo-ai/dist/

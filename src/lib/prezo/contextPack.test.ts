@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { ageBand, buildContextPack } from './contextPack'
+import type { DoctorRow } from './types'
+
+const doctor = (over: Partial<DoctorRow> = {}): DoctorRow => ({
+  id: 'doc-1', name: 'DR. SECRET NAME', specialty: 'Paediatrics', area: 'T Nagar', city: 'Chennai', dob: '1996-03-14',
+  interests: ['cricket'], workload: 'high', best_time_window: 'evening', preferred_language: 'ta', locality_notes: 'Busy street', commitment_status: 'uncommitted', ...over,
+})
+const rep = { id: 'rep-1', preferred_language: 'ta' as const, strengths: ['cricket', 'tech'] }
+
+describe('ageBand', () => {
+  it('uses the demo date and respects birthdays not yet reached', () => {
+    expect(ageBand('1991-12-01', '2026-11-20')).toBe('younger') // 34 (birthday in December)
+    expect(ageBand('1991-11-20', '2026-11-20')).toBe('mid') // turns 35 today
+    expect(ageBand('1976-01-01', '2026-11-20')).toBe('mid') // 50 is still mid
+  })
+  it('handles boundaries and missing dates', () => {
+    expect(ageBand('1976-12-31', '2026-11-20')).toBe('mid') // 49
+    expect(ageBand('1975-01-01', '2026-11-20')).toBe('senior') // 51
+    expect(ageBand(null, '2026-11-20')).toBe('unknown')
+  })
+})
+
+describe('buildContextPack', () => {
+  const facts = [{ doctor: doctor(), signals: [{ type: 'new_clinic', detail: 'Planning a new clinic' }], lastNotes: ['Left samples'], recentAngles: ['academic' as const] }]
+
+  it('never includes the doctor\'s name or other identifying text', () => {
+    const json = JSON.stringify(buildContextPack(rep, '2026-11-20', facts))
+    expect(json).not.toContain('SECRET')
+    expect(json).not.toContain('NAME')
+  })
+
+  it('maps rep and doctor facts to the service contract', () => {
+    const p = buildContextPack(rep, '2026-11-20', facts)
+    expect(p.viewer).toEqual({ rep_id: 'rep-1', language: 'ta', strengths: ['cricket', 'tech'] })
+    expect(p.doctors[0]).toMatchObject({ doctor_id: 'doc-1', specialty: 'Paediatrics', age_band: 'younger', workload: 'high', best_time: 'evening',
+      locality: { area: 'T Nagar', city: 'Chennai', notes: 'Busy street' }, interests: ['cricket'], recently_used_angles: ['academic'] })
+    expect(p.doctors[0].open_signals).toEqual([{ type: 'new_clinic', detail: 'Planning a new clinic' }])
+  })
+
+  it('adds angle stats only when there are some', () => {
+    expect(buildContextPack(rep, '2026-11-20', facts).angle_stats).toBeUndefined()
+    expect(buildContextPack(rep, '2026-11-20', facts, { news: { uses: 4, engaged: 2 } }).angle_stats).toEqual({ news: { uses: 4, engaged: 2 } })
+  })
+})

@@ -1,21 +1,91 @@
 # Prezo
 
-AI field copilot for small pharma sales teams. A rep gets a short talk card per doctor (academic, interest, practical), sparks curiosity, and shares a sourced summary with one tap. Built for the Google Startup Buildathon India 2026.
+AI that prepares a medical rep before each doctor visit. For each doctor it builds a talk card with up to 5 different angles (academic, personal, local, news, their moment), each with a spark line, facts, a source link, and quick and deeper versions. The card is for the rep only: nothing is sent to the doctor.
 
-- Plan for review: `docs/plan/prezo_buildathon_ai_plan.html` (PDF alongside)
-- Code started from a clean snapshot of the Meu Amor Field Intelligence System (v1.54.0). All customer data was left out; demo data is synthetic.
+Built for the Google Startup Buildathon India 2026. Plan and architecture: `docs/plan/` and `docs/architecture/` (HTML and PDF).
 
-## Run
+## How it is built
+| Part | Where | What it is |
+|---|---|---|
+| **AI service** | `services/prezo-ai/` | Standalone and stateless. Own package, port (8787), Dockerfile. No database. Context pack in, cards out. Mock mode (no network) and live mode (Gemini, PubMed, Google Search grounding). |
+| **Host app** | `src/` | Next.js. Prezo screens at `/prezo`. Owns the data and calls the service over HTTP (`src/lib/prezo/`). |
+| **Database** | `db/alloydb/` | 10 tables, synthetic data, plain PostgreSQL (AlloyDB or local). |
+
+The older Meu Amor screens under `/dashboard` are still in this repo but are not used by Prezo.
+
+## Local verification (about 10 minutes)
+Needs Node 20+, and a PostgreSQL database. No Google account, key or internet is needed: the AI service starts in mock mode.
+
+**1. A database** (skip if you already have AlloyDB or Postgres):
 ```bash
-cp .env.example .env.local   # fill in your own project values
+docker run --name prezo-pg -e POSTGRES_PASSWORD=prezo -e POSTGRES_DB=prezo -p 5432:5432 -d postgres:16
+```
+
+**2. Settings.** Copy `.env.example` to `.env.local` (Windows: `copy .env.example .env.local`) and set:
+```
+DATABASE_URL=postgres://postgres:prezo@localhost:5432/prezo
+```
+For AlloyDB with a public IP use its connection string and set `PGSSL=true`.
+
+**3. Install and load the demo data** (this drops and recreates the Prezo tables, synthetic data only):
+```bash
 npm ci
+npm run prezo:ai:install
+npm run prezo:db:load
+```
+
+**4. Start the AI service** (terminal 1, leave it running):
+```bash
+npm run prezo:ai:dev
+```
+
+**5. Start the app** (terminal 2):
+```bash
 npm run dev
 ```
-Checks: `npm run typecheck`, `npm test`, `npm run build`.
+
+**6. Run the automated check** (terminal 3). It tests the database, the service and the app, and prints PASS or FAIL for each:
+```bash
+npm run prezo:verify
+```
+Add `-- --write` to also save one test visit through the app (adds one row to the demo database): `npm run prezo:verify -- --write`.
+
+**7. Try it by hand** at http://localhost:3000/prezo (best on a phone-sized window):
+1. Pick **Karthik S**. You see 5 planned doctors. **Rahul Verma** shows "On leave".
+2. Open **Dr. PRIYA SUBRAMANIAN**. You see a card with **5 angles**: their moment, personal, academic, local, news. Each has a source link. The chips marked "sample" are mock-mode content.
+3. Tap **Busy**: everything but the top angle dims and you see the "one quick spark" advice. Tap **Relaxed**: the top two angles switch to **Deeper**.
+4. Tap **Know: facts** on any angle. Tap **Regenerate**: the card is rebuilt by the AI service (the banner says `generated`).
+5. Tap **After the visit**. Choose angles used, the doctor's response, how busy the clinic was, and type: `Planning a new clinic. Likes cricket.` Tap **Save**. The screen shows the facts the AI found in your note. Open the same doctor again: they now shape the card.
+6. Open **Manager view** from the home screen: angles used and engagement, commitment rate, open signals, stalled doctors.
+7. Stop the AI service (Ctrl+C in terminal 1) and open a doctor with a saved card: you get the saved fallback card and a banner. Nothing crashes.
+
+**Tests** (all run offline):
+```bash
+npm run typecheck        # app
+npm test                 # app: 266 tests
+npm run prezo:ai:test    # AI service: 44 tests
+```
+
+## Troubleshooting
+- **Pages show errors like `Cannot find module ... [turbopack]_runtime.js` or `ENOENT ... .next`:** two dev servers overlapped. Stop every `npm run dev`, delete the `.next` folder, start one again.
+- **`npm install` fails with `Cannot read properties of null (reading 'edgesOut')`:** the service folder already has an `.npmrc` that avoids this. Run installs from the repo root with `npm run prezo:ai:install`.
+- **"Database not reachable":** check `DATABASE_URL` in `.env.local` and that the data was loaded (`npm run prezo:db:load`).
+- **Card banner says "AI service unavailable":** start the service (`npm run prezo:ai:dev`). The app keeps working and shows the saved card meanwhile.
+
+## Live mode (real Gemini, PubMed and news)
+In `services/prezo-ai/.env` set:
+```
+AI_MODE=live
+GEMINI_API_KEY=<key from Google AI Studio>
+GEMINI_MODEL=<model you picked in AI Studio>
+```
+Restart the service, open a card and tap **Regenerate**. The banner changes to "live content" and the links come from real PubMed papers and cited news. The live adapters are tested here only with stubbed responses, so expect to tune prompts after a real run (`services/prezo-ai/src/prompts/`).
+
+## Deploy
+`cloudbuild.yaml` builds and deploys the host app. `services/prezo-ai/cloudbuild.yaml` deploys the AI service on its own. Both are untested in the build sandbox: set the substitutions (project, region, secrets) before use. Keep secrets in Secret Manager.
 
 ## Database
-- **Prototype (use this):** `db/alloydb/` has a lean 10-table schema, synthetic demo data and a check script. Plain PostgreSQL, so it also runs on AlloyDB Express. Run in order: `01_schema.sql`, `02_seed.sql`, `03_verify.sql`. Antigravity prompt: `db/alloydb/ANTIGRAVITY_PROMPT.md`. Rebuild the data with `node db/seed/generate_seed.mjs`.
-- **Legacy:** `db/schema.sql` and `db/migrations/` are the full Supabase schema of the original app. The existing screens use it. Keep for reference.
-- The existing screens talk to Supabase through `supabase-js`. They do not read AlloyDB. New Prezo AI screens read the prototype schema through server code in `src/ai/`.
+- `db/alloydb/01_schema.sql`, `02_seed.sql` (generated by `node db/seed/generate_seed.mjs`), `03_verify.sql`, `00_reset.sql`.
+- `db/schema.sql` and `db/migrations/` are the full Supabase schema of the original app, kept for reference.
 
 © 2026 Tetraedge Tech. All rights reserved.

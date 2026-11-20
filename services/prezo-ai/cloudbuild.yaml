@@ -1,0 +1,31 @@
+# Deploys the standalone Prezo AI service as its own Cloud Run service. Run from the repo root:
+#   gcloud builds submit --config=services/prezo-ai/cloudbuild.yaml --substitutions=_IMAGE=...,_AI_MODE=live
+# Not run in the build sandbox. Check names, project and region before use.
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', '${_IMAGE}', 'services/prezo-ai']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', '${_IMAGE}']
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE_NAME}'
+      - '--image=${_IMAGE}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      # The host sends a bearer token (AI_SERVICE_TOKEN). For production, prefer IAM service-to-service identity tokens.
+      - '--allow-unauthenticated'
+      - '--set-env-vars=AI_MODE=${_AI_MODE},GEMINI_MODEL=${_GEMINI_MODEL}'
+      - '--set-secrets=AI_SERVICE_TOKEN=${_AI_TOKEN_SECRET}:latest,GEMINI_API_KEY=${_GEMINI_KEY_SECRET}:latest'
+substitutions:
+  _IMAGE: 'asia-south1-docker.pkg.dev/REPLACE_ME/REPLACE_ME/prezo-ai'
+  _SERVICE_NAME: 'prezo-ai'
+  _REGION: 'asia-south1'
+  _AI_MODE: 'live'
+  _GEMINI_MODEL: 'gemini-2.5-flash'
+  _AI_TOKEN_SECRET: 'prezo-ai-token'
+  _GEMINI_KEY_SECRET: 'gemini-api-key'
+images:
+  - '${_IMAGE}'

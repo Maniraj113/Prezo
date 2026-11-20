@@ -22,6 +22,11 @@ import { DEV_AUTH_COOKIE_NAME, isDevAuthEnabled, verifyDevToken } from '@/lib/de
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
+  // Prezo demo screens and API use a rep picker on synthetic data and do not need Supabase auth.
+  if (pathname === '/prezo' || pathname.startsWith('/prezo/') || pathname.startsWith('/api/prezo')) {
+    return NextResponse.next()
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   // 1. Dev Mode Signed Session Check (active only when dev auth is enabled)

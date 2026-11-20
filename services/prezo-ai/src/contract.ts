@@ -1,0 +1,130 @@
+// The public contract of the Prezo AI service. Hosts depend on this JSON shape only, never on service code.
+// Facts about doctors go in as a "context pack" (no names, phones or addresses). Cards come out.
+import { z } from 'zod'
+
+export const Language = z.enum(['en', 'ta', 'ml', 'hi'])
+export type Language = z.infer<typeof Language>
+
+export const AngleType = z.enum(['academic', 'personal', 'local', 'news', 'moment'])
+export type AngleType = z.infer<typeof AngleType>
+export const ANGLE_TYPES = AngleType.options
+
+export const AgeBand = z.enum(['younger', 'mid', 'senior', 'unknown'])
+export type AgeBand = z.infer<typeof AgeBand>
+
+export const Workload = z.enum(['high', 'medium', 'low'])
+export type Workload = z.infer<typeof Workload>
+
+export const SignalIn = z.object({ type: z.string().max(40), detail: z.string().max(300) })
+
+export const DoctorContext = z.object({
+  doctor_id: z.string().min(1).max(64),
+  specialty: z.string().min(1).max(60),
+  age_band: AgeBand.default('unknown'),
+  locality: z.object({
+    area: z.string().max(80).optional(),
+    city: z.string().max(80).optional(),
+    notes: z.string().max(300).optional(),
+  }).default({}),
+  interests: z.array(z.string().max(40)).max(10).default([]),
+  workload: Workload.optional(),
+  best_time: z.string().max(20).optional(),
+  preferred_language: Language.default('en'),
+  open_signals: z.array(SignalIn).max(10).default([]),
+  last_notes: z.array(z.string().max(500)).max(5).default([]),
+  recently_used_angles: z.array(AngleType).default([]),
+})
+export type DoctorContext = z.infer<typeof DoctorContext>
+
+export const ViewerContext = z.object({
+  rep_id: z.string().min(1).max(64),
+  language: Language.default('en'),
+  strengths: z.array(z.string().max(40)).max(12).default([]),
+})
+export type ViewerContext = z.infer<typeof ViewerContext>
+
+export const AngleStat = z.object({ uses: z.number().int().min(0), engaged: z.number().int().min(0) })
+export type AngleStat = z.infer<typeof AngleStat>
+
+export const ContextPack = z.object({
+  viewer: ViewerContext,
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  doctors: z.array(DoctorContext).min(1).max(20),
+  /** Optional learning-loop input supplied by the host: how often each angle type was used and engaged. */
+  angle_stats: z.record(z.string(), AngleStat).optional(),
+})
+export type ContextPack = z.infer<typeof ContextPack>
+
+export const Source = z.object({
+  name: z.string().min(1),
+  url: z.string().url().optional(),
+  kind: z.enum(['external', 'visit_note']).default('external'),
+})
+export type Source = z.infer<typeof Source>
+
+export const Angle = z.object({
+  type: AngleType,
+  spark: z.string().min(1).max(300),
+  know: z.array(z.string().min(1).max(300)).min(1).max(4),
+  quick: z.string().min(1).max(300),
+  deeper: z.string().min(1).max(600),
+  bring_next_time: z.string().min(1).max(300),
+  source: Source,
+  sample: z.boolean().optional(),
+  published: z.string().optional(),
+})
+export type Angle = z.infer<typeof Angle>
+
+export const ReadTheRoom = z.object({
+  busy: z.string(), relaxed: z.string(), curious: z.string(), low: z.string(),
+})
+export type ReadTheRoom = z.infer<typeof ReadTheRoom>
+
+export const CardMeta = z.object({
+  mode: z.enum(['mock', 'live']),
+  model: z.string(),
+  prompt_version: z.string(),
+  tool_calls: z.number().int(),
+  warnings: z.array(z.string()),
+})
+
+export const Card = z.object({
+  doctor_id: z.string(),
+  card_date: z.string(),
+  spark_language: Language,
+  angles: z.array(Angle).min(3).max(5),
+  read_the_room: ReadTheRoom,
+  why: z.string(),
+  meta: CardMeta,
+})
+export type Card = z.infer<typeof Card>
+
+export const GenerateResponse = z.object({
+  cards: z.array(Card),
+  failures: z.array(z.object({ doctor_id: z.string(), reason: z.string() })),
+  meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string(), duration_ms: z.number() }),
+})
+export type GenerateResponse = z.infer<typeof GenerateResponse>
+
+export const SIGNAL_TYPES = ['new_clinic', 'expansion', 'conference', 'birthday', 'family_event', 'interest', 'concern', 'other'] as const
+export const SignalType = z.enum(SIGNAL_TYPES)
+
+export const SignalsRequest = z.object({
+  note: z.string().min(1).max(2000),
+  language: Language.optional(),
+  doctor: z.object({ specialty: z.string().max(60).optional(), age_band: AgeBand.optional() }).optional(),
+})
+export type SignalsRequest = z.infer<typeof SignalsRequest>
+
+export const SignalOut = z.object({
+  type: SignalType,
+  detail: z.string().max(300),
+  confidence: z.number().min(0).max(1),
+})
+export type SignalOut = z.infer<typeof SignalOut>
+
+export const SignalsResponse = z.object({
+  signals: z.array(SignalOut),
+  meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string() }),
+})
+export type SignalsResponse = z.infer<typeof SignalsResponse>

@@ -10,7 +10,12 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prezo:ai:install": "npm --prefix services/prezo-ai install",
+    "prezo:ai:dev": "npm --prefix services/prezo-ai run dev",
+    "prezo:ai:test": "npm --prefix services/prezo-ai test",
+    "prezo:db:load": "node scripts/load_alloydb.mjs all --yes",
+    "prezo:verify": "node scripts/prezo_verify.mjs"
   },
   "dependencies": {
     "@google-cloud/bigquery": "^8.3.1",
@@ -36,6 +41,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.7.0",

@@ -2,16 +2,16 @@
 // Quick AlloyDB query tool for Prezo
 import pg from 'pg';
 
-const host = process.env.ALLOYDB_HOST || '8.231.89.226';
-const port = parseInt(process.env.ALLOYDB_PORT || '5432', 10);
-const user = process.env.ALLOYDB_USER || 'postgres';
-const password = process.env.ALLOYDB_PASSWORD || 'PrezoDb2026Secure!';
-const database = process.env.ALLOYDB_DATABASE || 'postgres';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { dbConfig, loadEnvFile } from './lib/prezo_db_config.mjs';
+
+loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.env.local'));
 
 const input = process.argv[2] || 'tables';
 
 async function main() {
-  const client = new pg.Client({ host, port, user, password, database, ssl: false });
+  const client = new pg.Client(dbConfig());
   await client.connect();
 
   let sql = input;
@@ -31,7 +31,7 @@ async function main() {
     sql = `SELECT id, name, specialty, city, classification, commitment_status FROM doctors LIMIT 10;`;
   } else if (input === 'talk_cards') {
     sql = `
-      SELECT t.id, d.name AS doctor_name, t.spark_line, t.spark_language, jsonb_array_length(t.items) AS items_count
+      SELECT t.id, d.name AS doctor_name, t.source_mode, t.spark_language, jsonb_array_length(t.angles) AS angles
       FROM talk_cards t
       JOIN doctors d ON d.id = t.doctor_id;
     `;
