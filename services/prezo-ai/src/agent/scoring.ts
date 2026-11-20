@@ -14,10 +14,17 @@ export const momentSignals = (d: DoctorContext) => d.open_signals.filter((s) => 
 
 export interface Ranked { type: AngleType; score: number; reasons: string[] }
 
-export function effectiveInterests(d: DoctorContext): { interests: string[]; guessed: boolean } {
-  if (d.interests.length > 0) return { interests: d.interests, guessed: false }
+export type InterestSource = 'doctor' | 'public' | 'age_guess' | 'none'
+
+/**
+ * Interests, in order of trust: what the doctor told the rep; what their public professional profile says (found by
+ * the research step); and only as a last resort a starting guess from the age band, always labelled as a guess.
+ */
+export function effectiveInterests(d: DoctorContext, found: string[] = []): { interests: string[]; guessed: boolean; source: InterestSource } {
+  if (d.interests.length > 0) return { interests: d.interests, guessed: false, source: 'doctor' }
+  if (found.length > 0) return { interests: found.slice(0, 3), guessed: false, source: 'public' }
   const guess = AGE_BAND_INTERESTS[d.age_band] ?? []
-  return { interests: guess.slice(0, 3), guessed: guess.length > 0 }
+  return guess.length > 0 ? { interests: guess.slice(0, 3), guessed: true, source: 'age_guess' } : { interests: [], guessed: false, source: 'none' }
 }
 
 function overlap(a: string[], b: string[]): string[] {
@@ -35,8 +42,9 @@ export function rankAngles(
   viewer: ViewerContext,
   d: DoctorContext,
   stats?: Record<string, AngleStat>,
+  foundInterests: string[] = [],
 ): Ranked[] {
-  const { interests, guessed } = effectiveInterests(d)
+  const { interests, guessed } = effectiveInterests(d, foundInterests)
   const shared = overlap(interests, viewer.strengths)
   const hasPlace = !!(d.locality.city || d.locality.area)
   const out: Ranked[] = []

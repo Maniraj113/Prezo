@@ -74,6 +74,7 @@ export interface DoctorContextOut {
   recently_used_angles: AngleType[]
   doctor_name?: string
   institution?: string
+  age_years?: number
   recent_products?: { name: string; category?: string }[]
   last_promise?: string
   behavior_notes?: string

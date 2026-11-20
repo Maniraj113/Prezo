@@ -112,3 +112,35 @@ describe('the independent reviewer endpoint', () => {
   })
 })
 
+
+describe('interests: the doctor, then public sources, then (last resort) a labelled guess', () => {
+  it('reads interests the research found, and treats "none" as nothing', () => {
+    const withInt = parseBrief(BRIEF.replace('PERSONA:', 'INTERESTS: cricket, classical music\nPERSONA:'), doctor())
+    expect(withInt.interests).toEqual(['cricket', 'classical music'])
+    expect(parseBrief(BRIEF.replace('PERSONA:', 'INTERESTS: none\nPERSONA:'), doctor()).interests).toEqual([])
+    expect(parseBrief(BRIEF, doctor()).interests).toEqual([])
+  })
+
+  it('prefers what the doctor told the rep, then public interests, then the age-band guess', async () => {
+    const { effectiveInterests } = await import('../src/agent/scoring.js')
+    expect(effectiveInterests(doctor({ interests: ['temples'] }), ['cricket'])).toMatchObject({ interests: ['temples'], source: 'doctor', guessed: false })
+    expect(effectiveInterests(doctor({ interests: [] }), ['cricket'])).toMatchObject({ interests: ['cricket'], source: 'public', guessed: false })
+    expect(effectiveInterests(doctor({ interests: [], age_band: 'senior' }))).toMatchObject({ source: 'age_guess', guessed: true })
+    expect(effectiveInterests(doctor({ interests: [], age_band: 'unknown' }))).toMatchObject({ source: 'none', interests: [] })
+  })
+
+  it('a doctor with no recorded interests gets a personal angle from a public interest found by research', async () => {
+    const llm = new FakeResearchLlm(BRIEF.replace('PERSONA:', 'INTERESTS: carnatic music\nPERSONA:'))
+    const config = mockConfig(); const p = pack([doctor({ interests: [], age_band: 'unknown', open_signals: [] })])
+    const r = await buildCard(p, p.doctors[0], { llm, config, tools: createTools(config, llm) })
+    if (!r.ok) throw new Error(r.reason)
+    const personal = r.card.angles.find((a) => a.type === 'personal')
+    expect(personal).toBeTruthy()
+  })
+
+  it('sends age in years so the research can judge experience', async () => {
+    const llm = new FakeResearchLlm(BRIEF)
+    await researchBrief(doctor({ age_years: 58 }), '2026-11-20', llm, [])
+    expect(llm.asked[0]).toContain('"age_years":58')
+  })
+})

@@ -54,12 +54,12 @@ export function makeDefaultPlan(types: string[], d: DoctorContext, date: string,
 }
 
 /** Evidence that comes from the visit notes themselves (interests, signals). No network. */
-export function buildNoteEvidence(d: DoctorContext, interests: string[], guessed: boolean): Evidence[] {
+export function buildNoteEvidence(d: DoctorContext, interests: string[], guessed: boolean, source: string = 'doctor'): Evidence[] {
   const out: Evidence[] = interests.slice(0, 3).map((i) => ({
     id: `note:interest:${i}`, angle: 'personal', kind: 'visit_note', topic: i,
     title: `Interest: ${i}`,
-    snippet: guessed ? `Starting guess from the age band: ${i}. Not confirmed by the doctor.` : `The doctor shared an interest in ${i}.`,
-    source_name: guessed ? 'Age-band guess' : 'Visit notes',
+    snippet: guessed ? `Starting guess from the age band: ${i}. Not confirmed by the doctor.` : source === 'public' ? `The doctor's public professional profile mentions an interest in ${i}. Not yet confirmed by the doctor.` : `The doctor shared an interest in ${i}.`,
+    source_name: guessed ? 'Age-band guess' : source === 'public' ? 'Public profile' : 'Visit notes',
   }))
   momentSignals(d).forEach((s, i) => out.push({
     id: `note:signal:${i}`, angle: 'moment', kind: 'visit_note', topic: s.type,
@@ -83,31 +83,31 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   const warnings: string[] = []
   const checkUrl = deps.checkUrl ?? ((u: string) => defaultCheckUrl(u))
 
-  // 1. Score (code)
-  const ranked = rankAngles(pack.viewer, doctor, pack.angle_stats)
+  // 1. Research brief first: who is this doctor, what do public sources say, and what should we search for? (model + Google Search)
+  const tBrief = Date.now()
+  const brief = await researchBrief(doctor, pack.date, llm, warnings)
+  console.log(`[timing] brief ${Date.now() - tBrief}ms from_model=${brief.from_model} interests=${brief.interests.join('|') || 'none'} academic="${brief.academic_query}" news="${brief.news_query}"`)
+
+  // 2. Score (code). Interests: the doctor's own, else found in public sources, else (last resort) the age-band guess.
+  const ranked = rankAngles(pack.viewer, doctor, pack.angle_stats, brief.interests)
   const selected = selectAngles(ranked, 5)
   const types = selected.map((s) => s.type)
   if (types.length < 3) return { ok: false, reason: 'insufficient_context: fewer than 3 angle types are possible for this doctor' }
-  const { interests, guessed } = effectiveInterests(doctor)
+  const { interests, guessed, source: interestSource } = effectiveInterests(doctor, brief.interests)
   const why = `Ranked for this doctor: ${selected.map((s) => `${s.type} (${s.reasons[0]})`).join('; ')}.`
-
-  // 2. Research brief: who is this doctor, and what should we search for? (model + Google Search)
-  const tBrief = Date.now()
-  const brief = await researchBrief(doctor, pack.date, llm, warnings)
-  console.log(`[timing] brief ${Date.now() - tBrief}ms from_model=${brief.from_model} academic="${brief.academic_query}" news="${brief.news_query}"`)
   const plan = makeDefaultPlan(types, doctor, pack.date, interests, brief).slice(0, config.maxToolCalls)
 
   // 3. Act (tools, read-only)
   const tTools = Date.now()
   const retrieved = await runTools(plan, tools, warnings)
   console.log(`[timing] tools ${plan.length} calls, ${retrieved.length} items, ${Date.now() - tTools}ms; warnings: ${warnings.join(' | ') || 'none'}`)
-  let evidence: Evidence[] = [...buildNoteEvidence(doctor, interests, guessed), ...retrieved]
+  let evidence: Evidence[] = [...buildNoteEvidence(doctor, interests, guessed, interestSource), ...retrieved]
 
   // 4. Compose and check (retry once)
   const language = pack.viewer.language
   let errors: string[] = []
   for (let attempt = 0; attempt < 2; attempt++) {
-    const input: ComposeInput = { today: pack.date, persona: brief.persona, profile: brief.profile, viewer: pack.viewer, doctor, language, guessed_interests: guessed, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
+    const input: ComposeInput = { today: pack.date, persona: brief.persona, profile: brief.profile, viewer: pack.viewer, doctor, language, guessed_interests: guessed, interest_source: interestSource, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
     let out: ComposeOut
     try {
       out = await llm.json({ purpose: 'compose', system: COMPOSE_SYSTEM, user: `Write the card in language: ${language}.`, input, schema: ComposeOut })

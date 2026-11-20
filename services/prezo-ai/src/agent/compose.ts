@@ -31,6 +31,8 @@ export interface ComposeInput {
   doctor: DoctorContext
   language: Language
   guessed_interests: boolean
+  /** Where the interests came from: the doctor, their public profile, or an age-band guess. */
+  interest_source?: string
   wanted: z.infer<typeof AngleType>[]
   evidence: Evidence[]
   why_hint: string

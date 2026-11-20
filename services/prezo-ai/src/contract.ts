@@ -25,6 +25,8 @@ export const DoctorContext = z.object({
   institution: z.string().max(120).optional(),
   specialty: z.string().min(1).max(60),
   age_band: AgeBand.default('unknown'),
+  /** Approximate age in years, from the date of birth. Years in practice is roughly age minus 25. */
+  age_years: z.number().int().min(20).max(100).optional(),
   locality: z.object({
     area: z.string().max(80).optional(),
     city: z.string().max(80).optional(),
