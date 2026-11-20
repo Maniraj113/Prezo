@@ -44,7 +44,9 @@ export async function generateCards(pack: ContextPack, f?: typeof fetch): Promis
 }
 
 export async function extractSignals(note: string, language?: string, f?: typeof fetch): Promise<SignalOut[]> {
-  const r = await call<{ signals: SignalOut[] }>('/v1/signals:extract', { method: 'POST', body: JSON.stringify({ note, language }) }, f)
+  const r = await call<{ signals: SignalOut[]; meta?: { mode?: string } }>('/v1/signals:extract', { method: 'POST', body: JSON.stringify({ note, language }) }, f)
+  // A demo-mode service guesses with simple word matching. Real facts about a doctor only come from the live model.
+  if (r.meta?.mode && r.meta.mode !== 'live') throw new AiServiceError('The AI service is in demo mode, so it cannot read notes.')
   return r.signals
 }
 

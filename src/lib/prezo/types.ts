@@ -74,6 +74,7 @@ export interface DoctorContextOut {
   recently_used_angles: AngleType[]
   recent_products?: { name: string; category?: string }[]
   last_promise?: string
+  behavior_notes?: string
 }
 
 export interface SignalOut { type: string; detail: string; confidence: number }
@@ -94,6 +95,6 @@ export interface PlanRow {
 export interface DoctorRow {
   id: string; name: string; specialty: string; area: string | null; city: string | null
   dob: string | null; interests: string[]; workload: 'high' | 'medium' | 'low' | null
-  best_time_window: string | null; preferred_language: Language; locality_notes: string | null
+  best_time_window: string | null; preferred_language: Language; locality_notes: string | null; behavior_notes?: string | null
   commitment_status: string
 }

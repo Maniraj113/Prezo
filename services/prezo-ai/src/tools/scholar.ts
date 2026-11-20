@@ -10,7 +10,7 @@ export async function scholarLive(call: ToolCall, llm: Llm, fetchImpl: typeof fe
   if (!topic || !llm.grounded) return []
   const r = await llm.grounded({
     system: 'You are a careful medical literature researcher. Use only what the search results say. If nothing suitable is found, return no lines.',
-    user: `Find 3 recent peer-reviewed papers (published in the last 18 months, newest first) on: ${topic}. Prefer papers indexed in Google Scholar from reputable journals, and include Indian studies when they exist. ` +
+    user: `Today's date is ${call.args.date || new Date().toISOString().slice(0, 10)}. Find 3 recent peer-reviewed papers (published in the last 18 months, newest first) on: ${topic}. Prefer papers indexed in Google Scholar from reputable journals, and include Indian studies when they exist. ` +
       'Return EXACTLY 3 lines and nothing else. Each line: PAPER TITLE (JOURNAL, YEAR) || FINDING; FINDING; FINDING || DATE. ' +
       'Findings are concrete: study type, number of patients, the main result with numbers, and one practical point. DATE is YYYY-MM-DD, or "unknown".',
   })

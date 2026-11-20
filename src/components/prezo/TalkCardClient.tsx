@@ -1,6 +1,7 @@
 'use client'
 import '@/app/prezo/prezo.css'
 import { LeftOff } from './LeftOff'
+import { DoctorProfileEditor } from './DoctorProfileEditor'
 import { useCallback, useEffect, useState } from 'react'
 import { CardView } from './CardView'
 import type { Angle, ReadTheRoom } from '@/lib/prezo/types'
@@ -45,6 +46,7 @@ export function TalkCardClient({ repId, doctorId }: { repId: string | null; doct
 
   return (
     <div className="pz pz-embed">
+      <DoctorProfileEditor doctorId={doctorId} onSaved={() => load(true)} />
       {!repId ? <p className="small">No rep is assigned to this doctor, so there is no talk card.</p>
         : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take up to a minute while the AI reads today&apos;s news and papers.</div>
         : phase === 'error' ? <div className="banner red">{error} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(false)}>Try again</button></div></div>

@@ -37,6 +37,8 @@ export const DoctorContext = z.object({
   recent_products: z.array(z.object({ name: z.string().max(80), category: z.string().max(60).optional() })).max(8).default([]),
   /** What the doctor promised last time, if anything. */
   last_promise: z.string().max(300).optional(),
+  /** How the doctor likes to be approached (for example prefers short visits). */
+  behavior_notes: z.string().max(300).optional(),
 })
 export type DoctorContext = z.infer<typeof DoctorContext>
 

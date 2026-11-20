@@ -48,15 +48,20 @@ export const getAssignedDoctors = (repId: string, date: string, limit = 12) =>
 
 export async function getDoctorFacts(doctorId: string, repId: string, date: string): Promise<DoctorFacts | null> {
   const [docs, signals, notes, recent, prods, promise] = await Promise.all([
-    q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, commitment_status FROM doctors WHERE id = $1`, [doctorId]),
+    q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, behavior_notes, commitment_status FROM doctors WHERE id = $1`, [doctorId]),
     q<{ type: string; detail: string }>(`SELECT signal_type AS type, detail FROM doctor_signals WHERE doctor_id = $1 AND status = 'open' ORDER BY detected_at DESC LIMIT 5`, [doctorId]),
     q<{ personal_notes: string }>(`SELECT personal_notes FROM visits WHERE doctor_id = $1 AND personal_notes IS NOT NULL AND outcome = 'met' ORDER BY visit_date DESC LIMIT 3`, [doctorId]),
     q<{ a: AngleType }>(`SELECT DISTINCT unnest(angles_used) AS a FROM card_feedback WHERE doctor_id = $1 AND rep_id = $2 AND created_at > ($3::date - interval '21 days')`, [doctorId, repId, date]),
-    // Products discussed on the last 3 visits. Visits store product names (or ids in the legacy app); both are matched.
+    // Products discussed on the last 3 visits, most recent visit first. Visits store product names (or ids in the legacy app); both are matched.
     q<{ name: string; category: string | null }>(
-      `SELECT DISTINCT p.name, p.category FROM products p
-        WHERE EXISTS (SELECT 1 FROM (SELECT products_pushed FROM visits WHERE doctor_id = $1 ORDER BY visit_date DESC LIMIT 3) v
-                       WHERE p.name = ANY(v.products_pushed) OR p.id::text = ANY(v.products_pushed))`, [doctorId]),
+      `SELECT p.name, p.category
+         FROM (SELECT x.prod, min(v.rn) AS rn
+                 FROM (SELECT products_pushed, row_number() OVER (ORDER BY visit_date DESC, created_at DESC) AS rn
+                         FROM visits WHERE doctor_id = $1 ORDER BY visit_date DESC, created_at DESC LIMIT 3) v,
+                      unnest(v.products_pushed) AS x(prod)
+                GROUP BY x.prod) m
+         JOIN products p ON p.name = m.prod OR p.id::text = m.prod
+        ORDER BY m.rn, p.name`, [doctorId]),
     q<{ promises: string }>(`SELECT promises FROM visits WHERE doctor_id = $1 AND promises IS NOT NULL ORDER BY visit_date DESC LIMIT 1`, [doctorId]),
   ])
   if (!docs[0]) return null
@@ -190,4 +195,17 @@ export async function getLeftOff(doctorId: string): Promise<LeftOff> {
     sales: sales.map((x) => ({ product: x.product, qty: Number(x.qty), value: Number(x.value), last: x.last })),
     open_promise: visits.find((v) => v.promise)?.promise ?? null,
   }
+}
+
+export interface DoctorProfile { interests: string[]; workload: 'high' | 'medium' | 'low' | null; best_time_window: 'morning' | 'afternoon' | 'evening' | 'anytime' | null; dob: string | null; locality_notes: string | null; behavior_notes: string | null }
+
+export async function getDoctorProfile(doctorId: string): Promise<DoctorProfile | null> {
+  return (await q<DoctorProfile>(
+    `SELECT COALESCE(interests, '{}') AS interests, workload, best_time_window, to_char(dob, 'YYYY-MM-DD') AS dob, locality_notes, behavior_notes FROM doctors WHERE id = $1`, [doctorId]))[0] ?? null
+}
+
+export async function saveDoctorProfile(doctorId: string, p: DoctorProfile): Promise<void> {
+  await q(
+    `UPDATE doctors SET interests = $2, workload = $3, best_time_window = $4, dob = $5, locality_notes = $6, behavior_notes = $7 WHERE id = $1`,
+    [doctorId, p.interests, p.workload, p.best_time_window, p.dob, p.locality_notes, p.behavior_notes])
 }

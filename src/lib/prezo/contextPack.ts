@@ -34,6 +34,7 @@ export function buildContextPack(
       doctor_id: d.id,
       specialty: d.specialty,
       age_band: ageBand(d.dob, date),
+      ...(d.behavior_notes ? { behavior_notes: d.behavior_notes } : {}),
       locality: { area: d.area ?? undefined, city: d.city ?? undefined, notes: d.locality_notes ?? undefined },
       interests: d.interests,
       workload: d.workload ?? undefined,

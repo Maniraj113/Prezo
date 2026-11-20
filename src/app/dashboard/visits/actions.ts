@@ -1,5 +1,6 @@
 'use server'
 // src/app/dashboard/visits/actions.ts
+import { captureVisitSignals } from '@/lib/prezo/captureSignals'
 import { createClient } from '@/lib/supabase/server'
 import type { Doctor, VisitReaction } from '@/types/database'
 import { revalidatePath } from 'next/cache'
@@ -152,6 +153,9 @@ export async function logVisitAction(rawInput: {
   if (doctorUpdateError) {
     console.warn('Doctor Update Error (follow-up):', doctorUpdateError)
   }
+
+  // Prezo: read the note for facts about the doctor (interests, concerns, events). Never blocks or fails the save.
+  void captureVisitSignals(data.doctor_id, newVisitId, data.personal_notes, data.promises, data.next_action)
 
   // Revalidate relevant paths to update the UI
   trackEventServer('Logged Doctor Visit', repId, loggedByRole, { doctor_id: data.doctor_id, committed: isCommitted }, '/dashboard/visits').catch(() => {})

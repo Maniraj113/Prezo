@@ -40,20 +40,20 @@ export function makeDefaultPlan(types: string[], d: DoctorContext, date: string,
     // The topic comes from this doctor's own context (concern, last therapy area, visit notes), not a fixed list.
     const { topic } = deriveAcademicTopic(d, date)
     calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic } })
-    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic } })
+    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic, date } })
   }
   if (types.includes('moment')) {
     const sig = d.open_signals.find((s) => s.type === 'new_clinic' || s.type === 'expansion')
     if (sig) calls.push({ tool: 'official', angle: 'moment', args: { signal: sig.type } })
   }
   // Personal angle = the real, current story about the doctor's interest (for example last night's match).
-  if (types.includes('personal') && interests[0]) calls.push({ tool: 'news', angle: 'personal', args: { kind: 'interest', interest: interests[0], place: city } })
+  if (types.includes('personal') && interests[0]) calls.push({ tool: 'news', angle: 'personal', args: { kind: 'interest', interest: interests[0], place: city, date } })
   // News angle = what is trending locally, and what is important for a doctor to know this week.
   if (types.includes('news')) {
-    if (city) calls.push({ tool: 'news', angle: 'news', args: { kind: 'local_trending', place: city } })
-    calls.push({ tool: 'news', angle: 'news', args: { kind: 'important' } })
+    if (city) calls.push({ tool: 'news', angle: 'news', args: { kind: 'local_trending', place: city, date } })
+    calls.push({ tool: 'news', angle: 'news', args: { kind: 'important', date } })
   }
-  if (types.includes('local') && place) calls.push({ tool: 'news', angle: 'local', args: { kind: 'local_context', place } })
+  if (types.includes('local') && place) calls.push({ tool: 'news', angle: 'local', args: { kind: 'local_context', place, date } })
   return calls
 }
 
@@ -119,7 +119,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   const language = pack.viewer.language
   let errors: string[] = []
   for (let attempt = 0; attempt < 2; attempt++) {
-    const input: ComposeInput = { viewer: pack.viewer, doctor, language, guessed_interests: guessed, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
+    const input: ComposeInput = { today: pack.date, viewer: pack.viewer, doctor, language, guessed_interests: guessed, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
     let out: ComposeOut
     try {
       out = await llm.json({ purpose: 'compose', system: COMPOSE_SYSTEM, user: `Write the card in language: ${language}.`, input, schema: ComposeOut })

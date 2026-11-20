@@ -109,7 +109,7 @@ export async function newsLive(call: ToolCall, llm: Llm, fetchImpl: FetchLike = 
   const kind = call.args.kind || 'local_trending'
   const r = await llm.grounded({
     system: 'You are a careful news researcher. Answer in English with exactly the requested line format. Be specific: names, numbers, scores, dates. Avoid politics, crime, religion disputes, accidents and disasters. If nothing suitable is found, return no lines.',
-    user: (KIND_PROMPT[kind] ?? KIND_PROMPT.local_trending)(call),
+    user: `Today's date is ${call.args.date || new Date().toISOString().slice(0, 10)}. Only use items from the days just before this date.\n` + (KIND_PROMPT[kind] ?? KIND_PROMPT.local_trending)(call),
   })
   const items = attachCitations(r.text, r.chunks, r.supports).slice(0, 3)
   return Promise.all(items.map(async (x, i) => {

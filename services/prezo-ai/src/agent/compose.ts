@@ -20,6 +20,8 @@ export const ComposeOut = z.object({
 export type ComposeOut = z.infer<typeof ComposeOut>
 
 export interface ComposeInput {
+  /** Today's date (YYYY-MM-DD). */
+  today: string
   viewer: ViewerContext
   doctor: DoctorContext
   language: Language

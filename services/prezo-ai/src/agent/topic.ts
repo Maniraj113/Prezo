@@ -32,7 +32,11 @@ export interface AcademicTopic { topic: string; reason: string }
 export function deriveAcademicTopic(d: DoctorContext, date: string): AcademicTopic {
   const pop = POPULATION[d.specialty] ?? 'patients'
   const concern = d.open_signals.find((s) => s.type === 'concern')
-  if (concern) return { topic: `${concern.detail.replace(/^(concerned|worried) (about|with)\s+/i, '').slice(0, 80)} ${pop}`.trim(), reason: 'a concern the doctor raised' }
+  if (concern) {
+    const c = concern.detail.replace(/^(concerned|worried) (about|with)\s+/i, '').slice(0, 80)
+    const mentionsPatients = /\b(child|children|toddler|infant|neonat|adult|patient|elderly)/i.test(c)
+    return { topic: mentionsPatients ? c : `${c} ${pop}`.trim(), reason: 'a concern the doctor raised' }
+  }
   for (const prod of d.recent_products) {
     const f = prod.category ? AREA_TOPICS[prod.category.toLowerCase()] : undefined
     if (f) return { topic: f(pop), reason: `therapy area discussed last visit: ${prod.category}` }

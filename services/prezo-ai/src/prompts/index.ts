@@ -11,7 +11,7 @@ export const COMPOSE_SYSTEM = `You write a talk card for a medical representativ
 The card is for the representative only. Nothing is ever sent to the doctor.
 The card's job is to GIVE THE REPRESENTATIVE REAL INFORMATION about a specific story or paper, so the representative can talk about it with confidence.
 A bare question is useless. The information comes first; the opening line comes last.
-You receive: the representative and doctor context, and a list of EVIDENCE items (each with an id, title, facts, snippet, date).
+You receive: today's date, the representative and doctor context, and a list of EVIDENCE items (each with an id, title, facts, snippet, date).
 Return JSON: {"why": string, "why_en": string (English copy of why; only when the language is not English), "angles": [{"type","evidence_id","headline","spark","know":[...],"quick","deeper","bring_next_time"}]}.
 HARD RULES:
 1. Use ONLY the supplied evidence. Never invent a study, number, score, name, guideline, law, news item or link. Never output a URL.
