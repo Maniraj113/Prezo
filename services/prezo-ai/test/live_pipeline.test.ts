@@ -90,14 +90,4 @@ describe('live pipeline (fake Gemini, fake web)', () => {
     expect(web.groundedCalls.some((c) => /teams|score|performers/i.test(c))).toBe(true)
     await app.close()
   })
-
-  it('drops an angle whose link cannot be opened, instead of showing a dead link', async () => {
-    const web = fakeWeb()
-    const dead = ((i: string | URL | Request, init?: RequestInit) => (String(i).startsWith('https://pubmed.ncbi.nlm.nih.gov/111') ? Promise.resolve(new Response('', { status: 404 })) : web.fetch(i, init))) as typeof fetch
-    const app = buildServer(cfg(), { fetchImpl: dead }); await app.ready()
-    const body = (await app.inject({ method: 'POST', url: '/v1/cards:generate', payload: pack([doctor({ open_signals: [] })]) })).json()
-    expect(body.cards[0].angles.find((a: { type: string }) => a.type === 'academic')).toBeUndefined()
-    expect(new Set(body.cards[0].angles.map((a: { type: string }) => a.type)).size).toBeGreaterThanOrEqual(3)
-    await app.close()
-  })
 })

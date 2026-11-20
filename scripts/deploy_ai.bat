@@ -13,4 +13,9 @@ echo === 3/3 Cloud Run timing logs ===
 call gcloud run services logs read prezo-ai --region asia-south1 --limit 60 --project=meu-amor-prod-2026 > ai_logs_output.txt 2>&1
 type ai_logs_output.txt
 echo.
+echo.
+echo === 4/4 Speech test (Tamil) ===
+curl -s -m 60 -X POST -H "Content-Type: application/json" -d "{\"text\":\"வணக்கம் டாக்டர்\"}" https://prezo-ai-1093797978925.asia-south1.run.app/v1/speech:generate > ai_speech_output.txt 2>&1
+powershell -NoProfile -Command "$t=Get-Content ai_speech_output.txt -Raw; if($t.Length -gt 400){'SPEECH OK ('+$t.Length+' chars)'}else{'SPEECH FAILED: '+$t}"
+echo.
 echo DONE. Send Claude the text above (also saved in ai_check_output.txt and ai_logs_output.txt).

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { buildCard } from './agent/agent.js'
 import { checkUrl } from './agent/sourceCheck.js'
 import { createTools } from './agent/tools.js'
-import { Card, ContextPack, SignalsRequest, VoiceOut, VoiceRequest, type GenerateResponse, type VoiceResponse } from './contract.js'
+import { Card, ContextPack, SignalsRequest, SpeechRequest, VoiceOut, VoiceRequest, type GenerateResponse, type VoiceResponse } from './contract.js'
 import { VOICE_SYSTEM } from './prompts/index.js'
 import { loadConfig, loadDotEnv, type Config } from './config.js'
 import { GeminiLlm, VertexLlm } from './llm/gemini.js'
@@ -20,7 +20,7 @@ export function createLlm(config: Config, fetchImpl: FetchLike = fetch): Llm {
   if (config.mode === 'live') {
     if (config.backend === 'vertex') {
       if (!config.gcpProject) throw new Error('GEMINI_BACKEND=vertex needs GOOGLE_CLOUD_PROJECT')
-      return new VertexLlm(config.geminiModel, config.gcpProject, config.gcpLocation, createTokenProvider({ fetchImpl }), fetchImpl)
+      return new VertexLlm(config.geminiModel, config.gcpProject, config.gcpLocation, createTokenProvider({ fetchImpl }), fetchImpl, 45000, config.ttsLocation)
     }
     if (!config.geminiApiKey) throw new Error('AI_MODE=live needs GEMINI_API_KEY (or GEMINI_BACKEND=vertex)')
     return new GeminiLlm(config.geminiModel, config.geminiApiKey, fetchImpl)
@@ -88,6 +88,16 @@ export function buildServer(config: Config, opts: { llm?: Llm; fetchImpl?: Fetch
     if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
     try { return await extractSignals(parsed.data, llm, config.mode) }
     catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 120)); return reply.code(p.status).send(p.body) }
+  })
+
+  app.post('/v1/speech:generate', async (req, reply) => {
+    const parsed = SpeechRequest.safeParse(req.body)
+    if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
+    if (!llm.speech) { const p = problem(501, 'not_supported', 'This model cannot speak'); return reply.code(p.status).send(p.body) }
+    try {
+      const out = await llm.speech({ text: parsed.data.text, model: config.ttsModel, voice: config.ttsVoice })
+      return { ...out, mime: 'audio/wav', meta: { mode: config.mode, model: config.ttsModel } }
+    } catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 200)); return reply.code(p.status).send(p.body) }
   })
 
   app.post('/v1/voice:extract', { bodyLimit: 8 * 1024 * 1024 }, async (req, reply) => {
