@@ -72,6 +72,8 @@ export interface DoctorContextOut {
   open_signals: { type: string; detail: string }[]
   last_notes: string[]
   recently_used_angles: AngleType[]
+  recent_products?: { name: string; category?: string }[]
+  last_promise?: string
 }
 
 export interface SignalOut { type: string; detail: string; confidence: number }
