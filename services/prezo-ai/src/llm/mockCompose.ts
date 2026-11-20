@@ -70,6 +70,7 @@ export function mockCompose(input: ComposeInput): ComposeOut {
       type, evidence_id: ev.id, headline, spark, know: know.slice(0, 4),
       quick: `${headline}. ${facts[0] ?? ''}`.trim(),
       deeper: `${headline}. ${facts.slice(0, 3).join('. ')}. What do you think?`,
+      relevance: { score: 3, reason: 'demo content' },
       bring_next_time: type === 'academic' ? 'Bring the full paper link and open it on your own phone if asked.' : type === 'moment' ? 'Ask how it went at the next visit.' : 'Follow up on this story next visit.',
     })
   }

@@ -72,6 +72,8 @@ export interface DoctorContextOut {
   open_signals: { type: string; detail: string }[]
   last_notes: string[]
   recently_used_angles: AngleType[]
+  doctor_name?: string
+  institution?: string
   recent_products?: { name: string; category?: string }[]
   last_promise?: string
   behavior_notes?: string
@@ -96,5 +98,6 @@ export interface DoctorRow {
   id: string; name: string; specialty: string; area: string | null; city: string | null
   dob: string | null; interests: string[]; workload: 'high' | 'medium' | 'low' | null
   best_time_window: string | null; preferred_language: Language; locality_notes: string | null; behavior_notes?: string | null
+  clinic_name?: string | null
   commitment_status: string
 }

@@ -23,7 +23,7 @@ export function newsMock(call: ToolCall): Evidence[] {
     src = INTEREST_NEWS[interest] ?? GENERAL_NEWS; topic = interest || 'your interest'
     title = `${DEMO}The biggest ${topic} story today: [what happened, in one line]`
     facts = [`${DEMO}What happened: [the key event, with names]`, `${DEMO}The number that matters: [score, price, date or count]`, `${DEMO}Why people are talking about it: [reason]`]
-  } else if (kind === 'important') {
+  } else if (kind === 'important' || kind === 'specialist') {
     src = HEALTH_NEWS; topic = 'health and policy news'
     title = `${DEMO}Important health update this week: [what changed]`
     facts = [`${DEMO}What changed: [the new rule or announcement]`, `${DEMO}Who it affects: [doctors, clinics or patients]`, `${DEMO}Effective from: [date]`]
@@ -43,29 +43,19 @@ export function newsMock(call: ToolCall): Evidence[] {
 }
 
 /** Prompts ask for SPECIFIC, dated facts, so the card carries real information and not a vague topic. */
-const INTEREST_QUERY: Record<string, string> = {
-  cricket: 'the result of the most recent international or IPL cricket match involving India (or the most notable match in the last 48 hours): the teams, the final score or margin, the standout performers',
-  football: 'the result of the most notable football match in the last 48 hours: the teams, the score, the goalscorers',
-  gaming: 'the biggest video-gaming news this week (new game releases, trailers, major updates): the title, the release date, what is new',
-  tech: 'the biggest consumer technology news this week (launches, announcements): the product, the company, the key specification or price',
-  travel: 'a notable travel story this week relevant to India (new routes, destinations, travel rules or events): where, what, when',
-  fitness: 'a notable fitness or sport-science story this week: what was reported, by whom, the key finding',
-  music: 'the biggest music news this week in India (releases, concerts, awards): the artist, the event, the date',
-  movies: 'the most talked-about film release or box-office result this week in India: the film, the numbers, the cast',
-  investments: 'the key stock-market or personal-finance headline in India today: the index move, the number, the reason',
-  startups: 'the most notable Indian startup funding or launch story this week: the company, the amount, the investors',
-  temples: 'a notable festival, temple or pilgrimage story in South India this week: the place, the event, the dates',
-  heritage: 'a notable heritage or cultural story in South India this week: the place, the event, the dates',
-  history: 'a notable history or archaeology story from India this week: what was found or announced, where, by whom',
-}
-
 const LINE_FORMAT = 'Return EXACTLY 3 lines and nothing else. Each line: HEADLINE || FACT; FACT; FACT || DATE. The HEADLINE states exactly what happened (names, numbers, scores). Give 3 concrete facts with names, numbers and places. DATE is YYYY-MM-DD, or "unknown". Use only what the search results say.'
+
+/** Who the item must be relevant to. Built from the doctor's own details, whatever the specialty. */
+const audience = (c: ToolCall) => {
+  const who = [c.args.specialty && `a ${c.args.specialty} doctor`, c.args.institution && `working at ${c.args.institution}`, c.args.place && `in ${c.args.place}`].filter(Boolean).join(' ')
+  return who || 'a practising doctor in India'
+}
 
 const KIND_PROMPT: Record<string, (c: ToolCall) => string> = {
   local_trending: (c) => `What are the 3 most talked-about, non-controversial local stories in ${c.args.place || 'the city'} in the last 48 hours? Prefer events, culture, sport, weather, infrastructure, technology. ${LINE_FORMAT}`,
-  interest: (c) => `What is ${INTEREST_QUERY[(c.args.interest || '').toLowerCase()] ?? `the most notable recent news about ${c.args.interest || 'a popular topic'} in India`}? Give 3 separate recent items. ${LINE_FORMAT}`,
-  important: () => `What are the 3 most important healthcare or health-policy news items in India this week that a practising doctor would want to know? ${LINE_FORMAT}`,
-  local_context: (c) => `What is the current seasonal or local public-health context in ${c.args.place || 'the city'} this month, from official sources? ${LINE_FORMAT}`,
+  interest: (c) => `Search for: ${c.args.query || `${c.args.interest} news India this week`}. Find the 3 most recent separate items (for a fan of ${c.args.interest}): the specifics such as teams and scores, titles and dates, names and numbers. ${LINE_FORMAT}`,
+  specialist: (c) => `Search for: ${c.args.query}. Find the 3 most recent items that matter to ${audience(c)}: news from this doctor's own professional field. Skip general health-policy, medical-college fees, admissions or administration news unless it directly changes this doctor's practice. ${LINE_FORMAT}`,
+  local_context: (c) => `Search for: ${c.args.query || `${c.args.institution || ''} ${c.args.place || 'the city'} news this month`}. Find the 3 most recent items about the place that matter to ${audience(c)}. ${LINE_FORMAT}`,
 }
 
 const stripMarker = (l: string) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()

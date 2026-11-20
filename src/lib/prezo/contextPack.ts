@@ -1,5 +1,6 @@
 // Builds the "context pack" sent to the AI service. Pure function: easy to test.
 // De-identified by design: no doctor name, phone, clinic name or address ever goes into the pack.
+import { prezoConfig } from './config'
 import type { AngleType, ContextPack, DoctorContextOut, DoctorRow, RepRow } from './types'
 
 export function ageBand(dob: string | null, onDate: string): DoctorContextOut['age_band'] {
@@ -35,6 +36,9 @@ export function buildContextPack(
       specialty: d.specialty,
       age_band: ageBand(d.dob, date),
       ...(d.behavior_notes ? { behavior_notes: d.behavior_notes } : {}),
+      ...(d.clinic_name ? { institution: d.clinic_name } : {}),
+      // The doctor's public professional name lets the AI look up who they are. Switch off with PREZO_SHARE_DOCTOR_IDENTITY=false.
+      ...(prezoConfig.shareDoctorIdentity() ? { doctor_name: d.name.replace(/^dr\.?\s*/i, '').trim() } : {}),
       locality: { area: d.area ?? undefined, city: d.city ?? undefined, notes: d.locality_notes ?? undefined },
       interests: d.interests,
       workload: d.workload ?? undefined,

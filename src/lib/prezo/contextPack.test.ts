@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ageBand, buildContextPack } from './contextPack'
 import type { DoctorRow } from './types'
 
@@ -24,8 +24,10 @@ describe('ageBand', () => {
 describe('buildContextPack', () => {
   const facts = [{ doctor: doctor(), signals: [{ type: 'new_clinic', detail: 'Planning a new clinic' }], lastNotes: ['Left samples'], recentAngles: ['academic' as const] }]
 
-  it('never includes the doctor\'s name or other identifying text', () => {
+  it('with identity sharing off, never includes the doctor\'s name; phone and address are never included', () => {
+    vi.stubEnv('PREZO_SHARE_DOCTOR_IDENTITY', 'false')
     const json = JSON.stringify(buildContextPack(rep, '2026-11-20', facts))
+    vi.unstubAllEnvs()
     expect(json).not.toContain('SECRET')
     expect(json).not.toContain('NAME')
   })
@@ -50,6 +52,17 @@ describe('context pack carries what makes the card specific', () => {
     const p = buildContextPack({ id: 'r', preferred_language: 'ta', strengths: [] }, '2026-11-20', [f])
     expect(p.doctors[0].recent_products).toEqual([{ name: 'Vitaboost D3 Drops', category: 'Vitamin D' }])
     expect(p.doctors[0].last_promise).toBe('Will try with 5 patients')
-    expect(JSON.stringify(p)).not.toContain('DR. X')
+  })
+
+  it('shares the hospital always, and the name only when identity sharing is on', () => {
+    const f = { doctor: { id: 'd1', name: 'DR. EXAMPLE SURGEON', clinic_name: 'Big Hospital', specialty: 'Orthopaedics', area: 'A', city: 'C', dob: '1980-01-01', interests: [], workload: null, best_time_window: null, preferred_language: 'en', locality_notes: null, commitment_status: 'uncommitted' }, signals: [], lastNotes: [], recentAngles: [] } as never
+    const on = buildContextPack({ id: 'r', preferred_language: 'en', strengths: [] }, '2026-11-20', [f])
+    expect(on.doctors[0].institution).toBe('Big Hospital')
+    expect(on.doctors[0].doctor_name).toBe('EXAMPLE SURGEON')
+    vi.stubEnv('PREZO_SHARE_DOCTOR_IDENTITY', 'false')
+    const off = buildContextPack({ id: 'r', preferred_language: 'en', strengths: [] }, '2026-11-20', [f])
+    expect(off.doctors[0].institution).toBe('Big Hospital')
+    expect(JSON.stringify(off)).not.toContain('EXAMPLE SURGEON')
+    vi.unstubAllEnvs()
   })
 })

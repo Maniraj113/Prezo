@@ -48,7 +48,7 @@ export const getAssignedDoctors = (repId: string, date: string, limit = 12) =>
 
 export async function getDoctorFacts(doctorId: string, repId: string, date: string): Promise<DoctorFacts | null> {
   const [docs, signals, notes, recent, prods, promise] = await Promise.all([
-    q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, behavior_notes, commitment_status FROM doctors WHERE id = $1`, [doctorId]),
+    q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, behavior_notes, clinic_name, commitment_status FROM doctors WHERE id = $1`, [doctorId]),
     q<{ type: string; detail: string }>(`SELECT signal_type AS type, detail FROM doctor_signals WHERE doctor_id = $1 AND status = 'open' ORDER BY detected_at DESC LIMIT 5`, [doctorId]),
     q<{ personal_notes: string }>(`SELECT personal_notes FROM visits WHERE doctor_id = $1 AND personal_notes IS NOT NULL AND outcome = 'met' ORDER BY visit_date DESC LIMIT 3`, [doctorId]),
     q<{ a: AngleType }>(`SELECT DISTINCT unnest(angles_used) AS a FROM card_feedback WHERE doctor_id = $1 AND rep_id = $2 AND created_at > ($3::date - interval '21 days')`, [doctorId, repId, date]),

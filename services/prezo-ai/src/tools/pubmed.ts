@@ -1,17 +1,10 @@
 // PubMed via NCBI E-utilities (free, official). Live mode: real titles and abstracts with real PubMed ids.
 import type { Evidence, ToolCall } from '../agent/types.js'
-import { DEFAULT_TOPICS, PUBMED_TOPICS, pubmedSearchUrl } from '../fixtures/index.js'
+import { DEFAULT_TOPICS, pubmedSearchUrl } from '../fixtures/index.js'
 
 export type FetchLike = typeof fetch
 
 const BASE = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils'
-
-export function pickTopic(specialty: string, seed: string): string {
-  const topics = PUBMED_TOPICS[specialty] ?? DEFAULT_TOPICS
-  let h = 0
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return topics[h % topics.length]
-}
 
 export function pubmedMock(call: ToolCall): Evidence[] {
   const topic = call.args.topic || DEFAULT_TOPICS[0]

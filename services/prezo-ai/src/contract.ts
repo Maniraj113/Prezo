@@ -19,6 +19,10 @@ export const SignalIn = z.object({ type: z.string().max(40), detail: z.string().
 
 export const DoctorContext = z.object({
   doctor_id: z.string().min(1).max(64),
+  /** Public professional name, only when the host chooses to share it. Lets the AI research who the doctor is. */
+  doctor_name: z.string().max(100).optional(),
+  /** Hospital or clinic the doctor works at. */
+  institution: z.string().max(120).optional(),
   specialty: z.string().min(1).max(60),
   age_band: AgeBand.default('unknown'),
   locality: z.object({
@@ -80,6 +84,8 @@ export const AngleText = z.object({
 export type AngleText = z.infer<typeof AngleText>
 
 export const Angle = z.object({
+  /** The writer's own rating of how specifically this angle relates to this doctor: 0 unrelated to 3 directly about their field, place or interest. */
+  relevance: z.object({ score: z.number().int().min(0).max(3), reason: z.string().max(200) }).optional(),
   /** Extra places to read more, for example a Google Scholar or PubMed search for the same topic. */
   more_links: z.array(z.object({ name: z.string().max(40), url: z.string().url() })).max(3).optional(),
   /** English version of the text fields (only when the card language is not English). */
@@ -187,3 +193,14 @@ export const SpeechRequest = z.object({
   language: Language.optional(),
 })
 export type SpeechRequest = z.infer<typeof SpeechRequest>
+
+// ---- Relevance judge: an independent check of a finished card (used by the evaluation) ----
+export const JudgeRequest = z.object({
+  doctor: DoctorContext,
+  items: z.array(z.object({ type: z.string().max(20), headline: z.string().max(300), facts: z.array(z.string().max(300)).max(6).default([]) })).min(1).max(8),
+})
+export type JudgeRequest = z.infer<typeof JudgeRequest>
+export const JudgeOut = z.object({
+  verdicts: z.array(z.object({ type: z.string().max(20), score: z.number().int().min(0).max(3), reason: z.string().max(240) })),
+})
+export type JudgeOut = z.infer<typeof JudgeOut>

@@ -1,13 +1,13 @@
 // The card agent: score -> plan -> act (tools) -> compose -> check. Bounded, supervised, read-only.
 // Gemini decides what to look up and what to say. Code decides what is allowed.
-import { z } from 'zod'
+import type { z } from 'zod'
 import {
-  Angle, AngleType, type Card, type ContextPack, type DoctorContext,
+  Angle, type Card, type ContextPack, type DoctorContext,
 } from '../contract.js'
 import type { Config } from '../config.js'
 import type { Llm } from '../llm/types.js'
-import { COMPOSE_SYSTEM, PLAN_SYSTEM, PROMPT_VERSION } from '../prompts/index.js'
-import { deriveAcademicTopic, moreLinks } from './topic.js'
+import { COMPOSE_SYSTEM, PROMPT_VERSION } from '../prompts/index.js'
+import { moreLinks, researchBrief, type Brief } from './research.js'
 import { ComposeOut, type ComposeInput } from './compose.js'
 import { readTheRoom } from './readTheRoom.js'
 import { effectiveInterests, momentSignals, rankAngles, selectAngles } from './scoring.js'
@@ -22,38 +22,34 @@ export interface AgentDeps {
   checkUrl?: (url: string) => Promise<boolean>
 }
 
+/** An angle rated below this by the writer (0 unrelated, 1 generic health news, 2 useful to this doctor, 3 directly about their field) is not shown. */
+export const MIN_RELEVANCE = 2
+
 export type BuildResult = { ok: true; card: Card } | { ok: false; reason: string }
 
-const PlanOut = z.object({
-  calls: z.array(z.object({
-    tool: z.enum(['pubmed', 'scholar', 'news', 'official']),
-    angle: AngleType,
-    args: z.record(z.string(), z.string().max(120)),
-  })).max(8),
-})
-
-export function makeDefaultPlan(types: string[], d: DoctorContext, date: string, interests: string[]): ToolCall[] {
+/** Which searches to run. The queries come from the research brief (the model's reading of this doctor), not from tables. */
+export function makeDefaultPlan(types: string[], d: DoctorContext, date: string, interests: string[], brief: Brief): ToolCall[] {
   const calls: ToolCall[] = []
   const city = d.locality.city || d.locality.area || ''
-  const place = [d.locality.area, d.locality.city].filter(Boolean).join(', ')
+  const common = { specialty: d.specialty, institution: d.institution ?? '', place: city, date }
   if (types.includes('academic')) {
-    // The topic comes from this doctor's own context (concern, last therapy area, visit notes), not a fixed list.
-    const { topic } = deriveAcademicTopic(d, date)
-    calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic } })
-    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic, date } })
+    calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic: brief.academic_query } })
+    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic: brief.academic_query, date } })
   }
   if (types.includes('moment')) {
     const sig = d.open_signals.find((s) => s.type === 'new_clinic' || s.type === 'expansion')
     if (sig) calls.push({ tool: 'official', angle: 'moment', args: { signal: sig.type } })
   }
-  // Personal angle = the real, current story about the doctor's interest (for example last night's match).
-  if (types.includes('personal') && interests[0]) calls.push({ tool: 'news', angle: 'personal', args: { kind: 'interest', interest: interests[0], place: city, date } })
-  // News angle = what is trending locally, and what is important for a doctor to know this week.
-  if (types.includes('news')) {
-    if (city) calls.push({ tool: 'news', angle: 'news', args: { kind: 'local_trending', place: city, date } })
-    calls.push({ tool: 'news', angle: 'news', args: { kind: 'important', date } })
+  if (types.includes('personal') && interests[0]) {
+    const q = brief.interest_query && brief.interest_query.toLowerCase() !== 'none' ? brief.interest_query : `${interests[0]} news India this week`
+    calls.push({ tool: 'news', angle: 'personal', args: { ...common, kind: 'interest', interest: interests[0], query: q } })
   }
-  if (types.includes('local') && place) calls.push({ tool: 'news', angle: 'local', args: { kind: 'local_context', place, date } })
+  // News angle: news from the doctor's own field, and what is happening around them.
+  if (types.includes('news')) {
+    calls.push({ tool: 'news', angle: 'news', args: { ...common, kind: 'specialist', query: brief.news_query } })
+    if (city) calls.push({ tool: 'news', angle: 'news', args: { ...common, kind: 'local_trending' } })
+  }
+  if (types.includes('local') && (city || d.institution)) calls.push({ tool: 'news', angle: 'local', args: { ...common, kind: 'local_context', query: brief.local_query } })
   return calls
 }
 
@@ -95,19 +91,11 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   const { interests, guessed } = effectiveInterests(doctor)
   const why = `Ranked for this doctor: ${selected.map((s) => `${s.type} (${s.reasons[0]})`).join('; ')}.`
 
-  // 2. Plan (model, with a safe default)
-  const defaultPlan = makeDefaultPlan(types, doctor, pack.date, interests)
-  let plan = defaultPlan
-  if (config.planWithLlm) try {
-    const p = await llm.json({
-      purpose: 'plan', system: PLAN_SYSTEM, user: `Plan at most ${config.maxToolCalls} tool calls.`,
-      input: { doctor, viewer: pack.viewer, ranked: selected, tools: ['pubmed', 'scholar', 'news', 'official'], default_plan: defaultPlan, max_calls: config.maxToolCalls },
-      schema: PlanOut,
-    })
-    const valid = p.calls.filter((c) => types.includes(c.angle))
-    if (valid.length > 0) plan = valid
-  } catch (e) { warnings.push(`plan fallback: ${String((e as Error).message).slice(0, 80)}`) }
-  plan = plan.slice(0, config.maxToolCalls)
+  // 2. Research brief: who is this doctor, and what should we search for? (model + Google Search)
+  const tBrief = Date.now()
+  const brief = await researchBrief(doctor, pack.date, llm, warnings)
+  console.log(`[timing] brief ${Date.now() - tBrief}ms from_model=${brief.from_model} academic="${brief.academic_query}" news="${brief.news_query}"`)
+  const plan = makeDefaultPlan(types, doctor, pack.date, interests, brief).slice(0, config.maxToolCalls)
 
   // 3. Act (tools, read-only)
   const tTools = Date.now()
@@ -119,7 +107,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   const language = pack.viewer.language
   let errors: string[] = []
   for (let attempt = 0; attempt < 2; attempt++) {
-    const input: ComposeInput = { today: pack.date, viewer: pack.viewer, doctor, language, guessed_interests: guessed, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
+    const input: ComposeInput = { today: pack.date, persona: brief.persona, profile: brief.profile, viewer: pack.viewer, doctor, language, guessed_interests: guessed, wanted: types, evidence, why_hint: why, previous_errors: errors.length ? errors : undefined }
     let out: ComposeOut
     try {
       out = await llm.json({ purpose: 'compose', system: COMPOSE_SYSTEM, user: `Write the card in language: ${language}.`, input, schema: ComposeOut })
@@ -132,12 +120,15 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
       const ev = evidence.find((e) => e.id === a.evidence_id)
       if (!ev || ev.angle !== a.type) { warnings.push(`dropped ${a.type}: unknown or mismatched evidence`); continue }
       if (used.has(a.type)) continue
+      // The writer rated how specifically this angle is about THIS doctor. Generic items are dropped, not shown.
+      if (a.type !== 'moment' && (a.relevance?.score ?? 0) < MIN_RELEVANCE) { warnings.push(`dropped ${a.type}: not specific to this doctor (${a.relevance ? `${a.relevance.score}/3, ${a.relevance.reason}` : 'no rating'})`.slice(0, 160)); continue }
       if (ev.url && config.sourceCheck && !(await checkUrl(ev.url))) { warnings.push(`dropped ${a.type}: link did not resolve`); bad.add(ev.id); continue }
       used.add(a.type)
       angles.push({
         type: a.type, headline: a.headline, spark: a.spark, know: a.know, quick: a.quick, deeper: a.deeper, bring_next_time: a.bring_next_time,
         ...(language !== 'en' && a.en ? { en: a.en } : {}),
-        ...(a.type === 'academic' ? { more_links: moreLinks(deriveAcademicTopic(doctor, pack.date).topic, pack.date) } : {}),
+        ...(a.type === 'academic' ? { more_links: moreLinks(brief.academic_query, pack.date) } : {}),
+        ...(a.relevance ? { relevance: a.relevance } : {}),
         source: ev.url ? { name: ev.source_name, url: ev.url, kind: 'external' } : { name: ev.source_name, kind: 'visit_note' },
         ...(ev.sample ? { sample: true } : {}), ...(ev.published ? { published: ev.published } : {}),
       })

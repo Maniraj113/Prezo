@@ -1,9 +1,5 @@
 // Sample content for mock mode only. Links are real, stable pages (homepages and PubMed searches).
 // Every item is marked sample. Live mode replaces all of this with real retrieved items.
-export const PUBMED_TOPICS: Record<string, string[]> = {
-  Paediatrics: ['vitamin D supplementation in children', 'childhood immunization schedule India', 'oral rehydration therapy in children'],
-  Diabetology: ['continuous glucose monitoring in type 2 diabetes', 'SGLT2 inhibitors in type 2 diabetes India', 'lifestyle and diabetes prevention India'],
-}
 export const DEFAULT_TOPICS = ['recent clinical practice updates']
 
 export const pubmedSearchUrl = (topic: string) =>

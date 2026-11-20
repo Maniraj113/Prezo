@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-export type Purpose = 'plan' | 'compose' | 'signals'
+export type Purpose = 'plan' | 'compose' | 'signals' | 'judge'
 
 export interface GroundedResult {
   text: string

@@ -5,8 +5,8 @@ import { z } from 'zod'
 import { buildCard } from './agent/agent.js'
 import { checkUrl } from './agent/sourceCheck.js'
 import { createTools } from './agent/tools.js'
-import { Card, ContextPack, SignalsRequest, SpeechRequest, VoiceOut, VoiceRequest, type GenerateResponse, type VoiceResponse } from './contract.js'
-import { VOICE_SYSTEM } from './prompts/index.js'
+import { Card, ContextPack, JudgeOut, JudgeRequest, SignalsRequest, SpeechRequest, VoiceOut, VoiceRequest, type GenerateResponse, type VoiceResponse } from './contract.js'
+import { JUDGE_SYSTEM, VOICE_SYSTEM } from './prompts/index.js'
 import { loadConfig, loadDotEnv, type Config } from './config.js'
 import { GeminiLlm, VertexLlm } from './llm/gemini.js'
 import { createTokenProvider } from './llm/googleAuth.js'
@@ -88,6 +88,15 @@ export function buildServer(config: Config, opts: { llm?: Llm; fetchImpl?: Fetch
     if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
     try { return await extractSignals(parsed.data, llm, config.mode) }
     catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 120)); return reply.code(p.status).send(p.body) }
+  })
+
+  // An independent reader scores each angle of a finished card against the doctor. Used by the evaluation, not by the app.
+  app.post('/v1/relevance:judge', async (req, reply) => {
+    const parsed = JudgeRequest.safeParse(req.body)
+    if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
+    try {
+      return await llm.json({ purpose: 'judge', system: JUDGE_SYSTEM, user: 'Score each item for this doctor.', input: parsed.data, schema: JudgeOut })
+    } catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 160)); return reply.code(p.status).send(p.body) }
   })
 
   app.post('/v1/speech:generate', async (req, reply) => {

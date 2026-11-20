@@ -24,6 +24,7 @@ export class MockLlm implements Llm {
     let result: unknown
     if (req.purpose === 'plan') result = { calls: (req.input as { default_plan: unknown }).default_plan }
     else if (req.purpose === 'compose') result = mockCompose(req.input as ComposeInput)
+    else if (req.purpose === 'judge') result = { verdicts: ((req.input as { items: { type: string }[] }).items).map((i) => ({ type: i.type, score: 2, reason: 'mock judge' })) }
     else result = { signals: mockSignals((req.input as { note: string }).note) }
     return req.schema.parse(result)
   }

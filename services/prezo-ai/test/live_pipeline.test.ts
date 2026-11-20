@@ -20,26 +20,32 @@ const XML = `<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>111</PMID><
 const gem = (obj: unknown, extra: object = {}) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: typeof obj === 'string' ? obj : JSON.stringify(obj) }] }, ...extra }] }))
 const withUrl = (r: Response, url: string) => { Object.defineProperty(r, 'url', { value: url }); return r }
 
-function fakeWeb(): { fetch: typeof fetch; groundedCalls: string[] } {
+const BRIEF_TEXT = ['PROFILE: A senior surgeon and journal editor at a large hospital.', 'PERSONA: Evidence-first academic.', 'ACADEMIC_QUERY: recent trials in the doctor\'s own field', 'NEWS_QUERY: recent news in the doctor\'s own professional field', 'LOCAL_QUERY: hospital and city news that matters to this practice', 'INTEREST_QUERY: cricket match result and scores this week'].join('\n')
+
+function fakeWeb(): { fetch: typeof fetch; groundedCalls: string[]; briefCalls: string[] } {
   const groundedCalls: string[] = []
+  const briefCalls: string[] = []
   const f = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input)
     if (url.includes('generativelanguage.googleapis.com')) {
       const body = JSON.parse(String(init!.body))
       const sys: string = body.systemInstruction.parts[0].text
       const user: string = body.contents[0].parts[0].text
+      if (body.tools && sys.includes('research brief')) { // the research step: who is this doctor, what to search
+        briefCalls.push(user)
+        return gem(BRIEF_TEXT)
+      }
       if (body.tools) { // grounded search (news)
         groundedCalls.push(user)
         const n = Buffer.byteLength(GROUNDED_TEXT, 'utf8')
         return gem(GROUNDED_TEXT, { groundingMetadata: { groundingChunks: [{ web: { uri: REDIRECT, title: 'espncricinfo.com' } }], groundingSupports: [{ segment: { startIndex: 0, endIndex: n }, groundingChunkIndices: [0] }] } })
       }
       const input = JSON.parse(user.split('INPUT:\n')[1])
-      if (sys.includes('plan research')) return gem({ calls: input.default_plan })
-      if (sys.includes('write a talk card')) {
+            if (sys.includes('write a talk card')) {
         const angles = input.wanted.flatMap((type: string) => {
           const ev = input.evidence.find((e: { angle: string; kind: string }) => e.angle === type && e.kind !== 'visit_note') ?? input.evidence.find((e: { angle: string }) => e.angle === type)
           if (!ev) return []
-          return [{ type, evidence_id: ev.id, headline: ev.title, spark: `${ev.title}: did you see it?`, know: (ev.facts?.length ? ev.facts : [ev.snippet]).slice(0, 4), quick: ev.title, deeper: `${ev.title}. ${ev.snippet}`, bring_next_time: 'Follow up next visit.' }]
+          return [{ type, evidence_id: ev.id, headline: ev.title, spark: `${ev.title}: did you see it?`, know: (ev.facts?.length ? ev.facts : [ev.snippet]).slice(0, 4), quick: ev.title, deeper: `${ev.title}. ${ev.snippet}`, bring_next_time: 'Follow up next visit.', relevance: { score: 3, reason: 'fake' } }]
         })
         return gem({ why: 'fake', angles })
       }
@@ -50,7 +56,7 @@ function fakeWeb(): { fetch: typeof fetch; groundedCalls: string[] } {
     if (url === REDIRECT) return withUrl(new Response('', { status: 206 }), ARTICLE) // Google's redirect -> the exact article
     return new Response('', { status: 200 }) // every other link "resolves"
   }) as unknown as typeof fetch
-  return { fetch: f, groundedCalls }
+  return { fetch: f, groundedCalls, briefCalls }
 }
 
 describe('live pipeline (fake Gemini, fake web)', () => {

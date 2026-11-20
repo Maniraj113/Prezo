@@ -15,6 +15,7 @@ export const ComposeOut = z.object({
     deeper: z.string().min(1).max(600),
     bring_next_time: z.string().min(1).max(300),
     en: AngleText.optional(),
+    relevance: z.object({ score: z.number().int().min(0).max(3), reason: z.string().max(200) }).optional(),
   })).min(1).max(5),
 })
 export type ComposeOut = z.infer<typeof ComposeOut>
@@ -22,6 +23,10 @@ export type ComposeOut = z.infer<typeof ComposeOut>
 export interface ComposeInput {
   /** Today's date (YYYY-MM-DD). */
   today: string
+  /** How to approach this doctor, from the research brief. */
+  persona?: string
+  /** Who the doctor is, from public professional sources. */
+  profile?: string
   viewer: ViewerContext
   doctor: DoctorContext
   language: Language
