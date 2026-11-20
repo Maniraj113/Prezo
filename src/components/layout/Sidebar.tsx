@@ -27,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard',          label: 'Overview',       icon: LayoutDashboard, roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/planner',   label: 'Daily Planner', icon: Zap,             roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/doctors',  label: 'My Doctors',     icon: Stethoscope,     roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
+  { href: '/dashboard/prep-insights', label: 'Prep results (AI)', icon: Sparkles, roles: ['area_manager', 'division_manager', 'admin', 'ceo'] },
   { href: '/dashboard/visits',   label: 'Visit Log',      icon: ClipboardList,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/calendar', label: 'My days', icon: CalendarRange,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/followups', label: 'Follow-ups',    icon: CalendarDays,    roles: ['area_manager', 'division_manager', 'admin', 'ceo'] },
