@@ -98,7 +98,7 @@ async function main() {
 
   // Also update Area Managers and Division Managers to male names if any are female
   const managers = await client.query("SELECT id, name, employee_id, role FROM public.employees WHERE role IN ('area_manager', 'division_manager')");
-  const mgrMaleNames = ['Suresh Iyer', 'Anil Kumar', 'Manoj Sharma', 'Deepak Joshi'];
+  const mgrMaleNames = ['Suresh Iyer', 'Ramesh Babu', 'Manoj Sharma', 'Deepak Joshi'];
   for (let i = 0; i < managers.rows.length; i++) {
     const mgr = managers.rows[i];
     const newName = mgrMaleNames[i % mgrMaleNames.length];

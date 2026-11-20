@@ -11,7 +11,7 @@ describe('AI service client', () => {
   it('posts the pack to the configured URL and returns the cards', async () => {
     vi.stubEnv('PREZO_AI_URL', 'http://ai.test:9000/')
     let seen = ''
-    const f = (async (url: string) => { seen = url; return new Response(JSON.stringify({ cards: [], failures: [], meta: {} })) }) as unknown as typeof fetch
+    const f = (async (url: string) => { seen = url; return new Response(JSON.stringify({ cards: [], failures: [], meta: { mode: 'live' } })) }) as unknown as typeof fetch
     await generateCards(pack, f)
     expect(seen).toBe('http://ai.test:9000/v1/cards:generate')
   })

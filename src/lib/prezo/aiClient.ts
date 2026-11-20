@@ -29,8 +29,14 @@ async function call<T>(path: string, init: RequestInit = {}, fetchImpl: typeof f
   return (await res.json()) as T
 }
 
-export const generateCards = (pack: ContextPack, f?: typeof fetch) =>
-  call<GenerateResult>('/v1/cards:generate', { method: 'POST', body: JSON.stringify(pack) }, f)
+export async function generateCards(pack: ContextPack, f?: typeof fetch): Promise<GenerateResult> {
+  const r = await call<GenerateResult>('/v1/cards:generate', { method: 'POST', body: JSON.stringify(pack) }, f)
+  // Real content only: a service in demo mode (or returning sample items) must never reach a rep.
+  if (r.meta?.mode !== 'live' || r.cards.some((c) => c.angles.some((a) => a.sample))) {
+    throw new AiServiceError('The AI service is in demo mode. Point PREZO_AI_URL at a service running AI_MODE=live.')
+  }
+  return r
+}
 
 export async function extractSignals(note: string, language?: string, f?: typeof fetch): Promise<SignalOut[]> {
   const r = await call<{ signals: SignalOut[] }>('/v1/signals:extract', { method: 'POST', body: JSON.stringify({ note, language }) }, f)

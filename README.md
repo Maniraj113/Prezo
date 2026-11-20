@@ -65,7 +65,7 @@ npm run prezo:verify
 Add `-- --write` to also save one test visit through the app (adds one row to the demo database): `npm run prezo:verify -- --write`.
 
 **7. Try it by hand** at http://localhost:3000/prezo (best on a phone-sized window):
-1. Pick **Karthik S**. You see 5 planned doctors. **Rahul Verma** shows "On leave".
+1. Pick **Karthik S**. You see 5 planned doctors. **Vignesh Rajan** shows "On leave".
 2. Open **Dr. PRIYA SUBRAMANIAN**. You see a card with **5 angles**: their moment, personal, academic, local, news. Each shows a headline, facts, a "Read it" link, and an "Open with" box. In mock mode the content is marked **demo** (see Live mode below for real content).
    In the existing app, open the same doctor's **Doctor 360** page (talk card panel at the top) or press **Prep** on the Daily Planner roster.
 3. Tap **Busy**: everything but the top angle dims and you see the "one quick spark" advice. Tap **Relaxed**: the top two angles switch to **Deeper**.

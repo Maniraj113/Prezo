@@ -9,7 +9,7 @@ const facts = (id: string): DoctorFacts => ({
   signals: [], lastNotes: [], recentAngles: [],
 })
 const angle = (over: Record<string, unknown> = {}) => ({ type: 'news' as const, headline: 'A real headline', spark: 's', know: ['a', 'b', 'c'], quick: 'q', deeper: 'd', bring_next_time: 'n', source: { name: 'X', url: 'https://x.org/a', kind: 'external' as const }, ...over })
-const stored = (over: Partial<StoredCard> = {}): StoredCard => ({ id: 'c1', doctor_id: 'd1', rep_id: 'rep-1', card_date: '2026-11-20', spark_language: 'en', angles: [angle()], read_the_room: null, why: null, source_mode: 'mock', is_fallback: false, ...over })
+const stored = (over: Partial<StoredCard> = {}): StoredCard => ({ id: 'c1', doctor_id: 'd1', rep_id: 'rep-1', card_date: '2026-11-20', spark_language: 'en', angles: [angle()], read_the_room: null, why: null, source_mode: 'live', is_fallback: false, ...over })
 const svcCard = (id: string) => ({ doctor_id: id, card_date: '2026-11-20', spark_language: 'en' as const, angles: [], read_the_room: { busy: '', relaxed: '', curious: '', low: '' }, why: 'w', meta: { mode: 'mock' as const, model: 'm', prompt_version: 'v', tool_calls: 0, warnings: [] } })
 
 function fakeRepo(existing: StoredCard | null = null): CardRepo & { saved: string[] } {
@@ -24,7 +24,7 @@ function fakeRepo(existing: StoredCard | null = null): CardRepo & { saved: strin
 }
 
 describe('getOrCreateCard', () => {
-  it('returns a cached live/mock card without calling the AI service', async () => {
+  it('returns the cached live card for today without calling the AI service', async () => {
     const generate = vi.fn()
     const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(stored()), generate })
     expect(r.source).toBe('cached')
@@ -53,12 +53,23 @@ describe('getOrCreateCard', () => {
     expect(r.source).toBe('generated')
   })
 
-  it('falls back to the saved card when the AI service is down', async () => {
+  it('never shows a demo or fallback card when the AI service is down', async () => {
     const generate = vi.fn(async () => { throw new Error('unreachable') })
-    const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(stored({ is_fallback: true })), generate })
-    expect(r.source).toBe('fallback')
-    expect(r.card?.is_fallback).toBe(true)
-    expect(r.warning).toMatch(/unavailable/)
+    for (const bad of [stored({ is_fallback: true }), stored({ source_mode: 'mock' }), stored({ angles: [angle({ headline: '[Demo] x' })] })]) {
+      const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(bad), generate })
+      expect(r).toMatchObject({ card: null, source: 'unavailable' })
+    }
+  })
+
+  it('keeps showing today\'s real card if a refresh fails', async () => {
+    const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(stored()), generate: async () => { throw new Error('down') } }, { refresh: true })
+    expect(r.source).toBe('cached')
+  })
+
+  it('rejects results from a service running in demo mode', async () => {
+    const { generateCards } = await import('./aiClient')
+    const f = (async () => new Response(JSON.stringify({ cards: [], failures: [], meta: { mode: 'mock' } }))) as unknown as typeof fetch
+    await expect(generateCards({} as never, f)).rejects.toThrow(/demo mode/)
   })
 
   it('reports unavailable when the service is down and nothing is saved', async () => {

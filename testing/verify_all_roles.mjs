@@ -32,7 +32,7 @@ async function verifyAll() {
     console.log('✓ 1-Click Role Presets visible:', loginText.includes('Select a role preset') || loginText.includes('Dev / Test Mode'));
     console.log('✓ CEO button visible:', loginText.includes('Kavitha Raman'));
     console.log('✓ Div Mgr button visible:', loginText.includes('Suresh Iyer'));
-    console.log('✓ Area Mgr button visible:', loginText.includes('Anil Kumar'));
+    console.log('✓ Area Mgr button visible:', loginText.includes('Ramesh Babu'));
     console.log('✓ Rep button visible:', loginText.includes('Karthik S'));
     console.log('✓ Rep Beta button visible:', loginText.includes('Anita Joseph'));
 
@@ -44,11 +44,11 @@ async function verifyAll() {
     console.log('✓ Role badge:', repText.includes('REP') ? 'REP' : 'Unknown');
     console.log('✓ Rep doctor view loaded:', repText.includes('doctors') || repText.includes('Doctors'));
 
-    // 3. Area Manager Sign In (Anil Kumar)
-    console.log('\n[3/5] Signing in as Area Manager Anil Kumar (EMP-004)...');
+    // 3. Area Manager Sign In (Ramesh Babu)
+    console.log('\n[3/5] Signing in as Area Manager Ramesh Babu (EMP-004)...');
     await page.goto('https://prezo-app-1093797978925.asia-south1.run.app/api/auth/dev-login?id=EMP-004', { waitUntil: 'networkidle2' });
     const amText = await page.evaluate(() => document.body.innerText);
-    console.log('✓ Logged in as:', amText.includes('Anil Kumar') ? 'Anil Kumar' : 'Unknown');
+    console.log('✓ Logged in as:', amText.includes('Ramesh Babu') ? 'Ramesh Babu' : 'Unknown');
     console.log('✓ Role badge:', amText.includes('AREA_MANAGER') || amText.includes('Area Manager') || amText.includes('AM') ? 'AREA_MANAGER' : 'Unknown');
 
     // 4. CEO Sign In (Kavitha Raman) & Executive View

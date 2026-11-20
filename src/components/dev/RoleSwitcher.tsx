@@ -20,7 +20,7 @@ interface RoleSwitcherProps {
 
 const TEST_ROLES = [
   { id: 'EMP-101', label: '🧪 Field Rep (Karthik S)',        role: 'rep' },
-  { id: 'EMP-004', label: '📋 Area Manager (Anil Kumar)',   role: 'area_manager' },
+  { id: 'EMP-004', label: '📋 Area Manager (Ramesh Babu)',   role: 'area_manager' },
   { id: 'EMP-002', label: '🏢 Division Manager (Suresh Iyer)', role: 'division_manager' },
   { id: 'EMP-001', label: '👔 CEO (Maniraj)',              role: 'ceo' },
 ]

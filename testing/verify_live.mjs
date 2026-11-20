@@ -28,8 +28,8 @@ async function testLive() {
     console.log('Contains "DR. ARUN KUMAR":', visitsText.includes('ARUN KUMAR'));
     console.log('Contains "DR. PRIYA SUBRAMANIAN":', visitsText.includes('PRIYA SUBRAMANIAN'));
     console.log('Contains "DR. RAMAN KRISHNAMURTHY":', visitsText.includes('RAMAN KRISHNAMURTHY'));
-    console.log('Contains "Priyanka R":', visitsText.includes('Priyanka R'));
-    console.log('Contains "Anil Kumar":', visitsText.includes('Anil Kumar'));
+    console.log('Contains "Lakshmi Priya R":', visitsText.includes('Lakshmi Priya R'));
+    console.log('Contains "Ramesh Babu":', visitsText.includes('Ramesh Babu'));
 
     console.log('3. Navigating to doctors page...');
     await page.goto('https://prezo-app-1093797978925.asia-south1.run.app/dashboard/doctors', { waitUntil: 'networkidle2', timeout: 30000 });

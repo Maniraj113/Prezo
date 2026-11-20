@@ -59,14 +59,14 @@ function addEmp(key, code, name, role, div, hq, mgr, lang, phoneN) {
 addEmp('ceo', 'EMP-001', 'Kavitha Raman', 'ceo', null, null, null, 'en', 1)
 addEmp('dmA', 'EMP-002', 'Suresh Iyer', 'division_manager', 'Alpha', 'Chennai', 'ceo', 'en', 2)
 addEmp('dmB', 'EMP-003', 'Meena Pillai', 'division_manager', 'Beta', 'Kochi', 'ceo', 'en', 3)
-addEmp('amA', 'EMP-004', 'Anil Kumar', 'area_manager', 'Alpha', 'Chennai', 'dmA', 'ta', 4)
+addEmp('amA', 'EMP-004', 'Ramesh Babu', 'area_manager', 'Alpha', 'Chennai', 'dmA', 'ta', 4)
 addEmp('amB', 'EMP-005', 'Latha Menon', 'area_manager', 'Beta', 'Kochi', 'dmB', 'ml', 5)
 addEmp('karthik', 'EMP-101', 'Karthik S', 'rep', 'Alpha', 'Chennai', 'amA', 'ta', 101)
 addEmp('divya', 'EMP-102', 'Divya M', 'rep', 'Alpha', 'Madurai', 'amA', 'ta', 102)
-addEmp('rahul', 'EMP-103', 'Rahul Verma', 'rep', 'Alpha', 'Chennai', 'amA', 'hi', 103)
+addEmp('rahul', 'EMP-103', 'Vignesh Rajan', 'rep', 'Alpha', 'Chennai', 'amA', 'hi', 103)
 addEmp('anita', 'EMP-104', 'Anita Joseph', 'rep', 'Beta', 'Kochi', 'amB', 'ml', 104)
 addEmp('faisal', 'EMP-105', 'Faisal K', 'rep', 'Beta', 'Kochi', 'amB', 'ml', 105)
-addEmp('priyanka', 'EMP-106', 'Priyanka R', 'rep', 'Beta', 'Coimbatore', 'amB', 'ta', 106)
+addEmp('priyanka', 'EMP-106', 'Lakshmi Priya R', 'rep', 'Beta', 'Coimbatore', 'amB', 'ta', 106)
 const REPS = { Alpha: ['karthik', 'divya', 'rahul'], Beta: ['anita', 'faisal', 'priyanka'] }
 const AM = { Alpha: 'amA', Beta: 'amB' }
 const REP_STRENGTHS = {
@@ -324,50 +324,7 @@ for (const d of docs) {
 }
 emit('')
 
-// ---------- fallback talk cards (used only if the AI service is unavailable) and card feedback ----------
-// Fallback cards are demos: the first fact becomes the headline. Real headlines come from the live AI service.
-const ang = (type, spark, know, quick, deeper, bring, srcName, srcUrl) => ({ type, headline: `[Demo] ${know[0].replace(/\.$/, '')}`, spark, know: know.slice(1).length ? know.slice(1) : know, quick, deeper, bring_next_time: bring, source: { name: srcName, url: srcUrl, kind: 'external' }, sample: true })
-const PUBMED = (t) => pm(t)
-const CARDS = [
-  { doc: 'priya', rep: 'karthik', lang: 'en', why: 'Younger doctor, high workload, likes cricket and gaming. Open signal: planning a new clinic. Rep follows cricket.',
-    room: { busy: 'Use only the personal spark. 15 seconds.', relaxed: 'Add the academic angle and ask her view.' },
-    angles: [
-      ang('personal', 'Did you catch last night\'s match?', ['She follows cricket and gaming.', 'Check the live score link before the visit.'], 'One line about the match, then ask which team she backs.', 'Talk about the match and ask what she plays or watches to unwind.', 'Ask which game she is playing now.', 'ESPNcricinfo', 'https://www.espncricinfo.com/'),
-      ang('academic', 'A lot of new work on vitamin D in children has been published recently. Have you been following it?', ['Recent paediatric papers on vitamin D supplementation are listed on PubMed, newest first.', 'Read two abstracts before the visit.'], 'Ask if she has seen the latest vitamin D papers.', 'Share one finding from an abstract and ask how it matches her practice.', 'Bring the abstract you liked best.', 'PubMed', PUBMED('vitamin D supplementation children')),
-      ang('local', 'T Nagar is busy this season. Are you seeing more of the usual seasonal illnesses?', ['Check official health updates for Chennai before the visit.', 'Use only what the source says.'], 'Ask what she is seeing more of this month.', 'Compare what she sees with the official update and ask how she handles it.', 'Bring the official update for Chennai.', 'Ministry of Health and Family Welfare', 'https://main.mohfw.gov.in/'),
-      ang('moment', 'I heard you are planning a new clinic. Congratulations. How is the planning going?', ['New clinics need registrations and approvals.', 'Official rules differ by state. Verify with the authority.'], 'Congratulate her and ask how it is going.', 'Ask which part of the setup is taking the most time.', 'Bring the official checklist links.', 'National Medical Commission', 'https://www.nmc.org.in/'),
-    ] },
-  { doc: 'raman', rep: 'divya', lang: 'en', why: 'Senior doctor, low workload, likes temples and heritage. Rep enjoys the same topics. Open signal: conference next month.',
-    room: { busy: 'One personal line only.', relaxed: 'Go deeper: festival season plus the conference.' },
-    angles: [
-      ang('personal', 'Any plans for the festival season, doctor?', ['He likes temples and heritage.', 'Let him lead the conversation.'], 'Ask about festival plans.', 'Ask which temple he visits most and listen.', 'Ask about his favourite festival memory.', 'The Hindu', 'https://www.thehindu.com/'),
-      ang('local', 'Madurai is busy with festival crowds. How is the clinic coping?', ['Festival season changes patient numbers.', 'Check local news before the visit.'], 'Ask how the clinic is coping with the crowds.', 'Ask how patient mix changes in this season.', 'Bring a local update next time.', 'The Hindu', 'https://www.thehindu.com/'),
-      ang('academic', 'There is a recent update on vitamin D in children. Shall I tell you what I read?', ['Recent paediatric papers on vitamin D supplementation are listed on PubMed.', 'Read one abstract before the visit.'], 'Mention the update in one line.', 'Share one finding and ask for his view.', 'Bring the abstract link on your own phone.', 'PubMed', PUBMED('vitamin D supplementation children')),
-      ang('moment', 'You are attending a conference next month. Which sessions are you looking forward to?', ['Ask about the conference; do not assume the topic.'], 'Ask which sessions interest him.', 'Ask what he hopes to bring back.', 'Ask how it went at the next visit.', 'National Medical Commission', 'https://www.nmc.org.in/'),
-    ] },
-  { doc: 'anand', rep: 'anita', lang: 'en', why: 'Senior diabetologist, medium workload, follows cricket and music. Open signal: conference next month.',
-    room: { busy: 'One cricket line only.', relaxed: 'Add the academic angle on glucose monitoring.' },
-    angles: [
-      ang('personal', 'Did you see the match last night, doctor?', ['He follows cricket and music.', 'Check the score before the visit.'], 'One line about the match.', 'Ask which player he rates most.', 'Ask what music he is listening to.', 'ESPNcricinfo', 'https://www.espncricinfo.com/'),
-      ang('academic', 'There is new work on continuous glucose monitoring. Have you been following it?', ['Recent papers on continuous glucose monitoring in type 2 diabetes are listed on PubMed.', 'Read one abstract before the visit.'], 'Ask if he has seen the recent papers.', 'Share one finding and ask how it fits his patients.', 'Bring the abstract on your own phone.', 'PubMed', PUBMED('continuous glucose monitoring type 2 diabetes')),
-      ang('local', 'Kochi gets heavy rain around now. Does it change how patients manage routines?', ['Check official local updates before the visit.'], 'Ask how the weather affects his patients.', 'Ask what advice he gives in this season.', 'Bring an official local update.', 'The Hindu', 'https://www.thehindu.com/'),
-      ang('moment', 'You are attending a conference next month. What are you hoping to see?', ['Ask; do not assume the topic.'], 'Ask which sessions interest him.', 'Ask what he hopes to bring back.', 'Ask how it went at the next visit.', 'National Medical Commission', 'https://www.nmc.org.in/'),
-    ] },
-  { doc: 'neha', rep: 'priyanka', lang: 'en', why: 'Younger doctor, likes tech and gaming. Rep shares these interests. Open signal: planning a new clinic. Stalled after 3 visits.',
-    room: { busy: 'One gaming line only.', relaxed: 'Add the clinic planning angle.' },
-    angles: [
-      ang('personal', 'Did you see the new game release this week?', ['She likes tech and gaming.', 'Check a gaming news source before the visit.'], 'One line about the release.', 'Ask what she is playing now.', 'Ask which game she would recommend.', 'IGN', 'https://www.ign.com/'),
-      ang('moment', 'I heard you are planning a new clinic. How is it going?', ['New clinics need registrations and approvals.', 'Official rules differ by state. Verify with the authority.'], 'Ask how the planning is going.', 'Ask what has been hardest so far.', 'Bring the official checklist links.', 'National Medical Commission', 'https://www.nmc.org.in/'),
-      ang('academic', 'There is new work on continuous glucose monitoring. Have you seen it?', ['Recent papers on continuous glucose monitoring are listed on PubMed.', 'Read one abstract before the visit.'], 'Mention it in one line.', 'Share one finding and ask what she thinks.', 'Bring the abstract link.', 'PubMed', PUBMED('continuous glucose monitoring type 2 diabetes')),
-      ang('local', 'RS Puram is growing fast. Are you seeing more young patients?', ['Check local updates before the visit.'], 'Ask about patient mix.', 'Ask what has changed in the last year.', 'Bring a local update.', 'The Hindu', 'https://www.thehindu.com/'),
-    ] },
-]
-const cardRows = []
-for (const c of CARDS) {
-  const d = docs.find((x) => x.key === c.doc)
-  cardRows.push([q(uid('d0000000')), q(d.id), q(E[c.rep].id), q(TODAY), q(c.lang), json(c.angles), json(c.room), q(c.why), q('fallback'), q('seed-v3'), q('seed'), q('ready'), true])
-}
-insert('talk_cards', ['id', 'doctor_id', 'rep_id', 'card_date', 'spark_language', 'angles', 'read_the_room', 'why', 'source_mode', 'prompt_version', 'model', 'status', 'is_fallback'], cardRows)
+// No stored talk cards: every card is generated live by the AI service from real sources.
 
 const ANGLES = ['academic', 'personal', 'local', 'news', 'moment']
 const REACT = (commit) => commit ? pick(['engaged', 'engaged', 'neutral']) : pick(['engaged', 'neutral', 'neutral', 'not_interested'])

@@ -15,7 +15,7 @@ SELECT age_band, count(*) FROM v_doctor_profile GROUP BY 1 ORDER BY 1;
 SELECT d.name FROM doctors d
 WHERE d.commitment_status = 'committed' AND NOT EXISTS (SELECT 1 FROM sales_logs s WHERE s.doctor_id = d.id);
 
--- 4. Rep on leave today and no plan for them (the agent can redistribute). Expected: Rahul Verma, 0 plans today.
+-- 4. Rep on leave today and no plan for them (the agent can redistribute). Expected: Vignesh Rajan, 0 plans today.
 SELECT e.name, e.status, (SELECT count(*) FROM daily_plans p WHERE p.rep_id = e.id AND p.plan_date = '2026-11-19') AS plans_today
 FROM employees e WHERE e.status = 'on_leave';
 
