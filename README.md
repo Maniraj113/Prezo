@@ -66,6 +66,12 @@ npm test                 # app: 266 tests
 npm run prezo:ai:test    # AI service: 44 tests
 ```
 
+## Troubleshooting
+- **Pages show errors like `Cannot find module ... [turbopack]_runtime.js` or `ENOENT ... .next`:** two dev servers overlapped. Stop every `npm run dev`, delete the `.next` folder, start one again.
+- **`npm install` fails with `Cannot read properties of null (reading 'edgesOut')`:** the service folder already has an `.npmrc` that avoids this. Run installs from the repo root with `npm run prezo:ai:install`.
+- **"Database not reachable":** check `DATABASE_URL` in `.env.local` and that the data was loaded (`npm run prezo:db:load`).
+- **Card banner says "AI service unavailable":** start the service (`npm run prezo:ai:dev`). The app keeps working and shows the saved card meanwhile.
+
 ## Live mode (real Gemini, PubMed and news)
 In `services/prezo-ai/.env` set:
 ```
