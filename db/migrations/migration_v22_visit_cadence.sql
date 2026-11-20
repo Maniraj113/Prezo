@@ -335,7 +335,7 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.rpt_cadence_scoreboard IS
+COMMENT ON FUNCTION public.rpt_cadence_scoreboard(uuid, text, date, int, int) IS
   'Per-employee monthly visit targets (rep 2, managers 1 per doctor in scope), focus/core progress and visit streak.';
 
 GRANT EXECUTE ON FUNCTION public.rpt_doctor_cadence(uuid, text, uuid[], text, uuid[], text, text, text, int, int, int, int) TO authenticated, service_role;

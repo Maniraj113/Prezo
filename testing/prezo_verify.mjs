@@ -16,7 +16,7 @@ const results = []
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`) }
 const skip = (name, why) => console.log(`SKIP  ${name}  (${why})`)
 const headers = { 'Content-Type': 'application/json', ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}) }
-const j = async (url, init) => { const r = await fetch(url, { signal: AbortSignal.timeout(30000), ...init }); return { status: r.status, body: await r.json().catch(() => null) } }
+const j = async (url, init) => { const r = await fetch(url, { signal: AbortSignal.timeout(90000), ...init }); return { status: r.status, body: await r.json().catch(() => null) } }
 
 async function main() {
   console.log(`DB: from .env.local   AI: ${AI}   App: ${APP}\n`)

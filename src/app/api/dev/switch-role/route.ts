@@ -22,8 +22,14 @@ export async function POST(request: Request) {
 
   const adminSupabase = createAdminClient()
 
-  // Look up the employee by UUID, by employee_id (EMP-001) or, in a database loaded from the Prezo schema, by emp_code.
-  const code = employeeId.toString().trim()
+  // Look up the employee by UUID, by role name, by employee_id (EMP-001) or by emp_code.
+  const rawCode = employeeId.toString().trim()
+  let code = rawCode
+  if (rawCode.toLowerCase() === 'ceo' || rawCode.toLowerCase() === 'admin') code = 'EMP-001'
+  else if (rawCode.toLowerCase() === 'division_manager') code = 'EMP-002'
+  else if (rawCode.toLowerCase() === 'area_manager') code = 'EMP-004'
+  else if (rawCode.toLowerCase() === 'rep') code = 'EMP-101'
+
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)
   const cols = 'id, name, role, email'
   let employee: { id: string; name: string; role: string; email: string | null } | null = null
@@ -33,11 +39,20 @@ export async function POST(request: Request) {
     const r = await adminSupabase.from('employees').select(cols).eq('id', code).maybeSingle()
     employee = r.data; lookupError = r.error?.message ?? null
   } else {
+    // Try matching employee_id
     const r = await adminSupabase.from('employees').select(cols).ilike('employee_id', code).maybeSingle()
-    employee = r.data; lookupError = r.error?.message ?? null
-    if (!employee) {
+    if (r.data) {
+      employee = r.data
+    } else {
+      if (r.error) lookupError = r.error.message
+      // Fallback: try matching emp_code
       const r2 = await adminSupabase.from('employees').select(cols).ilike('emp_code', code).maybeSingle()
-      if (r2.data) { employee = r2.data; lookupError = null }
+      if (r2.data) {
+        employee = r2.data
+        lookupError = null
+      } else if (r2.error && !lookupError) {
+        lookupError = r2.error.message
+      }
     }
   }
 
