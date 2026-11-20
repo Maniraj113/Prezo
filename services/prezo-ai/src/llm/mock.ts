@@ -8,6 +8,14 @@ import type { Llm, Purpose } from './types.js'
 export class MockLlm implements Llm {
   readonly name = 'mock'
   readonly model = 'mock-deterministic'
+  async audioJson<T>(req: { schema: z.ZodType<T> }): Promise<T> {
+    return req.schema.parse({
+      transcript: '[Demo] Met the doctor. He liked the product and will try it with five patients. Visit again in two weeks.',
+      note: '[Demo] Doctor liked the product and will try it with five patients.',
+      products_pushed: [], response: 'interested', promise: '[Demo] Will try with five patients', next_action: 'Visit again', follow_up_days: 14, signals: [],
+    })
+  }
+
   async json<T>(req: { purpose: Purpose; system: string; user: string; input: unknown; schema: z.ZodType<T> }): Promise<T> {
     let result: unknown
     if (req.purpose === 'plan') result = { calls: (req.input as { default_plan: unknown }).default_plan }

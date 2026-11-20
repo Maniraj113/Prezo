@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { VoiceFill } from './VoiceFill'
 import { ANGLE_LABEL, type AngleType } from '@/lib/prezo/types'
 
 type Pick<T extends string> = T | null
@@ -64,6 +65,10 @@ export function FeedbackSheet({ repId, doctorId, date, cardId, angleTypes, backH
               <button type="button" className={confident === true ? 'on' : ''} onClick={() => setConfident(true)}>Yes</button>
               <button type="button" className={confident === false ? 'on' : ''} onClick={() => setConfident(false)}>No</button>
             </div>
+            <VoiceFill productNames={[]} onResult={(v) => {
+              setNote([v.note, v.promise ? `Promised: ${v.promise}` : '', v.next_action ? `Next: ${v.next_action}` : ''].filter(Boolean).join(' '))
+              if (v.response === 'interested') setReaction('engaged'); else if (v.response === 'neutral') setReaction('neutral'); else if (v.response === 'resistant') setReaction('not_interested')
+            }} />
             <h2>Short note (optional)</h2>
             <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Planning a new clinic. Likes cricket." maxLength={1000} />
             <label className="row" style={{ margin: '10px 0' }}><input type="checkbox" checked={committed} onChange={(e) => setCommitted(e.target.checked)} /> Doctor committed to prescribe</label>

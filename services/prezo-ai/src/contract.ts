@@ -131,3 +131,29 @@ export const SignalsResponse = z.object({
   meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string() }),
 })
 export type SignalsResponse = z.infer<typeof SignalsResponse>
+
+// ---- Voice log: the rep speaks the visit; the model returns a filled-in visit for the rep to confirm ----
+export const VoiceRequest = z.object({
+  audio_base64: z.string().min(100).max(7_000_000),
+  mime: z.enum(['audio/wav', 'audio/mp3', 'audio/mpeg', 'audio/aac', 'audio/ogg', 'audio/flac']).default('audio/wav'),
+  language: Language.optional(),
+  /** Product names the rep can pick from, so the model uses exact names. */
+  products: z.array(z.string().max(80)).max(80).default([]),
+})
+export type VoiceRequest = z.infer<typeof VoiceRequest>
+
+export const VoiceOut = z.object({
+  transcript: z.string().max(4000),
+  /** One or two sentences, English, no names or phone numbers. */
+  note: z.string().max(600),
+  products_pushed: z.array(z.string().max(80)).max(10).default([]),
+  response: z.enum(['interested', 'neutral', 'resistant']).nullable().default(null),
+  promise: z.string().max(300).nullable().default(null),
+  next_action: z.string().max(300).nullable().default(null),
+  follow_up_days: z.number().int().min(0).max(120).nullable().default(null),
+  signals: z.array(SignalOut).max(8).default([]),
+})
+export type VoiceOut = z.infer<typeof VoiceOut>
+
+export const VoiceResponse = VoiceOut.extend({ meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string() }) })
+export type VoiceResponse = z.infer<typeof VoiceResponse>

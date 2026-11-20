@@ -19,6 +19,8 @@ import { formatPlace, getErrorMessage, getTodayIST, getTimeIST } from '@/lib/uti
 import { IST_OFFSET } from '@/lib/dates'
 import { logVisitAction, getQuickLogContextAction } from '@/app/dashboard/visits/actions'
 import { enqueueVisit, isNetworkError, newClientVisitId, type QueuedVisitPayload } from '@/lib/offline/visitQueue'
+import { VoiceFill } from '@/components/prezo/VoiceFill'
+import type { VoiceVisit } from '@/lib/prezo/aiClient'
 import { normalizeSpecialty } from '@/lib/specialties'
 
 interface QuickDoctor {
@@ -61,6 +63,13 @@ export function LogVisitBottomSheet({ isOpen, onClose }: LogVisitBottomSheetProp
   const [commitmentTier, setCommitmentTier] = useState<'committed' | 'partially_committed' | 'uncommitted'>('uncommitted')
   const isCommitted = commitmentTier === 'committed'
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([])
+  const [voiceFilled, setVoiceFilled] = useState(false)
+  const applyVoice = (v: VoiceVisit) => {
+    setDiscussionNotes([v.note, v.promise ? `Promised: ${v.promise}` : '', v.next_action ? `Next: ${v.next_action}` : ''].filter(Boolean).join('\n'))
+    const matched = products.filter(p => v.products_pushed.some(n => n.toLowerCase() === p.name.toLowerCase())).map(p => p.id)
+    if (matched.length) setSelectedProductIds(matched)
+    setVoiceFilled(true)
+  }
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [successToast, setSuccessToast] = useState<string | null>(null)
@@ -529,6 +538,11 @@ export function LogVisitBottomSheet({ isOpen, onClose }: LogVisitBottomSheetProp
                 style={{ width: '100%', minWidth: 0, height: '40px', padding: '0 0.6rem', borderRadius: '0.5rem', border: '1px solid #CBD5E1', fontSize: '0.8125rem', fontWeight: 600, color: '#0F172A', outline: 'none', boxSizing: 'border-box', background: '#fff' }}
               />
             </label>
+          </div>
+
+          <div>
+            <VoiceFill productNames={products.map(p => p.name)} onResult={applyVoice} />
+            {voiceFilled && <p style={{ fontSize: 12, color: '#047857', fontWeight: 700, margin: 0 }}>AI filled this in from your voice. Check the notes and products, then save.</p>}
           </div>
 
           {/* Step 2: Discussion Notes (V-02: Single unified field) */}

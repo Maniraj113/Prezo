@@ -145,3 +145,29 @@ export async function managerSummary() {
   ])
   return { angles, commit, signals, stalled, feedbackToday: Number(recent[0]?.n ?? 0) }
 }
+
+export interface LeftOff {
+  visits: { date: string; outcome: string; reaction: string | null; products: string[]; promise: string | null; note: string | null; next_action: string | null; follow_up: string | null }[]
+  sales: { product: string; qty: number; value: number; last: string }[]
+  open_promise: string | null
+}
+
+/** "Where you left off": last visits, what was promised, and what the doctor's patients bought recently. */
+export async function getLeftOff(doctorId: string): Promise<LeftOff> {
+  const [visits, sales] = await Promise.all([
+    q<{ date: string; outcome: string; reaction: string | null; products: string[]; promise: string | null; note: string | null; next_action: string | null; follow_up: string | null }>(
+      `SELECT to_char(visit_date, 'YYYY-MM-DD') AS date, outcome, reaction, products_pushed AS products, promises AS promise, personal_notes AS note,
+              next_action, to_char(follow_up_date, 'YYYY-MM-DD') AS follow_up
+         FROM visits WHERE doctor_id = $1 ORDER BY visit_date DESC, created_at DESC LIMIT 3`, [doctorId]),
+    q<{ product: string; qty: string; value: string; last: string }>(
+      `SELECT p.name AS product, sum(s.quantity) AS qty, sum(s.total_value) AS value, to_char(max(s.log_date), 'YYYY-MM-DD') AS last
+         FROM sales_logs s JOIN products p ON p.id = s.product_id
+        WHERE s.doctor_id = $1 AND s.log_date > now() - interval '90 days'
+        GROUP BY p.name ORDER BY sum(s.total_value) DESC LIMIT 4`, [doctorId]),
+  ])
+  return {
+    visits,
+    sales: sales.map((x) => ({ product: x.product, qty: Number(x.qty), value: Number(x.value), last: x.last })),
+    open_promise: visits.find((v) => v.promise)?.promise ?? null,
+  }
+}

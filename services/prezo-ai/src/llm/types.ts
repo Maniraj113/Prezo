@@ -14,5 +14,7 @@ export interface Llm {
   readonly name: string
   readonly model: string
   json<T>(req: { purpose: Purpose; system: string; user: string; input: unknown; schema: z.ZodType<T> }): Promise<T>
+  /** Listens to audio and returns JSON. Not every model offers it. */
+  audioJson?<T>(req: { system: string; user: string; audio: { mime: string; base64: string }; schema: z.ZodType<T> }): Promise<T>
   grounded?(req: { system: string; user: string }): Promise<GroundedResult>
 }

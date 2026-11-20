@@ -11,6 +11,8 @@ import { enqueueVisit, isNetworkError, newClientVisitId, type QueuedVisitPayload
 import { toISTDateStr, IST_OFFSET } from '@/lib/dates'
 import { useModalBehavior } from '@/components/ui/Modal'
 import { useOnChange } from '@/lib/hooks'
+import { VoiceFill } from '@/components/prezo/VoiceFill'
+import type { VoiceVisit } from '@/lib/prezo/aiClient'
 import { formatDoctorName } from '@/lib/doctorName'
 
 interface LogVisitModalProps {
@@ -127,6 +129,18 @@ export function LogVisitModal({ doctor, repId, products, onSuccess, onClose, use
 
   const removeProduct = (id: string) => {
     setSelectedProductIds(prev => prev.filter(pid => pid !== id))
+  }
+
+  const [voiceFilled, setVoiceFilled] = useState(false)
+  /** The AI heard the visit. Fill the form; the rep checks every field and saves. */
+  const applyVoice = (v: VoiceVisit) => {
+    const lines = [v.note, v.promise ? `Promised: ${v.promise}` : '', v.next_action ? `Next: ${v.next_action}` : ''].filter(Boolean)
+    setDiscussionNotes(lines.join('\n'))
+    if (v.response) setReaction(v.response)
+    const matched = products.filter(p => v.products_pushed.some(n => n.toLowerCase() === p.name.toLowerCase())).map(p => p.id)
+    if (matched.length) setSelectedProductIds(matched)
+    if (v.follow_up_days) setFollowUpDays(v.follow_up_days)
+    setVoiceFilled(true)
   }
 
   const selectedProductNames = useMemo(() => {
@@ -510,6 +524,11 @@ export function LogVisitModal({ doctor, repId, products, onSuccess, onClose, use
                 <AlertCircle size={13} /> {fieldErrors.products}
               </div>
             )}
+          </section>
+
+          <section>
+            <VoiceFill productNames={products.map(p => p.name)} onResult={applyVoice} />
+            {voiceFilled && <p style={{ fontSize: 12, color: '#047857', fontWeight: 700, margin: 0 }}>AI filled this in from your voice. Check the vibe, products and notes below, change anything, then save.</p>}
           </section>
 
           {/* Single Unified Field (Requirement #10: Discussion Notes) */}

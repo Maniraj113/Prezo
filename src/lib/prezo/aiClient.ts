@@ -46,3 +46,18 @@ export async function extractSignals(note: string, language?: string, f?: typeof
 export async function aiHealth(f?: typeof fetch): Promise<{ status: string; mode: string; model: string } | null> {
   try { return await call('/health', {}, f) } catch { return null }
 }
+
+export interface VoiceVisit {
+  transcript: string; note: string; products_pushed: string[]
+  response: 'interested' | 'neutral' | 'resistant' | null
+  promise: string | null; next_action: string | null; follow_up_days: number | null
+  signals: SignalOut[]
+  meta: { mode: 'mock' | 'live'; model: string }
+}
+
+/** Sends a voice note to the AI service and returns the visit it filled in. Real transcription only: a demo-mode service is refused. */
+export async function extractVoice(body: { audio_base64: string; mime: string; language?: string; products: string[] }, f?: typeof fetch): Promise<VoiceVisit> {
+  const r = await call<VoiceVisit>('/v1/voice:extract', { method: 'POST', body: JSON.stringify(body) }, f)
+  if (r.meta?.mode !== 'live') throw new AiServiceError('The AI service is in demo mode, so it cannot transcribe real speech.')
+  return r
+}

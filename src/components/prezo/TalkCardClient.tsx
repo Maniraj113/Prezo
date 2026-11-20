@@ -1,10 +1,11 @@
 'use client'
 import '@/app/prezo/prezo.css'
+import { LeftOff } from './LeftOff'
 import { useCallback, useEffect, useState } from 'react'
 import { CardView } from './CardView'
 import type { Angle, ReadTheRoom } from '@/lib/prezo/types'
 
-interface ApiCard { id: string; angles: Angle[]; read_the_room: ReadTheRoom | null; why: string | null; source_mode: string }
+interface ApiCard { id: string; angles: Angle[]; read_the_room: ReadTheRoom | null; why: string | null; source_mode: string; spark_language?: string }
 interface ApiResult { card: ApiCard | null; source: string; warning?: string; error?: string }
 
 const istToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
@@ -47,9 +48,10 @@ export function TalkCardClient({ repId, doctorId }: { repId: string | null; doct
         : phase === 'error' ? <div className="banner red">{error} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(false)}>Try again</button></div></div>
         : res?.card ? (
           <>
+            <LeftOff repId={repId} doctorId={doctorId} />
             {res.warning && <div className="banner">{res.warning}</div>}
             <CardView
-              repId={repId} doctorId={doctorId} date={date} embedded onRegenerated={() => load(true)}
+              repId={repId} doctorId={doctorId} date={date} embedded language={res.card.spark_language} onRegenerated={() => load(true)}
               card={{ id: res.card.id, angles: res.card.angles, room: res.card.read_the_room, why: res.card.why, mode: res.card.source_mode, source: res.source }}
             />
           </>

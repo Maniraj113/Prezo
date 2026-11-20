@@ -24,3 +24,19 @@ describe('signals from a typed note', () => {
     expect(types(r)).toEqual(['interest'])
   })
 })
+
+describe('voice:extract', () => {
+  it('returns a filled-in visit and rejects bad input', async () => {
+    const { buildServer } = await import('../src/server.js')
+    const { loadConfig } = await import('../src/config.js')
+    const { MockLlm } = await import('../src/llm/mock.js')
+    const app = buildServer(loadConfig({ AI_MODE: 'mock' } as NodeJS.ProcessEnv), { llm: new MockLlm() })
+    const bad = await app.inject({ method: 'POST', url: '/v1/voice:extract', payload: { audio_base64: 'x' } })
+    expect(bad.statusCode).toBe(400)
+    const ok = await app.inject({ method: 'POST', url: '/v1/voice:extract', payload: { audio_base64: 'A'.repeat(200), mime: 'audio/wav', language: 'ta', products: ['X'] } })
+    expect(ok.statusCode).toBe(200)
+    const j = ok.json()
+    expect(j.response).toBe('interested')
+    expect(j.meta.mode).toBe('mock')
+  })
+})

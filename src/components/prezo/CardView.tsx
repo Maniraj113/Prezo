@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { angleParts, canSpeak, speak } from '@/lib/prezo/speak'
 import { FeedbackSheet } from './FeedbackSheet'
 import { RegenerateButton } from './RegenerateButton'
 import { ANGLE_LABEL, type Angle, type ReadTheRoom } from '@/lib/prezo/types'
@@ -16,13 +17,25 @@ interface Props {
   backHref?: string
   /** Cards shown inside a pop-up or tab load themselves: after Regenerate, they reload instead of refreshing the page. */
   onRegenerated?: () => void
+  /** Language of the rep's opening lines (ta, ml, hi, en). Used by Listen. */
+  language?: string
   card: { id: string; angles: Angle[]; room: ReadTheRoom | null; why: string | null; mode: string; source: string }
 }
 
-export function CardView({ repId, doctorId, date, embedded, backHref, onRegenerated, card }: Props) {
+export function CardView({ repId, doctorId, date, embedded, backHref, onRegenerated, language = 'en', card }: Props) {
   const [mood, setMood] = useState<Mood | null>(null)
   const [override, setOverride] = useState<Record<number, 'quick' | 'deeper'>>({})
   const [open, setOpen] = useState(false)
+  const [playing, setPlaying] = useState<number | 'all' | null>(null)
+  const stopRef = useRef<() => void>(() => {})
+  useEffect(() => () => stopRef.current(), [])
+  const listen = (which: number | 'all') => {
+    stopRef.current()
+    if (playing === which) { setPlaying(null); return }
+    const list = which === 'all' ? card.angles : [card.angles[which]]
+    setPlaying(which)
+    stopRef.current = speak(list.flatMap((a) => angleParts(a, language)), () => setPlaying(null))
+  }
 
   // Busy: quick. Relaxed: the top two go deeper. Curious: everything deeper, so the rep has the detail to answer questions.
   const modeOf = (i: number): 'quick' | 'deeper' => override[i] ?? (mood === 'curious' || (mood === 'relaxed' && i < 2) ? 'deeper' : 'quick')
@@ -35,6 +48,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
         <span className="chip dark">{card.angles.length} angles</span>
         <span className={`chip ${card.mode === 'live' ? 'green' : 'amber'}`}>{card.mode === 'live' ? 'live content' : card.mode === 'mock' ? 'demo content' : 'saved fallback'}</span>
         <span className="chip">{card.source}</span>
+        {canSpeak() && <button className="btn small alt" onClick={() => listen('all')}>{playing === 'all' ? '■ Stop' : '🔊 Listen to card'}</button>}
         <span style={{ marginLeft: 'auto' }}><RegenerateButton repId={repId} doctorId={doctorId} date={date} onDone={onRegenerated} /></span>
       </div>
       {isDemo && <div className="banner"><b>Demo content.</b> It shows what each angle looks like. The real headlines, facts and links appear when the AI service runs in live mode (see the README).</div>}
@@ -53,7 +67,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
           <div className={`card angle ${a.type} ${dim(i) ? 'dim' : ''}`}>
             <div className="row between">
               <span className={`tag ${a.type}`}>{ANGLE_LABEL[a.type]}</span>
-              {a.sample && <span className="chip amber">demo</span>}
+              {canSpeak() && <button className="btn small alt" onClick={() => listen(i)}>{playing === i ? '■ Stop' : '🔊 Listen'}</button>}
             </div>
 
             {/* 1. The information: what actually happened, the facts, the exact link */}

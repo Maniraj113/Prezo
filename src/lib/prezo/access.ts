@@ -13,3 +13,9 @@ export async function authorizeRep(repId: string): Promise<Access> {
   if (s.profile.role === 'rep' && s.profile.id !== repId) return { ok: false, status: 403, message: 'This card belongs to another rep.' }
   return { ok: true }
 }
+
+/** Any signed-in user (or an open demo). For features that are not tied to one rep, such as voice capture. */
+export async function authorizeUser(): Promise<Access> {
+  if (prezoDemoOpen()) return { ok: true }
+  return (await getSession()) ? { ok: true } : { ok: false, status: 401, message: 'Please sign in first.' }
+}

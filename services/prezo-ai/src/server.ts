@@ -5,7 +5,8 @@ import { z } from 'zod'
 import { buildCard } from './agent/agent.js'
 import { checkUrl } from './agent/sourceCheck.js'
 import { createTools } from './agent/tools.js'
-import { Card, ContextPack, SignalsRequest, type GenerateResponse } from './contract.js'
+import { Card, ContextPack, SignalsRequest, VoiceOut, VoiceRequest, type GenerateResponse, type VoiceResponse } from './contract.js'
+import { VOICE_SYSTEM } from './prompts/index.js'
 import { loadConfig, loadDotEnv, type Config } from './config.js'
 import { GeminiLlm, VertexLlm } from './llm/gemini.js'
 import { createTokenProvider } from './llm/googleAuth.js'
@@ -87,6 +88,22 @@ export function buildServer(config: Config, opts: { llm?: Llm; fetchImpl?: Fetch
     if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
     try { return await extractSignals(parsed.data, llm, config.mode) }
     catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 120)); return reply.code(p.status).send(p.body) }
+  })
+
+  app.post('/v1/voice:extract', { bodyLimit: 8 * 1024 * 1024 }, async (req, reply) => {
+    const parsed = VoiceRequest.safeParse(req.body)
+    if (!parsed.success) { const p = problem(400, 'invalid_request', 'Request failed validation', parsed.error.issues); return reply.code(p.status).send(p.body) }
+    if (!llm.audioJson) { const p = problem(501, 'not_supported', 'This model cannot listen to audio'); return reply.code(p.status).send(p.body) }
+    const v = parsed.data
+    try {
+      const out = await llm.audioJson({
+        system: VOICE_SYSTEM,
+        user: `Rep's usual language: ${v.language ?? 'unknown'}.\nPRODUCTS: ${JSON.stringify(v.products)}\nListen to the voice note and fill in the visit.`,
+        audio: { mime: v.mime, base64: v.audio_base64 }, schema: VoiceOut,
+      })
+      const res: VoiceResponse = { ...out, meta: { mode: config.mode, model: llm.model } }
+      return res
+    } catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 160)); return reply.code(p.status).send(p.body) }
   })
 
   return app

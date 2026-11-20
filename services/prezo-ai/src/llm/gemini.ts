@@ -80,6 +80,16 @@ export class GeminiLlm implements Llm {
     return req.schema.parse(JSON.parse(stripFences(text)))
   }
 
+  async audioJson<T>(req: { system: string; user: string; audio: { mime: string; base64: string }; schema: z.ZodType<T> }): Promise<T> {
+    const r = await this.call({
+      systemInstruction: { parts: [{ text: req.system }] },
+      contents: [{ role: 'user', parts: [{ text: req.user }, { inlineData: { mimeType: req.audio.mime, data: req.audio.base64 } }] }],
+      generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
+    }, 'voice')
+    const text = (r.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')
+    return req.schema.parse(JSON.parse(stripFences(text)))
+  }
+
   async grounded(req: { system: string; user: string }): Promise<GroundedResult> {
     const r = await this.call({
       systemInstruction: { parts: [{ text: req.system }] },
