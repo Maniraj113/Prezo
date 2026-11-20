@@ -2,7 +2,7 @@
 import { BigQuery } from '@google-cloud/bigquery'
 import { MeuAmorEventName } from '@/types/database'
 
-const projectId = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'meu-amor-app'
+const projectId = process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'meu-amor-prod-2026'
 const datasetId = process.env.BIGQUERY_ANALYTICS_DATASET || 'meu_amor_analytics'
 
 let bqInstance: BigQuery | null = null
