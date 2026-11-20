@@ -57,8 +57,6 @@ export function DashboardShell({ children, profile, criticalAnnouncements, allow
 
   // Mobile Hamburger Menu: Filtered to ONLY show items missing from Home and Bottom Nav (Requirement #16)
   const menuItems = [
-    // Sales is in the side menu for everyone; the bottom bar has My days instead
-    { href: '/dashboard/secondary-sales', label: 'Sales', icon: 'FileSpreadsheet' },
     // Managers have Calendar and Follow-up in the bottom bar, so the Visit Log lives here
     ...((profile.role === 'area_manager' || profile.role === 'division_manager') ? [
       { href: '/dashboard/visits', label: 'Visit Log', icon: 'ClipboardList' }

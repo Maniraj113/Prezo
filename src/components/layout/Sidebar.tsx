@@ -31,7 +31,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard/visits',   label: 'Visit Log',      icon: ClipboardList,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/calendar', label: 'My days', icon: CalendarRange,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/followups', label: 'Follow-ups',    icon: CalendarDays,    roles: ['area_manager', 'division_manager', 'admin', 'ceo'] },
-  { href: '/dashboard/secondary-sales', label: 'Sales',   icon: FileSpreadsheet, roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/products',  label: 'Products',      icon: Package,         roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/reports',  label: 'Executive Reports', icon: BarChart3,    roles: ['ceo'] },
   { href: '/dashboard/employees',label: 'Employees',     icon: Users,           roles: ['ceo', 'admin'] },
