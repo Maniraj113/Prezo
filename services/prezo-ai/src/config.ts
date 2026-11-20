@@ -10,6 +10,9 @@ export interface Config {
   token: string
   geminiApiKey: string
   geminiModel: string
+  ttsModel: string
+  ttsVoice: string
+  ttsLocation: string
   /** aistudio = Google AI Studio API key. vertex = Vertex AI with your Google sign-in (Cloud credits pay). */
   backend: 'aistudio' | 'vertex'
   gcpProject: string
@@ -48,6 +51,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     token: env.AI_SERVICE_TOKEN || '',
     geminiApiKey: env.GEMINI_API_KEY || '',
     geminiModel: env.GEMINI_MODEL || 'gemini-3.8-flash',
+    ttsModel: env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts',
+    ttsVoice: env.GEMINI_TTS_VOICE || 'Kore',
+    ttsLocation: env.GEMINI_TTS_LOCATION || 'us-central1',
     backend: env.GEMINI_BACKEND === 'vertex' ? 'vertex' : 'aistudio',
     gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
     gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'global',

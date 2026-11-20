@@ -170,3 +170,10 @@ export type VoiceOut = z.infer<typeof VoiceOut>
 
 export const VoiceResponse = VoiceOut.extend({ meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string() }) })
 export type VoiceResponse = z.infer<typeof VoiceResponse>
+
+// ---- Speech: text in, a playable WAV out ----
+export const SpeechRequest = z.object({
+  text: z.string().min(1).max(1800),
+  language: Language.optional(),
+})
+export type SpeechRequest = z.infer<typeof SpeechRequest>

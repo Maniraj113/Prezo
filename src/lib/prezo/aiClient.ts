@@ -61,3 +61,8 @@ export async function extractVoice(body: { audio_base64: string; mime: string; l
   if (r.meta?.mode !== 'live') throw new AiServiceError('The AI service is in demo mode, so it cannot transcribe real speech.')
   return r
 }
+
+/** Text to speech by the AI service (Gemini). Returns a WAV (base64). */
+export async function extractSpeech(body: { text: string; language?: string }, f?: typeof fetch): Promise<{ wav_base64: string; mime: string }> {
+  return call<{ wav_base64: string; mime: string }>('/v1/speech:generate', { method: 'POST', body: JSON.stringify(body) }, f)
+}

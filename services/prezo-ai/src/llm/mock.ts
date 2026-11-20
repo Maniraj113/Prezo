@@ -8,6 +8,10 @@ import type { Llm, Purpose } from './types.js'
 export class MockLlm implements Llm {
   readonly name = 'mock'
   readonly model = 'mock-deterministic'
+  async speech(): Promise<{ wav_base64: string }> {
+    throw new Error('speech needs the live model')
+  }
+
   async audioJson<T>(req: { schema: z.ZodType<T> }): Promise<T> {
     return req.schema.parse({
       transcript: '[Demo] Met the doctor. He liked the product and will try it with five patients. Visit again in two weeks.',

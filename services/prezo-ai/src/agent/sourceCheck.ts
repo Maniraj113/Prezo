@@ -21,7 +21,8 @@ export async function checkUrl(url: string, fetchImpl: FetchLike = fetch, timeou
         signal: AbortSignal.timeout(timeoutMs),
       })
     }
-    return res.status >= 200 && res.status < 500
+    // 401/403/429 mean the site blocks automated checks, not that the page is missing. 404/410 and server errors are dead links.
+    return (res.status >= 200 && res.status < 400) || [401, 403, 429].includes(res.status)
   } catch {
     return false
   }

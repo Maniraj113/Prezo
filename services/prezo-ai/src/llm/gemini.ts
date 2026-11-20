@@ -20,6 +20,16 @@ export function stripFences(s: string): string {
   return s.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
 }
 
+/** Gemini returns raw 16-bit mono PCM. Browsers need a WAV header to play it. */
+export function pcmToWavBase64(pcmBase64: string, rate: number): string {
+  const pcm = Buffer.from(pcmBase64, 'base64')
+  const h = Buffer.alloc(44)
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8); h.write('fmt ', 12)
+  h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28)
+  h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40)
+  return Buffer.concat([h, pcm]).toString('base64')
+}
+
 export class GeminiLlm implements Llm {
   readonly name = 'gemini'
   constructor(
@@ -30,17 +40,17 @@ export class GeminiLlm implements Llm {
   ) {}
 
   /** Where to send the request and how to sign it. Google AI Studio by default; Vertex AI overrides this. */
-  protected async target(): Promise<{ url: string; headers: Record<string, string> }> {
+  protected async target(model: string = this.model, _speech = false): Promise<{ url: string; headers: Record<string, string> }> {
     return {
-      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       headers: { 'x-goog-api-key': this.apiKey },
     }
   }
 
   protected searchTool(): Record<string, unknown> { return { google_search: {} } }
 
-  private async post(body: unknown): Promise<Response> {
-    const t = await this.target()
+  private async post(body: unknown, model?: string, speech = false): Promise<Response> {
+    const t = await this.target(model, speech)
     return this.fetchImpl(t.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...t.headers },
@@ -78,6 +88,22 @@ export class GeminiLlm implements Llm {
     }, req.purpose)
     const text = (r.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')
     return req.schema.parse(JSON.parse(stripFences(text)))
+  }
+
+  /** Text to speech. Returns a playable WAV (base64). */
+  async speech(req: { text: string; model: string; voice: string }): Promise<{ wav_base64: string }> {
+    const t0 = Date.now()
+    const res = await this.post({
+      contents: [{ role: 'user', parts: [{ text: req.text }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: req.voice } } } },
+    }, req.model, true)
+    console.log(`[timing] gemini speech ${res.status} ${Date.now() - t0}ms`)
+    if (!res.ok) throw new Error(`gemini speech ${res.status}: ${(await res.text()).slice(0, 200)}`)
+    const j = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string; mimeType?: string } }[] } }[] }
+    const part = j.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData
+    if (!part?.data) throw new Error('gemini speech returned no audio')
+    const rate = Number(/rate=(\d+)/.exec(part.mimeType ?? '')?.[1]) || 24000
+    return { wav_base64: pcmToWavBase64(part.data, rate) }
   }
 
   async audioJson<T>(req: { system: string; user: string; audio: { mime: string; base64: string }; schema: z.ZodType<T> }): Promise<T> {
@@ -121,12 +147,15 @@ export class VertexLlm extends GeminiLlm {
     private readonly getToken: () => Promise<string>,
     fetchImpl: FetchLike = fetch,
     timeoutMs = 45000,
+    /** Speech models are often not on the global endpoint. Use a regional one. */
+    private readonly speechLocation = 'us-central1',
   ) { super(model, '', fetchImpl, timeoutMs) }
 
-  protected override async target() {
-    const host = this.location === 'global' ? 'aiplatform.googleapis.com' : `${this.location}-aiplatform.googleapis.com`
+  protected override async target(model: string = this.model, speech = false) {
+    const loc = speech ? this.speechLocation : this.location
+    const host = loc === 'global' ? 'aiplatform.googleapis.com' : `${loc}-aiplatform.googleapis.com`
     return {
-      url: `https://${host}/v1/projects/${encodeURIComponent(this.project)}/locations/${encodeURIComponent(this.location)}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`,
+      url: `https://${host}/v1/projects/${encodeURIComponent(this.project)}/locations/${encodeURIComponent(loc)}/publishers/google/models/${encodeURIComponent(model)}:generateContent`,
       headers: { Authorization: `Bearer ${await this.getToken()}` },
     }
   }
