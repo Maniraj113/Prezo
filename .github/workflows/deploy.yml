@@ -1,0 +1,53 @@
+name: Deploy Prezo to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-and-deploy:
+    name: Test and Deploy Prezo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Authenticate to Google Cloud
+        if: ${{ env.GCP_SA_KEY != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        if: ${{ env.GCP_SA_KEY != '' }}
+        uses: google-github-actions/setup-gcloud@v2
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Deploy Prezo via Cloud Build
+        if: ${{ env.GCP_SA_KEY != '' }}
+        run: |
+          gcloud builds submit \
+            --config=cloudbuild.yaml \
+            --project=meu-amor-prod-2026 \
+            --substitutions=_IMAGE_NAME=asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app,_SERVICE_NAME=prezo-app,_REGION=asia-south1
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
