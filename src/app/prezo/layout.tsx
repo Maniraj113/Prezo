@@ -1,9 +1,14 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { getSession } from '@/lib/auth-server'
+import { prezoDemoOpen } from '@/lib/prezo/access'
 import './prezo.css'
 
 export const metadata = { title: 'Prezo' }
 
-export default function PrezoLayout({ children }: { children: React.ReactNode }) {
+export default async function PrezoLayout({ children }: { children: React.ReactNode }) {
+  // A deployed app needs a signed-in user: these pages build cards, which costs AI credits.
+  if (!prezoDemoOpen() && !(await getSession())) redirect('/login?reason=session_expired')
   return (
     <div className="pz">
       <header className="pz-head">

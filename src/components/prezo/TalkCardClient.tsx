@@ -1,0 +1,53 @@
+'use client'
+import '@/app/prezo/prezo.css'
+import { useCallback, useEffect, useState } from 'react'
+import { CardView } from './CardView'
+import type { Angle, ReadTheRoom } from '@/lib/prezo/types'
+
+interface ApiCard { id: string; angles: Angle[]; read_the_room: ReadTheRoom | null; why: string | null; source_mode: string }
+interface ApiResult { card: ApiCard | null; source: string; warning?: string; error?: string }
+
+const istToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
+/**
+ * The talk card, loaded by the browser. Used inside the existing screens (the Doctor 360 "Prep (AI)" tab,
+ * Today's prep) where the page itself should not wait for the AI.
+ */
+export function TalkCardClient({ repId, doctorId }: { repId: string | null; doctorId: string }) {
+  const [date] = useState(istToday)
+  const [phase, setPhase] = useState<'loading' | 'done' | 'error'>('loading')
+  const [res, setRes] = useState<ApiResult | null>(null)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async (refresh: boolean) => {
+    if (!repId) return
+    setPhase('loading'); setError('')
+    try {
+      const r = await fetch(`/api/prezo/card?rep_id=${repId}&doctor=${doctorId}&date=${date}${refresh ? '&refresh=1' : ''}`, { cache: 'no-store' })
+      const j = (await r.json()) as ApiResult
+      if (r.status === 401 || r.status === 403) { setError(j.error ?? 'Please sign in again.'); setPhase('error'); return }
+      setRes(j); setPhase('done')
+    } catch { setError('Could not reach the app. Check your connection and try again.'); setPhase('error') }
+  }, [repId, doctorId, date])
+
+  useEffect(() => { void load(false) }, [load])
+
+  return (
+    <div className="pz pz-embed">
+      {!repId ? <p className="small">No rep is assigned to this doctor, so there is no talk card.</p>
+        : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take 10 to 20 seconds while the AI reads today's news and papers.</div>
+        : phase === 'error' ? <div className="banner red">{error} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(false)}>Try again</button></div></div>
+        : res?.card ? (
+          <>
+            {res.warning && <div className="banner">{res.warning}</div>}
+            <CardView
+              repId={repId} doctorId={doctorId} date={date} embedded onRegenerated={() => load(true)}
+              card={{ id: res.card.id, angles: res.card.angles, room: res.card.read_the_room, why: res.card.why, mode: res.card.source_mode, source: res.source }}
+            />
+          </>
+        ) : (
+          <div className="banner red"><b>No card available.</b> {res?.warning ?? ''} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(true)}>Try again</button></div></div>
+        )}
+    </div>
+  )
+}

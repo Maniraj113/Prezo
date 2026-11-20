@@ -15,8 +15,8 @@ interface DoctorDetailsHeaderProps {
   doctorTerritory?: string
   assignedRep: RepOption | null | undefined
   userRole: UserRole
-  activeTab: 'overview' | 'activity' | 'sales'
-  onTabChange: (tab: 'overview' | 'activity' | 'sales') => void
+  activeTab: 'overview' | 'prep' | 'activity' | 'sales'
+  onTabChange: (tab: 'overview' | 'prep' | 'activity' | 'sales') => void
   onClose: () => void
   showCommitmentDropdown: boolean
   setShowCommitmentDropdown: (show: boolean) => void
@@ -218,7 +218,7 @@ export function DoctorDetailsHeader({
 
       {/* Navigation Tabs */}
       <div style={{ display: 'flex', gap: '1.5rem', padding: '0 1.5rem', background: '#fff' }}>
-        {(['overview', 'activity', 'sales'] as const).map((tab) => {
+        {(['overview', 'prep', 'activity', 'sales'] as const).map((tab) => {
           const isActive = activeTab === tab
           return (
             <button
@@ -238,7 +238,7 @@ export function DoctorDetailsHeader({
                 transition: 'all 0.15s ease'
               }}
             >
-              {tab === 'overview' ? 'OVERVIEW' : tab === 'activity' ? `ACTIVITY (${visitCount})` : `SALES (${salesCount})`}
+              {tab === 'overview' ? 'OVERVIEW' : tab === 'prep' ? 'PREP (AI)' : tab === 'activity' ? `ACTIVITY (${visitCount})` : `SALES (${salesCount})`}
             </button>
           )
         })}

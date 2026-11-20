@@ -14,13 +14,15 @@ interface DoctorProfileClientProps {
   userRole: UserRole
   repList?: RepOption[]
   committedDoctorIds?: string[]
+  initialTab?: 'overview' | 'prep' | 'activity' | 'sales'
 }
 
-export function DoctorProfileClient({ doctor, products, currentUserId, userRole, repList = [], committedDoctorIds = [] }: DoctorProfileClientProps) {
+export function DoctorProfileClient({ doctor, products, currentUserId, userRole, repList = [], committedDoctorIds = [], initialTab }: DoctorProfileClientProps) {
   const router = useRouter()
   return (
     <DoctorDetailsModal
       layout="page"
+      initialTab={initialTab}
       initialDoctor={doctor}
       products={products}
       currentUserId={currentUserId}

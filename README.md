@@ -2,7 +2,13 @@
 
 AI that prepares a medical rep before each doctor visit. For each doctor it builds a talk card with up to 5 angles (academic, personal, local, news, their moment). **Each angle gives the rep real information first**: the exact headline (what actually happened, or the paper's finding), 3 to 4 concrete facts, and the **exact link** to the article or paper. Only then comes the line to open with, which mentions that specific story. The card is for the rep only: nothing is sent to the doctor.
 
-**Where the card lives in the existing app:** on the **Doctor 360 page** (a "Talk card (AI)" panel at the top) and as a **Prep** button on each doctor in the **Daily Planner** roster. `/prezo` is a standalone demo view of the same card.
+**Where the card lives in the existing app** (no separate app to open):
+- **My Doctors:** every doctor card has an amber **Prep** button next to **Log**. It opens the doctor's profile on the **PREP (AI)** tab.
+- **Doctor 360** (the pop-up and the full page): a **PREP (AI)** tab beside Overview, Activity and Sales.
+- **Daily Planner:** a **Prep** button on each planned doctor.
+- **Today's prep** (sidebar): your doctors for today, each opening its card inline.
+
+`/prezo` is only a standalone demo view of the same card. **Sign-in:** in a deployed app (production) the card pages and API need a signed-in user, so nobody can spend AI credits anonymously. Set `PREZO_DEMO_OPEN=true` only for a deliberate public demo.
 
 Built for the Google Startup Buildathon India 2026. Plan and architecture: `docs/plan/` and `docs/architecture/` (HTML and PDF).
 

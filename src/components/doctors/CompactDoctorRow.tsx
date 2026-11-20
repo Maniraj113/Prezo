@@ -9,7 +9,7 @@
 // (orange committed, red overdue), class as a word pill, centred Log button
 
 import React from 'react'
-import { ClipboardList } from 'lucide-react'
+import { ClipboardList, Sparkles } from 'lucide-react'
 import { Doctor } from '@/types/database'
 import { formatPlace, getTodayIST } from '@/lib/utils'
 import { getClassificationBadge, getOverdueInfo, type OverdueInfo } from '@/lib/doctorReasonChips'
@@ -26,6 +26,8 @@ interface CompactDoctorRowProps {
   lastVisitDate?: string | null
   onCardClick?: () => void
   onLogVisitClick?: () => void
+  /** Opens the doctor's Prep (AI) tab. */
+  onPrepClick?: () => void
   rightAction?: React.ReactNode
   tenantId?: string | null
   billedInLast30Days?: boolean
@@ -42,6 +44,7 @@ export function CompactDoctorRow({
   lastVisitDate,
   onCardClick,
   onLogVisitClick,
+  onPrepClick,
   rightAction,
   visitProgress,
   visitProgressMet
@@ -160,6 +163,23 @@ export function CompactDoctorRow({
         {rightAction ? (
           rightAction
         ) : (
+          <div style={{ display: 'flex', gap: 6 }}>
+          {onPrepClick && (
+            <button
+              type="button"
+              onClick={() => onPrepClick()}
+              aria-label={`Prepare for ${formatDoctorName(doctor.name)}`}
+              title="Prep: talk card before the visit"
+              style={{
+                width: 48, height: 48, borderRadius: '0.75rem', background: '#FEF3C7', color: '#B45309',
+                border: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                gap: 2, cursor: 'pointer',
+              }}
+            >
+              <Sparkles size={18} />
+              <span style={{ fontSize: '0.625rem', fontWeight: 800, lineHeight: 1 }}>Prep</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onLogVisitClick?.()}
@@ -174,6 +194,7 @@ export function CompactDoctorRow({
             <ClipboardList size={18} />
             <span style={{ fontSize: '0.625rem', fontWeight: 800, lineHeight: 1 }}>Log</span>
           </button>
+          </div>
         )}
       </div>
     </div>

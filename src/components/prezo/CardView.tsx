@@ -14,10 +14,12 @@ interface Props {
   /** Inside an existing screen: the "After the visit" button is inline, not fixed to the bottom of the window. */
   embedded?: boolean
   backHref?: string
+  /** Cards shown inside a pop-up or tab load themselves: after Regenerate, they reload instead of refreshing the page. */
+  onRegenerated?: () => void
   card: { id: string; angles: Angle[]; room: ReadTheRoom | null; why: string | null; mode: string; source: string }
 }
 
-export function CardView({ repId, doctorId, date, embedded, backHref, card }: Props) {
+export function CardView({ repId, doctorId, date, embedded, backHref, onRegenerated, card }: Props) {
   const [mood, setMood] = useState<Mood | null>(null)
   const [override, setOverride] = useState<Record<number, 'quick' | 'deeper'>>({})
   const [open, setOpen] = useState(false)
@@ -33,7 +35,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, card }: Pr
         <span className="chip dark">{card.angles.length} angles</span>
         <span className={`chip ${card.mode === 'live' ? 'green' : 'amber'}`}>{card.mode === 'live' ? 'live content' : card.mode === 'mock' ? 'demo content' : 'saved fallback'}</span>
         <span className="chip">{card.source}</span>
-        <span style={{ marginLeft: 'auto' }}><RegenerateButton repId={repId} doctorId={doctorId} date={date} /></span>
+        <span style={{ marginLeft: 'auto' }}><RegenerateButton repId={repId} doctorId={doctorId} date={date} onDone={onRegenerated} /></span>
       </div>
       {isDemo && <div className="banner"><b>Demo content.</b> It shows what each angle looks like. The real headlines, facts and links appear when the AI service runs in live mode (see the README).</div>}
       {card.why && <p className="small" style={{ margin: '0 0 8px' }}>{card.why}</p>}

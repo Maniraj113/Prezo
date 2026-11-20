@@ -36,6 +36,16 @@ export const getTodayPlan = (repId: string, date: string) =>
       WHERE p.rep_id = $1 AND p.plan_date = $2
       ORDER BY p.sort_order, d.name`, [repId, date])
 
+/** A rep's own doctors, for the days when nothing is planned yet. Same shape as the plan rows. */
+export const getAssignedDoctors = (repId: string, date: string, limit = 12) =>
+  q<PlanRow>(
+    `SELECT d.id AS doctor_id, d.name, d.specialty, d.area, d.city, d.workload, d.best_time_window, d.commitment_status,
+            'none' AS plan_status, 0 AS sort_order,
+            EXISTS (SELECT 1 FROM talk_cards c WHERE c.doctor_id = d.id AND c.rep_id = $1 AND c.card_date = $2::date) AS has_card,
+            (SELECT count(*)::int FROM doctor_signals s WHERE s.doctor_id = d.id AND s.status = 'open') AS open_signals
+       FROM doctors d WHERE d.assigned_rep_id = $1 AND d.status = 'active'
+      ORDER BY d.name LIMIT $3`, [repId, date, limit])
+
 export async function getDoctorFacts(doctorId: string, repId: string, date: string): Promise<DoctorFacts | null> {
   const [docs, signals, notes, recent] = await Promise.all([
     q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, commitment_status FROM doctors WHERE id = $1`, [doctorId]),

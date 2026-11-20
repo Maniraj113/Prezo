@@ -17,6 +17,7 @@ import { getDoctorCommitmentInfo, DoctorCommitmentTier } from '@/lib/doctorCommi
 import { LogVisitModal } from '@/components/visits/LogVisitModal'
 import { RecordDoctorSalesModal } from '@/components/sales/RecordDoctorSalesModal'
 import { Edit, Trash2 } from 'lucide-react'
+import { TalkCardClient } from '@/components/prezo/TalkCardClient'
 
 // Sub-components
 import { DoctorDetailsHeader } from './details/DoctorDetailsHeader'
@@ -47,6 +48,8 @@ interface DoctorDetailsModalProps {
   /** Page layout: called after the doctor is deactivated (go back to the list). Default: onClose. */
   onDeactivated?: () => void
   initialSalesSummary?: { currentMonthSales?: number; pastSales?: number; totalSales?: number; lastSaleDate?: string | null }
+  /** Open on a given tab, e.g. 'prep' from the Prep button. Default: overview. */
+  initialTab?: 'overview' | 'prep' | 'activity' | 'sales'
 }
 
 export function DoctorDetailsModal({
@@ -60,7 +63,8 @@ export function DoctorDetailsModal({
   committedDoctorIds = [],
   layout = 'modal',
   onDeactivated,
-  initialSalesSummary
+  initialSalesSummary,
+  initialTab
 }: DoctorDetailsModalProps) {
   const isPage = layout === 'page'
   // Escape to close, background scroll lock, focus restore (pop-up only)
@@ -71,7 +75,7 @@ export function DoctorDetailsModal({
   const [salesLogs, setSalesLogs] = useState<DoctorSaleDetail[]>([])
   const [loading, setLoading] = useState(true)
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'sales'>('overview')
+  const [activeTab, setActiveTab] = useState<'overview' | 'prep' | 'activity' | 'sales'>(initialTab ?? 'overview')
   const [activityPage, setActivityPage] = useState(1)
   const [salesPage, setSalesPage] = useState(1)
   const [isEditing, setIsEditing] = useState(false)
@@ -524,6 +528,11 @@ export function DoctorDetailsModal({
                     />
                   )}
                 </div>
+              )}
+
+              {/* PREP (AI): the talk card for this doctor, for the rep's own reference */}
+              {activeTab === 'prep' && (
+                <TalkCardClient repId={userRole === 'rep' ? currentUserId : (doctor.assigned_rep_id ?? null)} doctorId={doctor.id} />
               )}
 
               {/* TAB 2: ACTIVITY TIMELINE */}

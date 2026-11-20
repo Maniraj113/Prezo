@@ -87,6 +87,7 @@ export function DoctorListClient({
   const [showFilters, setShowFilters] = useState(false)
   const [selectedRepId, setSelectedRepId] = useState<string>(repParam)
   const [selectedDoctorForDetails, setSelectedDoctorForDetails] = useState<Doctor | null>(null)
+  const [detailsTab, setDetailsTab] = useState<'overview' | 'prep'>('overview')
   const [activeDoctorForLog, setActiveDoctorForLog] = useState<Doctor | null>(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isBirthdayModalOpen, setIsBirthdayModalOpen] = useState(false)
@@ -452,7 +453,8 @@ export function DoctorListClient({
                   lastVisitDate={lastVisitOf(doc) ?? lastVisit?.visit_date}
                   visitProgress={doctorCadence[doc.id]?.text}
                   visitProgressMet={doctorCadence[doc.id]?.met}
-                  onCardClick={() => setSelectedDoctorForDetails(doc)}
+                  onCardClick={() => { setDetailsTab('overview'); setSelectedDoctorForDetails(doc) }}
+                  onPrepClick={() => { setDetailsTab('prep'); setSelectedDoctorForDetails(doc) }}
                   onLogVisitClick={() => setActiveDoctorForLog(doc)}
                 />
               )
@@ -538,6 +540,7 @@ export function DoctorListClient({
       {selectedDoctorForDetails && (
         <DoctorDetailsModal
           initialDoctor={selectedDoctorForDetails}
+          initialTab={detailsTab}
           initialSalesSummary={doctorSalesMap[selectedDoctorForDetails.id]}
           onClose={() => setSelectedDoctorForDetails(null)}
           currentUserId={currentUserId}
