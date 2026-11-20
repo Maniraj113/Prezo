@@ -93,7 +93,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   // 2. Plan (model, with a safe default)
   const defaultPlan = makeDefaultPlan(types, doctor, pack.date, interests)
   let plan = defaultPlan
-  try {
+  if (config.planWithLlm) try {
     const p = await llm.json({
       purpose: 'plan', system: PLAN_SYSTEM, user: `Plan at most ${config.maxToolCalls} tool calls.`,
       input: { doctor, viewer: pack.viewer, ranked: selected, tools: ['pubmed', 'news', 'official'], default_plan: defaultPlan, max_calls: config.maxToolCalls },
@@ -105,7 +105,9 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   plan = plan.slice(0, config.maxToolCalls)
 
   // 3. Act (tools, read-only)
+  const tTools = Date.now()
   const retrieved = await runTools(plan, tools, warnings)
+  console.log(`[timing] tools ${plan.length} calls, ${retrieved.length} items, ${Date.now() - tTools}ms; warnings: ${warnings.join(' | ') || 'none'}`)
   let evidence: Evidence[] = [...buildNoteEvidence(doctor, interests, guessed), ...retrieved]
 
   // 4. Compose and check (retry once)

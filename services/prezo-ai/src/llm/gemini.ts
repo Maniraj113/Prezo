@@ -39,14 +39,33 @@ export class GeminiLlm implements Llm {
 
   protected searchTool(): Record<string, unknown> { return { google_search: {} } }
 
-  private async call(body: unknown): Promise<GeminiResponse> {
+  private async post(body: unknown): Promise<Response> {
     const t = await this.target()
-    const res = await this.fetchImpl(t.url, {
+    return this.fetchImpl(t.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...t.headers },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(this.timeoutMs),
     })
+  }
+
+  /** Gemini 3 models think before answering, which is slow. Low thinking is enough for lookup and writing. */
+  private withThinking(body: Record<string, unknown>): Record<string, unknown> {
+    const level = process.env.GEMINI_THINKING ?? 'low'
+    if (level === 'off' || level === 'default') return body
+    const gc = (body.generationConfig ?? {}) as Record<string, unknown>
+    return { ...body, generationConfig: { ...gc, thinkingConfig: { thinkingLevel: level } } }
+  }
+
+  private async call(body: Record<string, unknown>, label = 'call'): Promise<GeminiResponse> {
+    const t0 = Date.now()
+    let res = await this.post(this.withThinking(body))
+    if (res.status === 400) {
+      const msg = await res.text()
+      if (!/think/i.test(msg)) throw new Error(`gemini 400: ${msg.slice(0, 200)}`)
+      res = await this.post(body) // this model does not accept the thinking setting
+    }
+    console.log(`[timing] gemini ${label} ${res.status} ${Date.now() - t0}ms`)
     if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 200)}`)
     return (await res.json()) as GeminiResponse
   }
@@ -56,7 +75,7 @@ export class GeminiLlm implements Llm {
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [{ role: 'user', parts: [{ text: `${req.user}\n\nINPUT:\n${JSON.stringify(req.input)}` }] }],
       generationConfig: { temperature: 0.4, responseMimeType: 'application/json' },
-    })
+    }, req.purpose)
     const text = (r.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')
     return req.schema.parse(JSON.parse(stripFences(text)))
   }
@@ -67,7 +86,7 @@ export class GeminiLlm implements Llm {
       contents: [{ role: 'user', parts: [{ text: req.user }] }],
       tools: [this.searchTool()],
       generationConfig: { temperature: 0.2 },
-    })
+    }, 'search')
     const cand = r.candidates?.[0]
     const text = (cand?.content?.parts ?? []).map((p) => p.text ?? '').join('')
     const meta = cand?.groundingMetadata

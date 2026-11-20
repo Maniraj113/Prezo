@@ -15,6 +15,8 @@ export interface Config {
   gcpProject: string
   gcpLocation: string
   maxToolCalls: number
+  /** Ask the model to plan tool calls. Off by default: code builds the plan, which saves one slow model call. */
+  planWithLlm: boolean
   toolTimeoutMs: number
   cardTimeoutMs: number
   sourceCheck: boolean
@@ -50,6 +52,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
     gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'global',
     maxToolCalls: num(env.MAX_TOOL_CALLS, 6),
+    planWithLlm: env.PLAN_WITH_LLM === 'true',
     toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 30000),
     cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 90000),
     sourceCheck: env.SOURCE_CHECK ? env.SOURCE_CHECK === 'true' : mode === 'live',
