@@ -22,12 +22,8 @@ const customDbFetch: typeof fetch = async (input, init) => {
 export function createClient() {
   if (supabase) return supabase
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error('Supabase URL and Anon Key are required for the browser client.')
-  }
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://prezo-postgrest-1093797978925.asia-south1.run.app'
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'prezo-alloydb-anon-key-2026'
 
   supabase = createBrowserClient<Database>(
     supabaseUrl,
