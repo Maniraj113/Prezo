@@ -76,31 +76,31 @@ export type Source = z.infer<typeof Source>
 
 /** The same card text in English. Present when the rep's language is not English, so the rep can switch. */
 export const AngleText = z.object({
-  headline: z.string().min(1).max(300),
-  spark: z.string().min(1).max(300),
-  know: z.array(z.string().min(1).max(300)).min(1).max(4),
-  quick: z.string().min(1).max(300),
-  deeper: z.string().min(1).max(600),
-  bring_next_time: z.string().min(1).max(300),
+  headline: z.string().min(1).max(500),
+  spark: z.string().min(1).max(500),
+  know: z.array(z.string().min(1).max(500)).min(1).max(4),
+  quick: z.string().min(1).max(500),
+  deeper: z.string().min(1).max(800),
+  bring_next_time: z.string().min(1).max(500),
 })
 export type AngleText = z.infer<typeof AngleText>
 
 export const Angle = z.object({
   /** The writer's own rating of how specifically this angle relates to this doctor: 0 unrelated to 3 directly about their field, place or interest. */
-  relevance: z.object({ score: z.number().int().min(0).max(3), reason: z.string().max(200) }).optional(),
+  relevance: z.object({ score: z.number().int().min(0).max(3), reason: z.string().max(300) }).optional(),
   /** Extra places to read more, for example a Google Scholar or PubMed search for the same topic. */
-  more_links: z.array(z.object({ name: z.string().max(40), url: z.string().url() })).max(3).optional(),
+  more_links: z.array(z.object({ name: z.string().max(60), url: z.string().url() })).max(3).optional(),
   /** English version of the text fields (only when the card language is not English). */
   en: AngleText.optional(),
   type: AngleType,
   /** The actual item in one line: what happened, or the paper's title. Never a question. */
-  headline: z.string().min(1).max(300),
+  headline: z.string().min(1).max(500),
   /** The line the rep says to open the conversation. It mentions the specific item. */
-  spark: z.string().min(1).max(300),
-  know: z.array(z.string().min(1).max(300)).min(1).max(4),
-  quick: z.string().min(1).max(300),
-  deeper: z.string().min(1).max(600),
-  bring_next_time: z.string().min(1).max(300),
+  spark: z.string().min(1).max(500),
+  know: z.array(z.string().min(1).max(500)).min(1).max(4),
+  quick: z.string().min(1).max(500),
+  deeper: z.string().min(1).max(800),
+  bring_next_time: z.string().min(1).max(500),
   source: Source,
   sample: z.boolean().optional(),
   published: z.string().optional(),
@@ -199,7 +199,7 @@ export type SpeechRequest = z.infer<typeof SpeechRequest>
 // ---- Relevance judge: an independent check of a finished card (used by the evaluation) ----
 export const JudgeRequest = z.object({
   doctor: DoctorContext,
-  items: z.array(z.object({ type: z.string().max(20), headline: z.string().max(300), facts: z.array(z.string().max(300)).max(6).default([]) })).min(1).max(8),
+  items: z.array(z.object({ type: z.string().max(20), headline: z.string().max(500), facts: z.array(z.string().max(500)).max(6).default([]) })).min(1).max(8),
 })
 export type JudgeRequest = z.infer<typeof JudgeRequest>
 export const JudgeOut = z.object({
