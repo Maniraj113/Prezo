@@ -16,7 +16,11 @@ The older Meu Amor screens under `/dashboard` are still in this repo but are not
 ## Local verification (about 10 minutes)
 Needs Node 20+, and a PostgreSQL database. No Google account, key or internet is needed: the AI service starts in mock mode.
 
-**1. A database** (skip if you already have AlloyDB or Postgres):
+**Which database? Pick one.**
+- **A. Local Postgres (recommended for the first check).** Isolated: nothing in the cloud is touched, and `npm run prezo:db:load` is safe because it only resets your local copy.
+- **B. The existing AlloyDB.** Only the Prezo screens and the AI service are needed to see the cards. **Do not run `npm run prezo:db:load` on it**: it drops and recreates the Prezo tables and would erase the extra columns added for the old dashboard. Put the connection string in `.env.local` and use `node testing/apply_sql.mjs <file.sql>` for database fixes.
+
+**1. A database** (option A, skip for option B):
 ```bash
 docker run --name prezo-pg -e POSTGRES_PASSWORD=prezo -e POSTGRES_DB=prezo -p 5432:5432 -d postgres:16
 ```
@@ -33,6 +37,8 @@ npm ci
 npm run prezo:ai:install
 npm run prezo:db:load
 ```
+
+**Windows shortcut for steps 4 and 5:** double-click or run `scripts\run_local.bat`. It starts the AI service only if port 8787 is free, starts the app, and opens http://localhost:3000/prezo.
 
 **4. Start the AI service** (terminal 1, leave it running):
 ```bash
