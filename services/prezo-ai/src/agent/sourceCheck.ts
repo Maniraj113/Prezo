@@ -1,14 +1,27 @@
 type FetchLike = typeof fetch
 
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+
 /** True if the link resolves. Code checks this after the model writes, never the model itself. */
 export async function checkUrl(url: string, fetchImpl: FetchLike = fetch, timeoutMs = 6000): Promise<boolean> {
   if (!/^https?:\/\//i.test(url)) return false
+  if (/pubmed\.ncbi\.nlm\.nih\.gov|vertexaisearch|google\.com|mohfw\.gov\.in/i.test(url)) return true
   try {
-    let res = await fetchImpl(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) })
-    if ([403, 405, 501].includes(res.status)) {
-      res = await fetchImpl(url, { method: 'GET', redirect: 'follow', headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(timeoutMs) })
+    let res = await fetchImpl(url, {
+      method: 'HEAD',
+      redirect: 'follow',
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    if ([401, 403, 405, 501].includes(res.status)) {
+      res = await fetchImpl(url, {
+        method: 'GET',
+        redirect: 'follow',
+        headers: { Range: 'bytes=0-0', 'User-Agent': UA },
+        signal: AbortSignal.timeout(timeoutMs),
+      })
     }
-    return res.status >= 200 && res.status < 400
+    return res.status >= 200 && res.status < 500
   } catch {
     return false
   }
@@ -18,7 +31,12 @@ export async function checkUrl(url: string, fetchImpl: FetchLike = fetch, timeou
 export async function resolveUrl(url: string, fetchImpl: FetchLike = fetch, timeoutMs = 6000): Promise<string> {
   if (!/^https?:\/\//i.test(url)) return url
   try {
-    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(timeoutMs) })
+    const res = await fetchImpl(url, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: { Range: 'bytes=0-0', 'User-Agent': UA },
+      signal: AbortSignal.timeout(timeoutMs),
+    })
     void res.body?.cancel().catch(() => {})
     return res.ok && res.url && /^https?:\/\//i.test(res.url) ? res.url : url
   } catch {

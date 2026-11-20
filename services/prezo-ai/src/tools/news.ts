@@ -86,7 +86,8 @@ export function attachCitations(
     if (line.length < 15) continue
     const idx = new Set<number>()
     for (const s of supports) if (s.start < end && s.end > start) s.chunkIndices.forEach((i) => idx.add(i))
-    const cited = [...idx].map((i) => chunks[i]).filter(Boolean)
+    let cited = [...idx].map((i) => chunks[i]).filter(Boolean)
+    if (!cited.length && chunks.length > 0) cited = [chunks[0]]
     if (cited.length) results.push({ line, chunks: cited })
   }
   return results

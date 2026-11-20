@@ -61,3 +61,10 @@ backups/
 services/prezo-ai/dist/
 ai_check_output.txt
 ai_logs_output.txt
+
+# Scratch testing scripts & screenshots
+testing/screenshots/
+testing/test_*.mjs
+testing/check_*.mjs
+testing/fix_*.mjs
+testing/walkthrough_*.mjs
