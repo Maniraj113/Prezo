@@ -21,6 +21,8 @@ export interface Angle {
   source: Source
   sample?: boolean
   published?: string
+  /** Search the same topic on Google Scholar and PubMed. */
+  more_links?: { name: string; url: string }[]
   /** The same text in English, when the card language is not English. */
   en?: { headline: string; spark: string; know: string[]; quick: string; deeper: string; bring_next_time: string }
 }

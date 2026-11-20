@@ -57,7 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     backend: env.GEMINI_BACKEND === 'vertex' ? 'vertex' : 'aistudio',
     gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
     gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'global',
-    maxToolCalls: num(env.MAX_TOOL_CALLS, 6),
+    maxToolCalls: num(env.MAX_TOOL_CALLS, 8),
     planWithLlm: env.PLAN_WITH_LLM === 'true',
     toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 30000),
     cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 90000),

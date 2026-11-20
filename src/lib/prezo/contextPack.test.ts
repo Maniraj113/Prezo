@@ -43,3 +43,13 @@ describe('buildContextPack', () => {
     expect(buildContextPack(rep, '2026-11-20', facts, { news: { uses: 4, engaged: 2 } }).angle_stats).toEqual({ news: { uses: 4, engaged: 2 } })
   })
 })
+
+describe('context pack carries what makes the card specific', () => {
+  it('includes recent therapy areas and the last promise, but no product-company secrets or names of people', () => {
+    const f = { doctor: { id: 'd1', name: 'DR. X', specialty: 'Paediatrics', area: 'A', city: 'C', dob: '1990-01-01', interests: [], workload: null, best_time_window: null, preferred_language: 'en', locality_notes: null, commitment_status: 'uncommitted' }, signals: [], lastNotes: [], recentAngles: [], recentProducts: [{ name: 'Vitaboost D3 Drops', category: 'Vitamin D' }], lastPromise: 'Will try with 5 patients' } as never
+    const p = buildContextPack({ id: 'r', preferred_language: 'ta', strengths: [] }, '2026-11-20', [f])
+    expect(p.doctors[0].recent_products).toEqual([{ name: 'Vitaboost D3 Drops', category: 'Vitamin D' }])
+    expect(p.doctors[0].last_promise).toBe('Will try with 5 patients')
+    expect(JSON.stringify(p)).not.toContain('DR. X')
+  })
+})

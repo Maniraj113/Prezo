@@ -47,14 +47,23 @@ export const getAssignedDoctors = (repId: string, date: string, limit = 12) =>
       ORDER BY d.name LIMIT $3`, [repId, date, limit])
 
 export async function getDoctorFacts(doctorId: string, repId: string, date: string): Promise<DoctorFacts | null> {
-  const [docs, signals, notes, recent] = await Promise.all([
+  const [docs, signals, notes, recent, prods, promise] = await Promise.all([
     q<DoctorRow>(`SELECT id, name, specialty, area, city, to_char(dob, 'YYYY-MM-DD') AS dob, interests, workload, best_time_window, preferred_language, locality_notes, commitment_status FROM doctors WHERE id = $1`, [doctorId]),
     q<{ type: string; detail: string }>(`SELECT signal_type AS type, detail FROM doctor_signals WHERE doctor_id = $1 AND status = 'open' ORDER BY detected_at DESC LIMIT 5`, [doctorId]),
     q<{ personal_notes: string }>(`SELECT personal_notes FROM visits WHERE doctor_id = $1 AND personal_notes IS NOT NULL AND outcome = 'met' ORDER BY visit_date DESC LIMIT 3`, [doctorId]),
     q<{ a: AngleType }>(`SELECT DISTINCT unnest(angles_used) AS a FROM card_feedback WHERE doctor_id = $1 AND rep_id = $2 AND created_at > ($3::date - interval '21 days')`, [doctorId, repId, date]),
+    // Products discussed on the last 3 visits. Visits store product names (or ids in the legacy app); both are matched.
+    q<{ name: string; category: string | null }>(
+      `SELECT DISTINCT p.name, p.category FROM products p
+        WHERE EXISTS (SELECT 1 FROM (SELECT products_pushed FROM visits WHERE doctor_id = $1 ORDER BY visit_date DESC LIMIT 3) v
+                       WHERE p.name = ANY(v.products_pushed) OR p.id::text = ANY(v.products_pushed))`, [doctorId]),
+    q<{ promises: string }>(`SELECT promises FROM visits WHERE doctor_id = $1 AND promises IS NOT NULL ORDER BY visit_date DESC LIMIT 1`, [doctorId]),
   ])
   if (!docs[0]) return null
-  return { doctor: docs[0], signals, lastNotes: notes.map((n) => n.personal_notes), recentAngles: recent.map((r) => r.a) }
+  return {
+    doctor: docs[0], signals, lastNotes: notes.map((n) => n.personal_notes), recentAngles: recent.map((r) => r.a),
+    recentProducts: prods.map((x) => ({ name: x.name, ...(x.category ? { category: x.category } : {}) })), lastPromise: promise[0]?.promises ?? null,
+  }
 }
 
 export async function getAngleStats(): Promise<Record<string, { uses: number; engaged: number }>> {

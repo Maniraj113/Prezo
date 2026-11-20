@@ -7,7 +7,7 @@ import {
 import type { Config } from '../config.js'
 import type { Llm } from '../llm/types.js'
 import { COMPOSE_SYSTEM, PLAN_SYSTEM, PROMPT_VERSION } from '../prompts/index.js'
-import { pickTopic } from '../tools/pubmed.js'
+import { deriveAcademicTopic, moreLinks } from './topic.js'
 import { ComposeOut, type ComposeInput } from './compose.js'
 import { readTheRoom } from './readTheRoom.js'
 import { effectiveInterests, momentSignals, rankAngles, selectAngles } from './scoring.js'
@@ -26,7 +26,7 @@ export type BuildResult = { ok: true; card: Card } | { ok: false; reason: string
 
 const PlanOut = z.object({
   calls: z.array(z.object({
-    tool: z.enum(['pubmed', 'news', 'official']),
+    tool: z.enum(['pubmed', 'scholar', 'news', 'official']),
     angle: AngleType,
     args: z.record(z.string(), z.string().max(120)),
   })).max(8),
@@ -36,7 +36,12 @@ export function makeDefaultPlan(types: string[], d: DoctorContext, date: string,
   const calls: ToolCall[] = []
   const city = d.locality.city || d.locality.area || ''
   const place = [d.locality.area, d.locality.city].filter(Boolean).join(', ')
-  if (types.includes('academic')) calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic: pickTopic(d.specialty, d.doctor_id + date) } })
+  if (types.includes('academic')) {
+    // The topic comes from this doctor's own context (concern, last therapy area, visit notes), not a fixed list.
+    const { topic } = deriveAcademicTopic(d, date)
+    calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic } })
+    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic } })
+  }
   if (types.includes('moment')) {
     const sig = d.open_signals.find((s) => s.type === 'new_clinic' || s.type === 'expansion')
     if (sig) calls.push({ tool: 'official', angle: 'moment', args: { signal: sig.type } })
@@ -96,7 +101,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   if (config.planWithLlm) try {
     const p = await llm.json({
       purpose: 'plan', system: PLAN_SYSTEM, user: `Plan at most ${config.maxToolCalls} tool calls.`,
-      input: { doctor, viewer: pack.viewer, ranked: selected, tools: ['pubmed', 'news', 'official'], default_plan: defaultPlan, max_calls: config.maxToolCalls },
+      input: { doctor, viewer: pack.viewer, ranked: selected, tools: ['pubmed', 'scholar', 'news', 'official'], default_plan: defaultPlan, max_calls: config.maxToolCalls },
       schema: PlanOut,
     })
     const valid = p.calls.filter((c) => types.includes(c.angle))
@@ -132,6 +137,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
       angles.push({
         type: a.type, headline: a.headline, spark: a.spark, know: a.know, quick: a.quick, deeper: a.deeper, bring_next_time: a.bring_next_time,
         ...(language !== 'en' && a.en ? { en: a.en } : {}),
+        ...(a.type === 'academic' ? { more_links: moreLinks(deriveAcademicTopic(doctor, pack.date).topic, pack.date) } : {}),
         source: ev.url ? { name: ev.source_name, url: ev.url, kind: 'external' } : { name: ev.source_name, kind: 'visit_note' },
         ...(ev.sample ? { sample: true } : {}), ...(ev.published ? { published: ev.published } : {}),
       })

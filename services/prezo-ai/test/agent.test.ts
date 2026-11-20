@@ -24,7 +24,7 @@ describe('card agent (mock mode)', () => {
     const r = await buildCard(p, p.doctors[0], deps())
     if (!r.ok) throw new Error(r.reason)
     expect(r.card.angles.map((a) => a.type).sort()).toEqual(['academic', 'local', 'moment', 'news', 'personal'])
-    expect(r.card.meta.tool_calls).toBeLessThanOrEqual(6)
+    expect(r.card.meta.tool_calls).toBeLessThanOrEqual(8)
   })
 
   it('includes the news angle (local trending and important health news) with a source link', async () => {

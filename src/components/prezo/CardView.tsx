@@ -92,6 +92,9 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
               {a.source.url
                 ? <>Read it: <a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.name} ↗</a>{a.published ? <> · {a.published}</> : null}</>
                 : <>Source: {a.source.name}</>}
+              {a.more_links && a.more_links.length > 0 && (
+                <div>More papers: {a.more_links.map((l, k) => <span key={l.name}>{k > 0 ? ' · ' : ''}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.name} ↗</a></span>)}</div>
+              )}
             </div>
 
             {/* 2. What to say, built on that information */}

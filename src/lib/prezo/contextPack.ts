@@ -16,6 +16,9 @@ export interface DoctorFacts {
   signals: { type: string; detail: string }[]
   lastNotes: string[]
   recentAngles: AngleType[]
+  /** Therapy areas of products the rep discussed on recent visits. */
+  recentProducts?: { name: string; category?: string }[]
+  lastPromise?: string | null
 }
 
 export function buildContextPack(
@@ -27,7 +30,7 @@ export function buildContextPack(
   return {
     viewer: { rep_id: rep.id, language: rep.preferred_language, strengths: rep.strengths },
     date,
-    doctors: facts.map(({ doctor: d, signals, lastNotes, recentAngles }) => ({
+    doctors: facts.map(({ doctor: d, signals, lastNotes, recentAngles, recentProducts, lastPromise }) => ({
       doctor_id: d.id,
       specialty: d.specialty,
       age_band: ageBand(d.dob, date),
@@ -39,6 +42,8 @@ export function buildContextPack(
       open_signals: signals,
       last_notes: lastNotes,
       recently_used_angles: recentAngles,
+      recent_products: recentProducts ?? [],
+      ...(lastPromise ? { last_promise: lastPromise } : {}),
     })),
     ...(angleStats && Object.keys(angleStats).length ? { angle_stats: angleStats } : {}),
   }

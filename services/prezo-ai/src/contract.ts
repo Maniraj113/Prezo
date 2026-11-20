@@ -33,6 +33,10 @@ export const DoctorContext = z.object({
   open_signals: z.array(SignalIn).max(10).default([]),
   last_notes: z.array(z.string().max(500)).max(5).default([]),
   recently_used_angles: z.array(AngleType).default([]),
+  /** Therapy areas of the products the rep discussed on recent visits (for example "Vitamin D", "ORS"). Used to pick a relevant paper topic. */
+  recent_products: z.array(z.object({ name: z.string().max(80), category: z.string().max(60).optional() })).max(8).default([]),
+  /** What the doctor promised last time, if anything. */
+  last_promise: z.string().max(300).optional(),
 })
 export type DoctorContext = z.infer<typeof DoctorContext>
 
@@ -74,6 +78,8 @@ export const AngleText = z.object({
 export type AngleText = z.infer<typeof AngleText>
 
 export const Angle = z.object({
+  /** Extra places to read more, for example a Google Scholar or PubMed search for the same topic. */
+  more_links: z.array(z.object({ name: z.string().max(40), url: z.string().url() })).max(3).optional(),
   /** English version of the text fields (only when the card language is not English). */
   en: AngleText.optional(),
   type: AngleType,

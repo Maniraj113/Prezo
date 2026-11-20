@@ -16,7 +16,7 @@ export interface Evidence {
   sample?: boolean
 }
 
-export type ToolName = 'pubmed' | 'news' | 'official'
+export type ToolName = 'pubmed' | 'scholar' | 'news' | 'official'
 
 export interface ToolCall {
   tool: ToolName

@@ -9,7 +9,7 @@ export function doctor(over: Partial<DoctorContext> = {}): DoctorContext {
     locality: { area: 'T Nagar', city: 'Chennai' },
     interests: ['cricket', 'gaming'], workload: 'high', preferred_language: 'en',
     open_signals: [{ type: 'new_clinic', detail: 'Planning to open a new clinic soon' }],
-    last_notes: [], recently_used_angles: [],
+    last_notes: [], recently_used_angles: [], recent_products: [],
     ...over,
   }
 }
