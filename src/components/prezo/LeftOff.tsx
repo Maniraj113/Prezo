@@ -35,7 +35,7 @@ export function LeftOff({ repId, doctorId }: { repId: string; doctorId: string }
           {prep.angles.length === 0 ? <div>No angles were marked as used.</div> : prep.angles.map((a, i) => (
             <div key={i}>• <b>{ANGLE_LABEL[a.type as AngleType] ?? a.type}</b>{a.headline ? `: ${a.headline}` : ''}</div>
           ))}
-          <div><b>Doctor's reaction:</b> {prep.reaction ? DOC_REACT[prep.reaction] ?? prep.reaction : 'not recorded'}
+          <div><b>Doctor&apos;s reaction:</b> {prep.reaction ? DOC_REACT[prep.reaction] ?? prep.reaction : 'not recorded'}
             {prep.busy ? ` · clinic ${prep.busy}` : ''}{prep.confident === true ? ' · rep felt more confident' : prep.confident === false ? ' · rep did not feel more confident' : ''}</div>
         </div>
       )}

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { angleParts, canSpeak, speak } from '@/lib/prezo/speak'
 import { FeedbackSheet } from './FeedbackSheet'
 import { RegenerateButton } from './RegenerateButton'
@@ -33,6 +33,8 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
   const [view, setView] = useState<'rep' | 'en'>('rep')
   const showEn = canSwitch && view === 'en'
   const txt = (a: Angle) => (showEn && a.en ? { ...a, ...a.en } : a)
+  // false on the server, real value in the browser: avoids a hydration mismatch
+  const speechOk = useSyncExternalStore(() => () => {}, canSpeak, () => false)
   const [playing, setPlaying] = useState<number | 'all' | null>(null)
   const stopRef = useRef<() => void>(() => {})
   useEffect(() => () => stopRef.current(), [])
@@ -61,7 +63,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
         <span className="chip dark">{card.angles.length} angles</span>
         <span className={`chip ${card.mode === 'live' ? 'green' : 'amber'}`}>{card.mode === 'live' ? 'live content' : card.mode === 'mock' ? 'demo content' : 'saved fallback'}</span>
         <span className="chip">{card.source}</span>
-        {canSpeak() && <button className="btn small alt" onClick={() => listen('all')}>{playing === 'all' ? '■ Stop' : '🔊 Listen to card'}</button>}
+        {speechOk && <button className="btn small alt" onClick={() => listen('all')}>{playing === 'all' ? '■ Stop' : '🔊 Listen to card'}</button>}
         <span style={{ marginLeft: 'auto' }}><RegenerateButton repId={repId} doctorId={doctorId} date={date} onDone={onRegenerated} /></span>
       </div>
       {isDemo && <div className="banner"><b>Demo content.</b> It shows what each angle looks like. The real headlines, facts and links appear when the AI service runs in live mode (see the README).</div>}
@@ -80,7 +82,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
           <div className={`card angle ${a.type} ${dim(i) ? 'dim' : ''}`}>
             <div className="row between">
               <span className={`tag ${a.type}`}>{ANGLE_LABEL[a.type]}</span>
-              {canSpeak() && <button className="btn small alt" onClick={() => listen(i)}>{playing === i ? '■ Stop' : '🔊 Listen'}</button>}
+              {speechOk && <button className="btn small alt" onClick={() => listen(i)}>{playing === i ? '■ Stop' : '🔊 Listen'}</button>}
             </div>
 
             {/* 1. The information: what actually happened, the facts, the exact link */}

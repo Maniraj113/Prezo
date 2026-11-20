@@ -39,12 +39,14 @@ export function TalkCardClient({ repId, doctorId }: { repId: string | null; doct
     } catch { setError('Could not reach the app. Check your connection and try again.'); setPhase('error') }
   }, [repId, doctorId, date])
 
+  // Loading on mount is the point of this component: it fetches its own data.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { void load(false) }, [load])
 
   return (
     <div className="pz pz-embed">
       {!repId ? <p className="small">No rep is assigned to this doctor, so there is no talk card.</p>
-        : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take up to a minute while the AI reads today's news and papers.</div>
+        : phase === 'loading' ? <div className="banner green"><b>Preparing the card…</b> The first time can take up to a minute while the AI reads today&apos;s news and papers.</div>
         : phase === 'error' ? <div className="banner red">{error} <div style={{ marginTop: 8 }}><button className="btn small alt" onClick={() => load(false)}>Try again</button></div></div>
         : res?.card ? (
           <>

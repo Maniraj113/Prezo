@@ -25,7 +25,12 @@ async function call<T>(path: string, init: RequestInit = {}, fetchImpl: typeof f
   } catch (e) {
     throw new AiServiceError(`AI service unreachable at ${prezoConfig.aiUrl()}: ${(e as Error).message}`)
   }
-  if (!res.ok) throw new AiServiceError(`AI service returned ${res.status}`, res.status)
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    let msg = ''
+    try { msg = (JSON.parse(detail) as { error?: { message?: string } }).error?.message ?? '' } catch { /* not JSON */ }
+    throw new AiServiceError(`AI service returned ${res.status}${msg ? `: ${msg}` : ''}`, res.status)
+  }
   return (await res.json()) as T
 }
 

@@ -1,5 +1,5 @@
 // Card orchestration: today's cached live card -> live service -> "unavailable". There is no demo or fallback content.
-import { generateCards, type GenerateResult } from './aiClient'
+import type { GenerateResult } from './aiClient'
 import { buildContextPack, type DoctorFacts } from './contextPack'
 import type { ContextPack, RepRow, StoredCard } from './types'
 
