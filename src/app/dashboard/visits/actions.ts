@@ -1,6 +1,7 @@
 'use server'
 // src/app/dashboard/visits/actions.ts
 import { captureVisitSignals } from '@/lib/prezo/captureSignals'
+import { retryWithoutCommitted } from '@/lib/visitsCompat'
 import { createClient } from '@/lib/supabase/server'
 import type { Doctor, VisitReaction } from '@/types/database'
 import { revalidatePath } from 'next/cache'
@@ -95,7 +96,7 @@ export async function logVisitAction(rawInput: {
     data.commitment_status || (data.committed ? 'committed' : 'uncommitted')
   const isCommitted = commitmentStatus === 'committed'
 
-  const { data: insertedVisits, error } = await supabase.from('visits').insert([{
+  const { data: insertedVisits, error } = await retryWithoutCommitted((withCommitted) => supabase.from('visits').insert([{
     ...(data.client_visit_id ? { id: data.client_visit_id } : {}),
     tenant_id: actor.tenantId,
     doctor_id: data.doctor_id,
@@ -107,12 +108,12 @@ export async function logVisitAction(rawInput: {
     next_action: data.next_action?.trim() || null,
     personal_notes: data.personal_notes?.trim() || null,
     follow_up_date: followUpIso,
-    committed: isCommitted,
+    ...(withCommitted ? { committed: isCommitted } : {}),
     commitment_status: commitmentStatus,
     committed_at: isCommitted ? new Date().toISOString() : null,
     committed_product_ids: isCommitted ? (data.committed_product_ids || data.products_pushed) : null,
     logged_by_role: loggedByRole,
-  }]).select('id, visit_date')
+  }]).select('id, visit_date'))
 
   if (error) {
     // Offline replay whose first attempt already reached the database
@@ -226,7 +227,7 @@ export async function updateVisitAction(visitId: string, rawInput: {
         : undefined
   const isCommitted = commitmentStatus ? commitmentStatus === 'committed' : data.committed === true
 
-  const { error } = await supabase
+  const { error } = await retryWithoutCommitted((withCommitted) => supabase
     .from('visits')
     .update({
       visit_date: data.visit_date,
@@ -235,12 +236,12 @@ export async function updateVisitAction(visitId: string, rawInput: {
       promises: data.promises?.trim() || null,
       next_action: data.next_action?.trim() || null,
       personal_notes: data.personal_notes?.trim() || null,
-      committed: isCommitted,
+      ...(withCommitted ? { committed: isCommitted } : {}),
       ...(commitmentStatus ? { commitment_status: commitmentStatus } : {}),
       committed_product_ids: isCommitted ? (data.committed_product_ids || data.products_pushed) : null,
       updated_at: new Date().toISOString()
     })
-    .eq('id', visitId)
+    .eq('id', visitId))
 
   if (error) {
     console.error('Visit Update Error:', error)

@@ -1,6 +1,7 @@
 'use server'
 
 import { backfillInterests } from '@/lib/prezo/captureSignals'
+import { retryWithoutCommitted } from '@/lib/visitsCompat'
 import type { Database, Doctor, DoctorSaleDetail, DoctorVisitDetail, RepOption } from '@/types/database'
 import { fetchAllWithPagination } from '@/lib/db-utils'
 import { createClient } from '@/lib/supabase/server'
@@ -498,15 +499,15 @@ export async function updateDoctorCommitmentStateAction(
     updatePayload.converted_date = null
 
     // Reset visits commitment flags for this doctor
-    await supabase
+    await retryWithoutCommitted((withCommitted) => supabase
       .from('visits')
       .update({
-        committed: false,
+        ...(withCommitted ? { committed: false } : {}),
         committed_at: null,
         committed_product_ids: null,
         updated_at: nowIso
       })
-      .eq('doctor_id', doctorId)
+      .eq('doctor_id', doctorId))
   }
 
   const { error } = await supabase

@@ -1,5 +1,6 @@
 'use server'
 
+import { retryWithoutCommitted } from '@/lib/visitsCompat'
 import type { CommitmentTier } from '@/types/database'
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
@@ -152,15 +153,15 @@ export async function revertDoctorCommitmentAction(doctorId: string) {
   }
 
   // 3. Update all visits for this doctor to remove commitment status
-  const { error: visitError } = await supabase
+  const { error: visitError } = await retryWithoutCommitted((withCommitted) => supabase
     .from('visits')
     .update({
-      committed: false,
+      ...(withCommitted ? { committed: false } : {}),
       committed_at: null,
       committed_product_ids: null,
       updated_at: now
     })
-    .eq('doctor_id', doctorId)
+    .eq('doctor_id', doctorId))
 
   if (visitError) {
     console.error('Error resetting visits commitment status:', visitError)
