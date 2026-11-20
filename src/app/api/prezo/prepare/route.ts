@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { generateCards } from '@/lib/prezo/aiClient'
 import { prepareDay } from '@/lib/prezo/cardService'
 import { authorizeRep } from '@/lib/prezo/access'
+import { backfillInterests } from '@/lib/prezo/captureSignals'
 import * as repo from '@/lib/prezo/repo'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +32,7 @@ export async function POST(req: Request) {
     if (!date) return NextResponse.json({ error: 'no plan date' }, { status: 404 })
     ids = (await repo.getTodayPlan(rep.id, date)).map((p) => p.doctor_id)
   }
+  await Promise.all(ids.slice(0, MAX_PER_CLICK).map((id) => backfillInterests(id)))
   try {
     const r = await prepareDay(rep, ids.slice(0, MAX_PER_CLICK), date, { repo, generate: (p) => generateCards(p) })
     return NextResponse.json(r)

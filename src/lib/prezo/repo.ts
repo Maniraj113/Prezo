@@ -130,7 +130,7 @@ export async function saveFeedback(f: FeedbackInput): Promise<{ visitId: string 
   }
 }
 
-export async function saveSignals(doctorId: string, visitId: string, signals: { type: string; detail: string; confidence: number }[]): Promise<void> {
+export async function saveSignals(doctorId: string, visitId: string | null, signals: { type: string; detail: string; confidence: number }[]): Promise<void> {
   for (const s of signals) {
     // Skip a signal the doctor already has open (same type; for interests, same detail), so repeated notes do not pile up.
     const dup = await q<{ n: string }>(
@@ -197,15 +197,7 @@ export async function getLeftOff(doctorId: string): Promise<LeftOff> {
   }
 }
 
-export interface DoctorProfile { interests: string[]; workload: 'high' | 'medium' | 'low' | null; best_time_window: 'morning' | 'afternoon' | 'evening' | 'anytime' | null; dob: string | null; locality_notes: string | null; behavior_notes: string | null }
-
-export async function getDoctorProfile(doctorId: string): Promise<DoctorProfile | null> {
-  return (await q<DoctorProfile>(
-    `SELECT COALESCE(interests, '{}') AS interests, workload, best_time_window, to_char(dob, 'YYYY-MM-DD') AS dob, locality_notes, behavior_notes FROM doctors WHERE id = $1`, [doctorId]))[0] ?? null
-}
-
-export async function saveDoctorProfile(doctorId: string, p: DoctorProfile): Promise<void> {
-  await q(
-    `UPDATE doctors SET interests = $2, workload = $3, best_time_window = $4, dob = $5, locality_notes = $6, behavior_notes = $7 WHERE id = $1`,
-    [doctorId, p.interests, p.workload, p.best_time_window, p.dob, p.locality_notes, p.behavior_notes])
+/** The doctor's own free-text note (the "Doctor Interest / Behaviour Note" field) and whether any interests are recorded yet. */
+export async function getInterestSource(doctorId: string): Promise<{ behavior_notes: string | null; interests: string[] } | null> {
+  return (await q<{ behavior_notes: string | null; interests: string[] }>(`SELECT behavior_notes, COALESCE(interests, '{}') AS interests FROM doctors WHERE id = $1`, [doctorId]))[0] ?? null
 }

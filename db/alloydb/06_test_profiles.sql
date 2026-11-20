@@ -1,20 +1,21 @@
+-- Uses the SAME fields the doctor profile already has (interests live in the "Doctor Interest / Behaviour Note", date of birth, area).
 -- Fills in three Chennai doctors of rep EMP-101 (Karthik S) with DIFFERENT, realistic profiles and a recent visit each,
 -- so the talk cards can be tested and compared. Safe to run again. Edit the values to match real doctors.
 BEGIN;
 
 -- 1. Dr Priya Subramanian: young, busy, cricket + gaming, planning a new clinic, last pitched Calcium
 UPDATE doctors SET interests = ARRAY['cricket','gaming','travel'], dob = '1996-03-14', workload = 'high', best_time_window = 'evening',
-  locality_notes = 'T Nagar: busy commercial street with heavy footfall', behavior_notes = 'Prefers very short visits and likes data'
+  locality_notes = 'T Nagar: busy commercial street with heavy footfall', behavior_notes = 'Loves cricket and gaming, travels often. Prefers very short visits and likes data'
  WHERE name ILIKE 'DR. PRIYA SUBRAMANIAN';
 
 -- 2. Dr Elango Ramesh: senior-mid, quiet clinic, football, worried about diarrhoea in toddlers, last pitched ORS
 UPDATE doctors SET interests = ARRAY['football','music'], dob = '1976-08-02', workload = 'low', best_time_window = 'morning',
-  locality_notes = 'Residential area near a school', behavior_notes = 'Likes to discuss clinical cases at length'
+  locality_notes = 'Residential area near a school', behavior_notes = 'Big football fan, enjoys music. Likes to discuss clinical cases at length'
  WHERE name ILIKE 'DR. ELANGO RAMESH';
 
 -- 3. Dr Uma Menon: mid-age, medium load, travel + temples, children with low vitamin D, last pitched Vitamin D
 UPDATE doctors SET interests = ARRAY['travel','temples'], dob = '1984-11-09', workload = 'medium', best_time_window = 'afternoon',
-  locality_notes = 'Close to a large hospital', behavior_notes = 'Polite, asks for evidence before trying anything new'
+  locality_notes = 'Close to a large hospital', behavior_notes = 'Loves travel and visiting temples. Polite, asks for evidence before trying anything new'
  WHERE name ILIKE 'DR. UMA MENON';
 
 -- A recent visit for each, with products, a promise and a note the AI can use

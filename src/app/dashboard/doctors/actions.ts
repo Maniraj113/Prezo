@@ -1,5 +1,6 @@
 'use server'
 
+import { backfillInterests } from '@/lib/prezo/captureSignals'
 import type { Database, Doctor, DoctorSaleDetail, DoctorVisitDetail, RepOption } from '@/types/database'
 import { fetchAllWithPagination } from '@/lib/db-utils'
 import { createClient } from '@/lib/supabase/server'
@@ -125,6 +126,9 @@ export async function updateDoctorAction(id: string, rawData: {
     .update(sanitizedData as Database['public']['Tables']['doctors']['Update'])
     .eq('id', id)
     .eq('status', 'active')
+
+  // Prezo: when the rep edits the interest / behaviour note, record the interests it mentions. Never blocks the save.
+  if (!error && data.behavior_notes) void backfillInterests(id, { force: true })
 
   if (error) {
     console.error('Error updating doctor:', error)
