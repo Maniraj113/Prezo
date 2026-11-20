@@ -54,6 +54,7 @@
   .phone .hd { font-weight:800; font-size:14px; }
   .phone .sub { color:var(--muted); font-size:12px; margin-bottom:8px; }
   .lane { border-radius:10px; padding:8px 10px; margin:7px 0; font-size:12.5px; }
+  .l-news { background:#ECFEFF; }
   .l-acad { background:var(--soft-blue); } .l-int { background:var(--soft-green); } .l-loc { background:var(--soft-violet); } .l-mom { background:var(--soft-amber); }
   .lane b { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
   .lane i { color:var(--muted); }
@@ -85,7 +86,7 @@
 <header>
   <div class="wrap">
     <h1>Prezo AI: make every rep minute count</h1>
-    <p>Startup Buildathon India 2026 · Plan for team review · Draft v3 · 20 Nov 2026 · REQ-20261119-1</p>
+    <p>Startup Buildathon India 2026 · Plan for team review · Draft v3.1 · 20 Nov 2026 · REQ-20261119-1</p>
     <nav id="tabs">
       <button class="on" data-t="overview">Overview</button>
       <button data-t="flow">How it works</button>
@@ -107,7 +108,7 @@
   <p class="lead">Doctors are busy people. Medical reps are not their priority. Prezo's AI makes every rep minute count by preparing the rep before the visit, aka P-REP :). This is based on the Shared Reality Theory: people feel a strong social connection when they perceive common inner states, such as feelings, beliefs and the perceived relevance of something, with another person.</p>
 
   <div class="grid g3">
-    <div class="card top-green"><div class="big">AI</div><h3>Intelligence connect</h3><p class="muted">Before each visit, gives the rep at least 3 different things to talk about for this doctor: their specialty, interests, locality and current moment. Facts and sources are for the rep's own reference.</p></div>
+    <div class="card top-green"><div class="big">AI</div><h3>Intelligence connect</h3><p class="muted">Before each visit, gives the rep at least 3 different things to talk about for this doctor: their specialty, interests, locality, the news and their current moment. Facts and sources are for the rep's own reference.</p></div>
     <div class="card top-blue"><div class="big">Rep</div><h3>Personal connect</h3><p class="muted">Walks in prepared and confident. Reads the doctor's mood and workload, then chooses what to say and how long to talk. Keeps it human.</p></div>
     <div class="card top-amber"><div class="big">CEO</div><h3>Execution</h3><p class="muted">Reviews which conversations worked, owns the result, and fine tunes for better outcomes.</p></div>
   </div>
@@ -164,7 +165,7 @@
 flowchart TB
   A["Doctor profile<br/>specialty, age band, interests,<br/>locality, workload, signals"] --> M["AI matching"]
   B["Rep profile<br/>strengths, interests,<br/>languages"] --> M
-  C["Sources<br/>PubMed, official government,<br/>Google grounded search"] --> M
+  C["Sources<br/>PubMed, news, official government,<br/>Google grounded search"] --> M
   M --> T["Talk card<br/>3 or more different angles<br/>quick and deeper versions"]
   T --> V["Rep reads the card<br/>before the visit"]
   V --> R["In the clinic<br/>rep reads mood and workload,<br/>picks the angle and tone"]
@@ -205,12 +206,16 @@ flowchart TB
       <h3>Angle 3: Local</h3>
       <p class="muted">The doctor's locality: area and city, local events, seasonal health patterns from official sources, what is happening around the clinic.</p>
     </div>
+    <div class="card top-blue" style="border-top-color:#0E7490">
+      <h3>Angle 4: News</h3>
+      <p class="muted">Current local trending news, news on the doctor's interests (sports, tech, travel) and other important news, such as health and policy updates. Always cited. Sensitive topics are left out.</p>
+    </div>
     <div class="card top-amber">
-      <h3>Angle 4: The doctor's moment</h3>
+      <h3>Angle 5: The doctor's moment</h3>
       <p class="muted">What is happening for this doctor now: a new clinic, a conference, a birthday. Practical help such as government rules or clinic setup when relevant.</p>
     </div>
   </div>
-  <div class="note green"><b>Rule: at least 3 different angle types per card.</b> Never three academic items. The card ranks the angles for this doctor today.</div>
+  <div class="note green"><b>Rule: at least 3 different angle types per card, up to 5.</b> Never three academic items. The card carries every angle that is possible and ranks them for this doctor today.</div>
 
   <h3>What is inside each angle</h3>
   <div class="scroll"><table>
@@ -260,9 +265,10 @@ flowchart TB
       <div class="lane l-acad"><b>Academic</b>Spark: "Have you seen the latest on vitamin D in children?" Know: 2 facts. <i>[PubMed link fetched live]</i></div>
       <div class="lane l-int"><b>Personal</b>Spark: "Did you catch last night's match?" She likes cricket and gaming. <i>[source fetched live]</i></div>
       <div class="lane l-loc"><b>Local</b>Seasonal illness pattern in Chennai this month. <i>[official source fetched live]</i></div>
+      <div class="lane l-news"><b>News</b>Spark: "Did you see the latest on the match?" plus a trending Chennai story. <i>[cited sources fetched live]</i></div>
       <div class="lane l-mom"><b>Her moment</b>Planning a new clinic: setup checklist. <i>[official links fetched live]</i></div>
       <div class="sub">Busy today? Use the Personal spark only (15 sec).</div>
-      <div class="btns"><span class="alt">I used: Academic</span><span class="alt">Personal</span><span class="alt">Local</span><span class="alt">Her moment</span></div>
+      <div class="btns"><span class="alt">I used: Academic</span><span class="alt">Personal</span><span class="alt">Local</span><span class="alt">News</span><span class="alt">Her moment</span></div>
       <div class="btns"><span>Engaged</span><span>Neutral</span><span>Not interested</span></div>
     </div>
     <div class="phone">
@@ -285,6 +291,8 @@ flowchart TB
   <h2>AI and technology</h2>
   <p class="lead">Gemini reads, chooses and writes. Real sources supply the facts. Code does the counting and the rules.</p>
 
+  <div class="note green"><b>The agent is a separate, stateless service.</b> It has its own package, port and deploy file, and no database. The host app sends a context pack (no names) and gets cards back over HTTP, so the same service can be plugged into any app, including Meu Amor later. It can run in a no-network sample mode for local verification, and a live mode with Gemini. See the architecture document.</div>
+
   <div class="card top-blue">
     <h3>The Google academic layer (our "built on Google" story)</h3>
     <p class="muted">There is no single Google publisher we can call that holds all academic content. The Google-native way to get the same result has three parts:</p>
@@ -300,8 +308,8 @@ flowchart TB
     <tr><th>Job</th><th>What it does</th><th>How</th></tr>
     <tr><td><b>Know the doctor</b></td><td>Builds a profile from fields and typed notes. Spots events like "building a new clinic".</td><td>Gemini structured output (JSON) over the rep's typed note. Fields: specialty, date of birth, interests, locality, workload.</td></tr>
     <tr><td><b>Know the rep</b></td><td>Strengths, interests, language.</td><td>10-tap onboarding stored in Prezo.</td></tr>
-    <tr><td><b>Find real content</b></td><td>Papers, local context, practical rules, trends. Each with a link.</td><td>PubMed public API, official government pages, Gemini with Google Search grounding for local and current items.</td></tr>
-    <tr><td><b>Choose the angles</b></td><td>Picks at least 3 different angle types for this doctor today, ranked.</td><td>Score in code: doctor interest × rep strength × freshness × signal boost × locality fit. Gemini chooses among retrieved items and explains why.</td></tr>
+    <tr><td><b>Find real content</b></td><td>Papers, local context, practical rules, and news: local trending, the doctor's interests, important health news. Each with a link.</td><td>PubMed public API, official government pages, Gemini with Google Search grounding (citations required) for local and current news.</td></tr>
+    <tr><td><b>Choose the angles</b></td><td>Picks every angle type that is possible (3 to 5) for this doctor today, ranked.</td><td>Score in code: doctor interest × rep strength × freshness × signal boost × locality fit. Gemini chooses among retrieved items and explains why.</td></tr>
     <tr><td><b>Write the card</b></td><td>Spark line, Know facts, quick and deeper versions, "bring next time", in the rep's language.</td><td>Gemini, using only the retrieved text. Prompts are versioned.</td></tr>
     <tr><td><b>Check before showing</b></td><td>Rejects anything without a working source. Ensures 3 different angle types.</td><td>Code: link resolves, PubMed ID exists. If a check fails, the item is dropped. If the whole call fails, a pre-made card is shown.</td></tr>
     <tr><td><b>Prepare ahead</b></td><td>Cards ready before the rep starts the day.</td><td>Generated the evening before, so the app is fast and the demo is safe.</td></tr>
@@ -316,23 +324,22 @@ flowchart TB
 
   <div class="mermaid">
 flowchart TB
-  D["Rep's phone<br/>Prezo app"] --> R["Cloud Run<br/>Prezo app"]
-  R --> DB[("Prezo database<br/>AlloyDB")]
-  S0["Cloud Scheduler<br/>evening card prep"] --> R
-  R --> G["Gemini<br/>Vertex AI or AI Studio"]
-  G --> P["PubMed API"]
-  G --> W["Official government sites"]
-  G --> S["Google Search grounding<br/>local and current items"]
-  G --> V["Vertex AI Search<br/>approved library (optional)"]
-  R --> Q["Approval queue<br/>company reviewer"]
+  D["Rep's phone"] --> H["Host app<br/>Prezo screens, Cloud Run"]
+  H --> DB[("Database<br/>AlloyDB<br/>doctors, visits, cards, feedback")]
+  H -->|"context pack in, cards out"| A["Prezo AI service<br/>standalone, stateless, Cloud Run"]
+  A --> G["Gemini"]
+  A --> P["PubMed API"]
+  A --> N["Google Search grounding<br/>local, interest, important news"]
+  A --> W["Official government sites"]
+  A -.-> V["Vertex AI Search<br/>approved library, optional"]
   </div>
 
-  <h3>Data changes needed for this plan</h3>
+  <h3>Data changes for this plan (applied in the schema and seed)</h3>
   <div class="scroll"><table>
     <tr><th>Table</th><th>Change</th></tr>
     <tr><td>doctors</td><td>Add workload (high, medium, low) and locality notes. Area, city and best time window already exist.</td></tr>
     <tr><td>visits</td><td>Add clinic busy level (busy, normal, quiet) and doctor mood (optional, rep-entered).</td></tr>
-    <tr><td>talk_cards</td><td>Card holds a list of angles (type, spark, know facts, quick and deeper versions, source, bring next time). Remove the share pack columns.</td></tr>
+    <tr><td>talk_cards</td><td>Card holds a list of angles (type, spark, know facts, quick and deeper versions, source, bring next time). No share pack columns.</td></tr>
     <tr><td>share_events</td><td>Becomes card feedback: which angle the rep used and how the doctor responded.</td></tr>
   </table></div>
 
@@ -381,7 +388,8 @@ flowchart TB
     <tr><td>Doctor and visit data</td><td><span class="tag t-real">Real structure</span> made-up doctors and notes</td></tr>
     <tr><td>Typed visit note to doctor signals</td><td><span class="tag t-real">Real</span> Gemini extracts it</td></tr>
     <tr><td>Rep strength profile</td><td><span class="tag t-real">Real</span> 10-tap screen</td></tr>
-    <tr><td>Talk card with 3 or more angles and links</td><td><span class="tag t-real">Real</span> PubMed and grounded sources, live. Seeded cards as fallback.</td></tr>
+    <tr><td>Talk card with 3 or more angles and links</td><td><span class="tag t-real">Real</span> PubMed and grounded sources in live mode. Saved fallback cards if the service is down.</td></tr>
+    <tr><td>News angle: local trending, interest and important news</td><td><span class="tag t-real">Real</span> grounded and cited in live mode. Clearly marked sample items in the no-network mode.</td></tr>
     <tr><td>Quick and deeper versions</td><td><span class="tag t-real">Real</span></td></tr>
     <tr><td>Card in Tamil and one more language</td><td><span class="tag t-real">Real</span></td></tr>
     <tr><td>After-visit taps (what I used, response, how busy)</td><td><span class="tag t-real">Real</span></td></tr>
@@ -470,6 +478,8 @@ flowchart TB
       <li><b>Locality and workload shape the card.</b> Quick (15-second) and deeper versions. The rep reads the doctor's mood.</li>
       <li><b>Typed notes first.</b> Voice log is the last priority.</li>
       <li><b>After the visit:</b> tap which angle I used and how the doctor responded.</li>
+      <li><b>News angle added (v3.1):</b> local trending news, news on the doctor's interests and important health news, always cited.</li>
+      <li><b>Standalone agent service (v3.1):</b> separate, stateless, plug-and-play. Built and tested, with a no-network mode for local verification.</li>
     </ul>
   </div>
 
@@ -525,7 +535,7 @@ flowchart TB
   if (location.hash) show(location.hash.slice(1));
 
   var boxes = document.querySelectorAll('#decisions input');
-  var KEY = 'prezo_plan_decisions_v3';
+  var KEY = 'prezo_plan_decisions_v31';
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '[]');
     boxes.forEach(function (c, i) { c.checked = !!saved[i]; });

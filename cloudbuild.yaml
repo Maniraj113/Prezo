@@ -5,6 +5,12 @@ steps:
       - 'build'
       - '--build-arg'
       - 'NEXT_PUBLIC_ALLOW_DEV_LOGIN=${_ALLOW_DEV_LOGIN}'
+      # The inherited Meu Amor screens are still compiled into the app, so the build needs these (placeholders are fine:
+      # the Prezo demo screens do not use Supabase).
+      - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL}'
+      - '--build-arg'
+      - 'NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY}'
       - '-t'
       - '${_IMAGE_NAME}'
       - '.'
@@ -30,14 +36,23 @@ steps:
       - 'managed'
       - '--allow-unauthenticated'
       - '--set-env-vars'
-      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true'
+      - 'PREZO_AI_URL=${_AI_URL},PGSSL=${_PGSSL}'
+      # DATABASE_URL and PREZO_AI_TOKEN live in Secret Manager, never in this file.
+      - '--set-secrets'
+      - 'DATABASE_URL=${_DB_SECRET}:latest,PREZO_AI_TOKEN=${_AI_TOKEN_SECRET}:latest'
 
 substitutions:
   _IMAGE_NAME: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app'
   _SERVICE_NAME: 'prezo-app'
   _REGION: 'asia-south1'
-  _ALLOW_DEV_LOGIN: 'true'
-  _ALLOYDB_HOST: '8.231.89.226'
+  _ALLOW_DEV_LOGIN: 'false'
+  _SUPABASE_URL: 'https://placeholder.supabase.co'
+  _SUPABASE_KEY: 'placeholder'
+  # Set these when you submit the build. REPLACE_ME values are deliberate placeholders.
+  _AI_URL: 'https://REPLACE_ME-prezo-ai.a.run.app'
+  _PGSSL: 'true'
+  _DB_SECRET: 'prezo-database-url'
+  _AI_TOKEN_SECRET: 'prezo-ai-token'
 
 images:
   - '${_IMAGE_NAME}'

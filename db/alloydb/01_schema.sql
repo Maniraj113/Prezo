@@ -2,7 +2,8 @@
 -- Single company, no tenant column. Division and headquarters are plain text, as in the existing app.
 -- Words: "doctor", "headquarters". Doctor names are stored as "Dr. NAME IN CAPITALS".
 -- Existing-app tables kept (6): employees, doctors, products, visits, daily_plans, sales_logs.
--- New Prezo AI tables (4): doctor_signals, content_library, talk_cards, share_events.
+-- New Prezo AI tables (4): doctor_signals, content_library, talk_cards, card_feedback.
+-- v3: nothing is sent to the doctor. Cards are the rep's own reference. Angles: academic, personal, local, news, moment.
 
 ------------------------------------------------------------------
 -- FIELD-FORCE CORE
@@ -44,6 +45,8 @@ CREATE TABLE doctors (
   interests          text[] NOT NULL DEFAULT '{}',   -- only what the doctor has shared with the rep
   behavior_notes     text,
   best_time_window   text CHECK (best_time_window IN ('morning','afternoon','evening','anytime')),
+  workload           text CHECK (workload IN ('high','medium','low')),   -- how busy the doctor usually is
+  locality_notes     text,                                               -- short note about the area around the clinic
   classification     text NOT NULL DEFAULT 'core' CHECK (classification IN ('core','focus','non_prescriber')),
   commitment_status  text NOT NULL DEFAULT 'uncommitted'
                      CHECK (commitment_status IN ('committed','partially_committed','uncommitted')),
@@ -73,6 +76,8 @@ CREATE TABLE visits (
   visited_at        timestamptz,                               -- real clock time when known (feeds best-time learning)
   met_window        text CHECK (met_window IN ('morning','afternoon','evening')),
   outcome           text NOT NULL DEFAULT 'met' CHECK (outcome IN ('met','not_available')),
+  clinic_busy       text CHECK (clinic_busy IN ('busy','normal','quiet')),            -- rep taps after the visit
+  doctor_mood       text CHECK (doctor_mood IN ('relaxed','curious','rushed','low')), -- rep-observed, optional
   reaction          text CHECK (reaction IN ('interested','neutral','resistant')),
   products_pushed   text[] NOT NULL DEFAULT '{}',
   promises          text,
@@ -162,45 +167,44 @@ CREATE TABLE content_library (
 );
 CREATE INDEX content_library_lane_idx ON content_library(lane, specialty, approval_status);
 
--- One card per doctor per rep per day. items = JSON array of {lane, title, summary, source_url, source_name, library_id}.
--- Validate the array with zod before saving (every item needs a source_url).
+-- One card per doctor per rep per day. angles = JSON array, 3 or more different types:
+-- {type: academic|personal|local|news|moment, spark, know[], quick, deeper, bring_next_time, source{name,url}}
+-- Produced by the Prezo AI service and stored by the host app. The service itself keeps no data.
 CREATE TABLE talk_cards (
-  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  doctor_id         uuid NOT NULL REFERENCES doctors(id),
-  rep_id            uuid NOT NULL REFERENCES employees(id),
-  card_date         date NOT NULL,
-  spark_line        text NOT NULL,                 -- what the rep says to create curiosity
-  spark_language    text NOT NULL DEFAULT 'en' CHECK (spark_language IN ('en','ta','ml','hi')),
-  why               text,                          -- one line: why this was picked
-  items             jsonb NOT NULL DEFAULT '[]'::jsonb,
-  share_summary     text,                          -- share pack: 2-line plain summary
-  share_source_url  text,
-  share_source_name text,
-  share_language    text NOT NULL DEFAULT 'en' CHECK (share_language IN ('en','ta','ml','hi')),
-  prompt_version    text,
-  model             text,
-  status            text NOT NULL DEFAULT 'ready' CHECK (status IN ('draft','ready','shown','shared','dismissed')),
-  is_fallback       boolean NOT NULL DEFAULT false, -- pre-made card used if the live call fails
-  generated_at      timestamptz NOT NULL DEFAULT now(),
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  doctor_id      uuid NOT NULL REFERENCES doctors(id),
+  rep_id         uuid NOT NULL REFERENCES employees(id),
+  card_date      date NOT NULL,
+  spark_language text NOT NULL DEFAULT 'en' CHECK (spark_language IN ('en','ta','ml','hi')),
+  angles         jsonb NOT NULL DEFAULT '[]'::jsonb,
+  read_the_room  jsonb,                          -- guidance for busy / relaxed / curious / low mood
+  why            text,                           -- one line: why this card for this doctor and rep
+  source_mode    text NOT NULL DEFAULT 'live' CHECK (source_mode IN ('live','mock','fallback')),
+  prompt_version text,
+  model          text,
+  status         text NOT NULL DEFAULT 'ready' CHECK (status IN ('ready','shown','used','dismissed')),
+  is_fallback    boolean NOT NULL DEFAULT false, -- pre-made card used if the AI service is unavailable
+  generated_at   timestamptz NOT NULL DEFAULT now(),
   UNIQUE (doctor_id, rep_id, card_date)
 );
 
--- The two taps: Share (what was shared) and the doctor's reaction.
-CREATE TABLE share_events (
+-- The rep's two taps after a visit (plus optional extras). Nothing here is sent to the doctor.
+CREATE TABLE card_feedback (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   card_id         uuid REFERENCES talk_cards(id),
   doctor_id       uuid NOT NULL REFERENCES doctors(id),
   rep_id          uuid NOT NULL REFERENCES employees(id),
   visit_id        uuid REFERENCES visits(id),
-  lane            text CHECK (lane IN ('academic','interest','practical')),
-  channel         text NOT NULL DEFAULT 'whatsapp_preview'
-                  CHECK (channel IN ('whatsapp_preview','sms','link','in_person')),
-  shared_at       timestamptz NOT NULL DEFAULT now(),
-  doctor_reaction text CHECK (doctor_reaction IN ('clicked','interested','neutral','not_interested','no_response')),
-  recorded_at     timestamptz
+  angles_used     text[] NOT NULL DEFAULT '{}',   -- academic, personal, local, news, moment
+  doctor_reaction text CHECK (doctor_reaction IN ('engaged','neutral','not_interested')),
+  clinic_busy     text CHECK (clinic_busy IN ('busy','normal','quiet')),
+  doctor_mood     text CHECK (doctor_mood IN ('relaxed','curious','rushed','low')),
+  committed       boolean NOT NULL DEFAULT false,
+  confident       boolean,                        -- "did this make you more confident?"
+  created_at      timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX share_events_doctor_idx ON share_events(doctor_id, shared_at DESC);
-CREATE INDEX share_events_visit_idx  ON share_events(visit_id);
+CREATE INDEX card_feedback_doctor_idx ON card_feedback(doctor_id, created_at DESC);
+CREATE INDEX card_feedback_visit_idx  ON card_feedback(visit_id);
 
 ------------------------------------------------------------------
 -- TWO VIEWS AND ONE FUNCTION (not tables)
@@ -219,14 +223,20 @@ SELECT d.id AS doctor_id, d.name, d.specialty, d.assigned_rep_id, d.preferred_la
        (SELECT count(*) FROM doctor_signals s WHERE s.doctor_id = d.id AND s.status = 'open') AS open_signals
 FROM doctors d WHERE d.status = 'active';
 
--- Manager view: commitment rate for value-led visits vs product-only visits.
+-- Manager view: commitment rate for visits where an angle was used vs visits where none was.
 CREATE VIEW v_value_vs_product_only AS
-SELECT CASE WHEN EXISTS (SELECT 1 FROM share_events s WHERE s.visit_id = v.id)
-            THEN 'value shared' ELSE 'product only' END AS visit_type,
+SELECT CASE WHEN EXISTS (SELECT 1 FROM card_feedback f WHERE f.visit_id = v.id AND cardinality(f.angles_used) > 0)
+            THEN 'angle used' ELSE 'product only' END AS visit_type,
        count(*) AS visits,
        count(*) FILTER (WHERE v.commitment_status = 'committed') AS committed_visits,
        round(100.0 * count(*) FILTER (WHERE v.commitment_status = 'committed') / NULLIF(count(*), 0), 1) AS commit_pct
 FROM visits v WHERE v.outcome = 'met' GROUP BY 1;
+
+-- Learning loop input: how often each angle type was used and how often the doctor engaged.
+CREATE VIEW v_angle_stats AS
+SELECT a AS angle_type, count(*) AS uses,
+       count(*) FILTER (WHERE f.doctor_reaction = 'engaged') AS engaged
+FROM card_feedback f, unnest(f.angles_used) a GROUP BY a;
 
 -- Everyone below a viewer in the reporting line, plus the viewer. Use for team-scope checks in server code.
 CREATE FUNCTION app_team_scope(p_viewer uuid) RETURNS SETOF uuid

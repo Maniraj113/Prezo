@@ -1,0 +1,51 @@
+// Runtime configuration. Everything that may change between environments lives here, not in code.
+import { existsSync, readFileSync } from 'node:fs'
+
+export type AiMode = 'mock' | 'live'
+
+export interface Config {
+  port: number
+  host: string
+  mode: AiMode
+  token: string
+  geminiApiKey: string
+  geminiModel: string
+  maxToolCalls: number
+  toolTimeoutMs: number
+  cardTimeoutMs: number
+  sourceCheck: boolean
+  version: string
+}
+
+/** Tiny .env reader so local runs need no extra dependency. Existing environment variables win. */
+export function loadDotEnv(path = '.env', env: NodeJS.ProcessEnv = process.env): void {
+  if (!existsSync(path)) return
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/)
+    if (!m || line.trim().startsWith('#')) continue
+    const value = m[2].replace(/^['"]|['"]$/g, '')
+    if (env[m[1]] === undefined || env[m[1]] === '') env[m[1]] = value
+  }
+}
+
+const num = (v: string | undefined, d: number) => {
+  const n = Number(v)
+  return Number.isFinite(n) && n > 0 ? n : d
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const mode: AiMode = env.AI_MODE === 'live' ? 'live' : 'mock'
+  return {
+    port: num(env.PORT, 8787),
+    host: env.HOST || '0.0.0.0',
+    mode,
+    token: env.AI_SERVICE_TOKEN || '',
+    geminiApiKey: env.GEMINI_API_KEY || '',
+    geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    maxToolCalls: num(env.MAX_TOOL_CALLS, 6),
+    toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 8000),
+    cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 25000),
+    sourceCheck: env.SOURCE_CHECK ? env.SOURCE_CHECK === 'true' : mode === 'live',
+    version: '0.1.0',
+  }
+}

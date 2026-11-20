@@ -1,16 +1,20 @@
 ---
 name: talk-card
-description: Build the per-doctor talk card (spark line, share pack, lanes). Use when generating or changing talk cards, prompts, or their schema.
+description: Build or change the per-doctor talk card (angles, sources, read the room). Use when generating talk cards, changing prompts, or the card schema.
 ---
-# Talk card
-One card per doctor. The rep only sparks curiosity; the AI supplies the detail.
+# Talk card (v3)
+For the rep only. Nothing is ever sent to the doctor. The rep sparks curiosity; the card is their reference.
 
-Output (validate with zod, version the prompt):
-- `spark_line`: one curious line or question the rep can say (max 25 words), in the rep's language.
-- `lanes`: up to 3 of `academic`, `interest`, `practical`. Each has `title`, `summary` (max 2 lines), `source_url`, `source_name`.
-- `share_pack`: 2-line plain summary + `source_url`, in the doctor's preferred language.
-- `why`: one line on why this was picked for this doctor and rep.
+A card has 3 to 5 **different** angle types, ranked: `academic`, `personal`, `local`, `news`, `moment`.
+- `news` = current local trending news, news on the doctor interests, and important health or policy news. Cited. No politics, religion disputes, crime or disasters.
+- Each angle: `spark` (one curious line, rep language), `know` (2-3 plain facts), `quick` (15 seconds), `deeper`, `bring_next_time`, `source {name, url, kind}`.
+- `read_the_room` (busy / relaxed / curious / low) is plain code from the doctor workload. The AI never guesses mood.
 
-Picking: score = doctor interest x rep strength x freshness. Age band is only a starting guess; offer 2-3 options. Use doctor signals from notes (e.g. new clinic) first.
-Avoid: politics, religion disputes, health claims, any claim about our own products beyond approved labelling.
-Every item needs a real source. If none is found, drop the item. Run the `source-check` skill before showing.
+Rules:
+- No source, no angle. academic, local and news need an external link. personal and moment may cite visit notes.
+- The model returns evidence ids; code attaches the URL. The model never writes a URL.
+- Interests guessed from age band are labelled as a guess and never stated as fact.
+- No claims about our own products. No medical advice.
+- At least 3 different types, or return a clear failure so the host shows its saved fallback card.
+
+Code: `services/prezo-ai/src/agent/`, prompts in `services/prezo-ai/src/prompts/` (bump the version when you change them). Run `npm run prezo:ai:test` after any change.

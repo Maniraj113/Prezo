@@ -10,7 +10,7 @@ export default defineConfig({
     pool: 'forks',
     execArgv: ['--experimental-require-module'],
     setupFiles: ['./vitest.setup.ts'],
-    exclude: ['**/node_modules/**', 'archive/**'],
+    exclude: ['**/node_modules/**', 'archive/**', 'services/**'],
   },
   resolve: {
     alias: {
