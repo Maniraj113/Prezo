@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server'
 import { BigQuery } from '@google-cloud/bigquery'
 
-const projectId = process.env.BIGQUERY_PROJECT_ID || process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || ''
+const projectId = process.env.BIGQUERY_PROJECT_ID || process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'meu-amor-prod-2026'
 const datasetId = process.env.BIGQUERY_ANALYTICS_DATASET || 'meu_amor_analytics'
 
 // Lazy-loaded singleton instance of BigQuery client
