@@ -83,13 +83,31 @@ npm run prezo:ai:test    # AI service: 44 tests
 
 ## Live mode: real headlines, real facts, exact links
 Mock mode cannot know real news, so its cards are labelled **demo**. To see what a rep would really get:
-1. Get a free key from **Google AI Studio** (aistudio.google.com) and note the model name shown there.
-2. In `services/prezo-ai/.env` (copy from `.env.example`) set:
-   ```
-   AI_MODE=live
-   GEMINI_API_KEY=<your key>
-   GEMINI_MODEL=<model name from AI Studio>
-   ```
+Pick one way to reach Gemini. Both are set in `services/prezo-ai/.env` (copy from `.env.example`).
+
+**Option A: Google AI Studio key.** Get a key at aistudio.google.com. The Gemini API billing there is **prepaid**: the key only works while the project has credit (a balance of ₹0.00 gives "HTTP 402: prepayment credits depleted").
+```
+AI_MODE=live
+GEMINI_API_KEY=<your key>
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+**Option B: Vertex AI with your Google sign-in (Google Cloud credits pay; no API key).** Use this if you have Cloud credits on your billing account.
+```bash
+gcloud auth login
+gcloud config set project <project-id-linked-to-the-credits>
+gcloud services enable aiplatform.googleapis.com
+```
+```
+AI_MODE=live
+GEMINI_BACKEND=vertex
+GOOGLE_CLOUD_PROJECT=<project-id>
+GOOGLE_CLOUD_LOCATION=us-central1
+GEMINI_MODEL=gemini-2.5-flash
+```
+The service reads your `gcloud` sign-in (or the Cloud Run service account when deployed). Check that the project has billing linked, and that the model is offered in that location.
+
+Then:
 3. Restart the AI service (close its window, run `scripts\run_local.bat` again).
 4. See the real output in plain text:
    ```bash

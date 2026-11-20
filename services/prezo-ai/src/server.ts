@@ -7,7 +7,8 @@ import { checkUrl } from './agent/sourceCheck.js'
 import { createTools } from './agent/tools.js'
 import { Card, ContextPack, SignalsRequest, type GenerateResponse } from './contract.js'
 import { loadConfig, loadDotEnv, type Config } from './config.js'
-import { GeminiLlm } from './llm/gemini.js'
+import { GeminiLlm, VertexLlm } from './llm/gemini.js'
+import { createTokenProvider } from './llm/googleAuth.js'
 import { MockLlm } from './llm/mock.js'
 import type { Llm } from './llm/types.js'
 import { extractSignals } from './signals/extract.js'
@@ -16,7 +17,11 @@ type FetchLike = typeof fetch
 
 export function createLlm(config: Config, fetchImpl: FetchLike = fetch): Llm {
   if (config.mode === 'live') {
-    if (!config.geminiApiKey) throw new Error('AI_MODE=live needs GEMINI_API_KEY')
+    if (config.backend === 'vertex') {
+      if (!config.gcpProject) throw new Error('GEMINI_BACKEND=vertex needs GOOGLE_CLOUD_PROJECT')
+      return new VertexLlm(config.geminiModel, config.gcpProject, config.gcpLocation, createTokenProvider({ fetchImpl }), fetchImpl)
+    }
+    if (!config.geminiApiKey) throw new Error('AI_MODE=live needs GEMINI_API_KEY (or GEMINI_BACKEND=vertex)')
     return new GeminiLlm(config.geminiModel, config.geminiApiKey, fetchImpl)
   }
   return new MockLlm()

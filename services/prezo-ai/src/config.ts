@@ -10,6 +10,10 @@ export interface Config {
   token: string
   geminiApiKey: string
   geminiModel: string
+  /** aistudio = Google AI Studio API key. vertex = Vertex AI with your Google sign-in (Cloud credits pay). */
+  backend: 'aistudio' | 'vertex'
+  gcpProject: string
+  gcpLocation: string
   maxToolCalls: number
   toolTimeoutMs: number
   cardTimeoutMs: number
@@ -42,6 +46,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     token: env.AI_SERVICE_TOKEN || '',
     geminiApiKey: env.GEMINI_API_KEY || '',
     geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    backend: env.GEMINI_BACKEND === 'vertex' ? 'vertex' : 'aistudio',
+    gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
+    gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'us-central1',
     maxToolCalls: num(env.MAX_TOOL_CALLS, 6),
     toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 8000),
     cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 25000),

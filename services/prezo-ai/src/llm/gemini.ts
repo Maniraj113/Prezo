@@ -29,11 +29,21 @@ export class GeminiLlm implements Llm {
     private readonly timeoutMs = 20000,
   ) {}
 
+  /** Where to send the request and how to sign it. Google AI Studio by default; Vertex AI overrides this. */
+  protected async target(): Promise<{ url: string; headers: Record<string, string> }> {
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
+      headers: { 'x-goog-api-key': this.apiKey },
+    }
+  }
+
+  protected searchTool(): Record<string, unknown> { return { google_search: {} } }
+
   private async call(body: unknown): Promise<GeminiResponse> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
-    const res = await this.fetchImpl(url, {
+    const t = await this.target()
+    const res = await this.fetchImpl(t.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      headers: { 'Content-Type': 'application/json', ...t.headers },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(this.timeoutMs),
     })
@@ -55,7 +65,7 @@ export class GeminiLlm implements Llm {
     const r = await this.call({
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [{ role: 'user', parts: [{ text: req.user }] }],
-      tools: [{ google_search: {} }],
+      tools: [this.searchTool()],
       generationConfig: { temperature: 0.2 },
     })
     const cand = r.candidates?.[0]
@@ -71,4 +81,26 @@ export class GeminiLlm implements Llm {
       })),
     }
   }
+}
+
+/** Gemini on Vertex AI: signed in with your Google identity (gcloud or the Cloud Run service account). Cloud credits pay. */
+export class VertexLlm extends GeminiLlm {
+  constructor(
+    model: string,
+    private readonly project: string,
+    private readonly location: string,
+    private readonly getToken: () => Promise<string>,
+    fetchImpl: FetchLike = fetch,
+    timeoutMs = 25000,
+  ) { super(model, '', fetchImpl, timeoutMs) }
+
+  protected override async target() {
+    const host = this.location === 'global' ? 'aiplatform.googleapis.com' : `${this.location}-aiplatform.googleapis.com`
+    return {
+      url: `https://${host}/v1/projects/${encodeURIComponent(this.project)}/locations/${encodeURIComponent(this.location)}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`,
+      headers: { Authorization: `Bearer ${await this.getToken()}` },
+    }
+  }
+
+  protected override searchTool() { return { googleSearch: {} } }
 }
