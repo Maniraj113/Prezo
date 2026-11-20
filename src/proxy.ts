@@ -65,17 +65,22 @@ export async function proxy(request: NextRequest) {
 
   const hasAuth = hasSupabaseUser || !!devAuthEmployeeId
 
-  // 1. Protect all routes under /dashboard
+  // 1. Root route: if not authenticated, redirect directly to /login (no client-side spinner/blink)
+  if (!hasAuth && pathname === '/') {
+    return NextResponse.redirect(new URL('/login', request.url))
+  }
+
+  // 2. Protect all routes under /dashboard
   if (!hasAuth && pathname.startsWith('/dashboard')) {
     const url = new URL('/login', request.url)
     url.searchParams.set('redirectedFrom', pathname)
     return NextResponse.redirect(url)
   }
 
-  // 2. Redirect authenticated users away from the login page.
+  // 3. Redirect authenticated users away from the login page.
   // When the layout bounced the user here because no employee record exists
   // (?error=...), stay on the login page so the message is shown (no loop).
-  if (hasAuth && pathname === '/login' && !request.nextUrl.searchParams.has('error')) {
+  if (hasAuth && pathname === '/login' && !request.nextUrl.searchParams.has('error') && !request.nextUrl.searchParams.has('signedOut')) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 

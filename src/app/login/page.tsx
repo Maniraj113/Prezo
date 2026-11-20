@@ -25,7 +25,8 @@ const DEV_ROLES = [
 
 function LoginContent() {
   const supabase = createClient()
-  const [activeTab, setActiveTab] = useState<'otp' | 'dev'>('otp')
+  const isDevConfigured = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true'
+  const [activeTab, setActiveTab] = useState<'otp' | 'dev'>(isDevConfigured ? 'dev' : 'otp')
   const [step, setStep] = useState<'email' | 'otp'>('email')
   const [inputVal, setInputVal] = useState('') // stores either Employee ID or Email
   const [otpToken, setOtpToken] = useState('')
@@ -37,7 +38,7 @@ function LoginContent() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [signupSuccess, setSignupSuccess] = useState(false)
-  const [isDevMode, setIsDevMode] = useState(false)
+  const [isDevMode, setIsDevMode] = useState(isDevConfigured)
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -47,11 +48,13 @@ function LoginContent() {
     // For Prezo demo / buildathon prototype, enable role picker when NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true'
     const devMode = process.env.NEXT_PUBLIC_ALLOW_DEV_LOGIN === 'true' || searchParams.get('devMode') === 'true';
     // eslint-disable-next-line react-hooks/set-state-in-effect -- window.location is only available on the client after hydration
-    setIsDevMode(devMode)
-    if (devMode && !searchParams.get('email')) {
-      setActiveTab('dev')
-    } else {
+    if (devMode !== isDevMode) {
+      setIsDevMode(devMode)
+    }
+    if (searchParams.get('email')) {
       setActiveTab('otp')
+    } else if (devMode && activeTab !== 'dev') {
+      setActiveTab('dev')
     }
 
     const emailParam = searchParams.get('email')
