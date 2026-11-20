@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AngleType, type DoctorContext, type Language, type ViewerContext } from '../contract.js'
+import { AngleText, AngleType, type DoctorContext, type Language, type ViewerContext } from '../contract.js'
 import type { Evidence } from './types.js'
 
 export const ComposeOut = z.object({
@@ -13,6 +13,7 @@ export const ComposeOut = z.object({
     quick: z.string().min(1).max(300),
     deeper: z.string().min(1).max(600),
     bring_next_time: z.string().min(1).max(300),
+    en: AngleText.optional(),
   })).min(1).max(5),
 })
 export type ComposeOut = z.infer<typeof ComposeOut>

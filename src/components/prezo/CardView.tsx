@@ -10,6 +10,8 @@ const MOODS: { key: Mood; label: string }[] = [
   { key: 'busy', label: 'Busy' }, { key: 'relaxed', label: 'Relaxed' }, { key: 'curious', label: 'Curious' }, { key: 'low', label: 'Low mood' },
 ]
 
+const LANG_NAME: Record<string, string> = { ta: 'தமிழ்', ml: 'മലയാളം', hi: 'हिन्दी', en: 'English' }
+
 interface Props {
   repId: string; doctorId: string; date: string
   /** Inside an existing screen: the "After the visit" button is inline, not fixed to the bottom of the window. */
@@ -26,6 +28,11 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
   const [mood, setMood] = useState<Mood | null>(null)
   const [override, setOverride] = useState<Record<number, 'quick' | 'deeper'>>({})
   const [open, setOpen] = useState(false)
+  // Language switch: the rep's own language (default) or English. Only offered when the card carries both.
+  const canSwitch = language !== 'en' && card.angles.every((a) => !!a.en)
+  const [view, setView] = useState<'rep' | 'en'>('rep')
+  const showEn = canSwitch && view === 'en'
+  const txt = (a: Angle) => (showEn && a.en ? { ...a, ...a.en } : a)
   const [playing, setPlaying] = useState<number | 'all' | null>(null)
   const stopRef = useRef<() => void>(() => {})
   useEffect(() => () => stopRef.current(), [])
@@ -34,7 +41,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
     if (playing === which) { setPlaying(null); return }
     const list = which === 'all' ? card.angles : [card.angles[which]]
     setPlaying(which)
-    stopRef.current = speak(list.flatMap((a) => angleParts(a, language)), () => setPlaying(null))
+    stopRef.current = speak(list.flatMap((a) => angleParts(txt(a), showEn ? 'en' : language)), () => setPlaying(null))
   }
 
   // Busy: quick. Relaxed: the top two go deeper. Curious: everything deeper, so the rep has the detail to answer questions.
@@ -44,6 +51,12 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
 
   return (
     <>
+      {canSwitch && (
+        <div className="strip" style={{ marginBottom: 6 }} role="group" aria-label="Card language">
+          <button className={view === 'rep' ? 'on' : ''} onClick={() => { stopRef.current(); setView('rep') }}>{LANG_NAME[language] ?? language}</button>
+          <button className={view === 'en' ? 'on' : ''} onClick={() => { stopRef.current(); setView('en') }}>English</button>
+        </div>
+      )}
       <div className="row" style={{ marginBottom: 6 }}>
         <span className="chip dark">{card.angles.length} angles</span>
         <span className={`chip ${card.mode === 'live' ? 'green' : 'amber'}`}>{card.mode === 'live' ? 'live content' : card.mode === 'mock' ? 'demo content' : 'saved fallback'}</span>
@@ -61,7 +74,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
       </div>
       {mood && card.room && <div className="banner green">{card.room[mood]}</div>}
 
-      {card.angles.map((a, i) => (
+      {card.angles.map((raw, i) => { const a = txt(raw); return (
         <div key={a.type}>
           {(i === 0 || i === 3) && <h2>{i === 0 ? 'Top picks' : 'More angles'}</h2>}
           <div className={`card angle ${a.type} ${dim(i) ? 'dim' : ''}`}>
@@ -94,7 +107,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
             </div>
           </div>
         </div>
-      ))}
+      ) })}
       <p className="small">For you only. Nothing is sent to the doctor.</p>
 
       {embedded

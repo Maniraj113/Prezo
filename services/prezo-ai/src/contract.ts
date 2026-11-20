@@ -62,7 +62,20 @@ export const Source = z.object({
 })
 export type Source = z.infer<typeof Source>
 
+/** The same card text in English. Present when the rep's language is not English, so the rep can switch. */
+export const AngleText = z.object({
+  headline: z.string().min(1).max(300),
+  spark: z.string().min(1).max(300),
+  know: z.array(z.string().min(1).max(300)).min(1).max(4),
+  quick: z.string().min(1).max(300),
+  deeper: z.string().min(1).max(600),
+  bring_next_time: z.string().min(1).max(300),
+})
+export type AngleText = z.infer<typeof AngleText>
+
 export const Angle = z.object({
+  /** English version of the text fields (only when the card language is not English). */
+  en: AngleText.optional(),
   type: AngleType,
   /** The actual item in one line: what happened, or the paper's title. Never a question. */
   headline: z.string().min(1).max(300),

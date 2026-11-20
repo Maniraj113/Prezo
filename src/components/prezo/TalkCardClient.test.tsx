@@ -58,4 +58,15 @@ describe('TalkCardClient', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }))
     await waitFor(() => expect(f.mock.calls.some((c) => String(c[0]).includes('refresh=1'))).toBe(true))
   })
+
+  it('switches between the rep language and English when the card has both', async () => {
+    const withEn = (t: string) => angle(t, { headline: `TA ${t}`, en: { headline: `EN ${t}`, spark: 's', know: ['k'], quick: 'q', deeper: 'd', bring_next_time: 'n' } })
+    const body = apiCard([withEn('personal'), withEn('academic'), withEn('news')])
+    vi.stubGlobal('fetch', respond({ ...body, card: { ...body.card, spark_language: 'ta' } }))
+    render(<TalkCardClient repId="rep-1" doctorId="doc-1" />)
+    await waitFor(() => expect(screen.getByText('TA personal')).toBeInTheDocument())
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByText('EN personal')).toBeInTheDocument()
+    expect(screen.queryByText('TA personal')).toBeNull()
+  })
 })

@@ -21,6 +21,8 @@ export interface Angle {
   source: Source
   sample?: boolean
   published?: string
+  /** The same text in English, when the card language is not English. */
+  en?: { headline: string; spark: string; know: string[]; quick: string; deeper: string; bring_next_time: string }
 }
 
 export interface ReadTheRoom { busy: string; relaxed: string; curious: string; low: string }

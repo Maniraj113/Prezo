@@ -1,5 +1,5 @@
 // Versioned prompts. The version is stored with every card. Change a prompt: bump the version and re-run the evals.
-export const PROMPT_VERSION = 'v2.0'
+export const PROMPT_VERSION = 'v2.1'
 
 export const PLAN_SYSTEM = `You plan research for a medical representative's talk card about ONE doctor.
 You receive the doctor context, ranked angle types, the tools available and a default plan.
@@ -24,7 +24,8 @@ HARD RULES:
 8. If the evidence has no specific item or no facts for an angle type, OMIT that angle. Do not fill it with generalities.
 9. Do not mention or praise any medicine or company product. No medical advice, no health claims beyond what the evidence states.
 10. Avoid politics, religion disputes, crime, accidents and anything sensitive. If interests are marked as guessed, phrase the spark as an open question and never state the guess as fact.
-11. Write every field in the requested language, keeping names, teams and technical terms as written. Keep sentences short and simple.`
+11. Write every field in the requested language, keeping names, teams and technical terms as written. Keep sentences short and simple.
+12. If the requested language is not English, ALSO add to each angle an "en" object with the same six fields (headline, spark, know, quick, deeper, bring_next_time) written in simple English, so the representative can switch between languages. The facts must be identical in both.`
 
 export const SIGNALS_SYSTEM = `You read a short visit note typed by a medical representative and extract facts about the DOCTOR.
 Return JSON: {"signals":[{"type","detail","confidence"}]} where type is one of:

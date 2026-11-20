@@ -131,6 +131,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
       used.add(a.type)
       angles.push({
         type: a.type, headline: a.headline, spark: a.spark, know: a.know, quick: a.quick, deeper: a.deeper, bring_next_time: a.bring_next_time,
+        ...(language !== 'en' && a.en ? { en: a.en } : {}),
         source: ev.url ? { name: ev.source_name, url: ev.url, kind: 'external' } : { name: ev.source_name, kind: 'visit_note' },
         ...(ev.sample ? { sample: true } : {}), ...(ev.published ? { published: ev.published } : {}),
       })

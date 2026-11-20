@@ -31,7 +31,7 @@ export function speak(parts: Part[], onEnd?: () => void): () => void {
 
 export function angleParts(a: { headline?: string; know: string[]; spark: string; quick: string }, repLang: string): Part[] {
   return [
-    { text: [a.headline, ...a.know].filter(Boolean).join('. '), lang: SPEECH_LANG.en },
+    { text: [a.headline, ...a.know].filter(Boolean).join('. '), lang: SPEECH_LANG[repLang] ?? SPEECH_LANG.en },
     { text: `${a.spark}. ${a.quick}`, lang: SPEECH_LANG[repLang] ?? SPEECH_LANG.en },
   ]
 }
