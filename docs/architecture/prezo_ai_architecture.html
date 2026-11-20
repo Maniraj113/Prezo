@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prezo AI Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --bg:#F8FAFC; --card:#FFFFFF; --blue:#1D4ED8; --green:#047857; --amber:#B45309; --red:#B91C1C; --violet:#6D28D9; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { background:var(--ink); color:#fff; padding:20px 16px 0; }
+  .wrap { max-width:1040px; margin:0 auto; }
+  header h1 { margin:0; font-size:24px; font-weight:800; letter-spacing:-0.01em; }
+  header p { margin:4px 0 14px; color:#CBD5E1; font-size:13px; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav button { flex-shrink:0; min-height:42px; padding:0 16px; border-radius:999px; border:1px solid #334155; background:transparent; color:#CBD5E1; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  nav button.on { background:#fff; color:var(--ink); border-color:#fff; }
+  main { max-width:1040px; margin:0 auto; padding:16px; }
+  section { display:none; }
+  section.on { display:block; }
+  h2 { font-size:20px; margin:4px 0 10px; letter-spacing:-0.01em; }
+  h3 { font-size:15px; margin:16px 0 6px; }
+  .card h3 { margin-top:0; }
+  p, li { font-size:14px; }
+  ul, ol { padding-left:20px; margin:6px 0; }
+  li { margin:3px 0; }
+  .lead { font-size:16px; font-weight:700; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .grid { display:grid; gap:12px; grid-template-columns:1fr; }
+  @media (min-width:700px) { .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:1fr 1fr 1fr; } }
+  .top-blue { border-top:4px solid var(--blue); } .top-green { border-top:4px solid var(--green); } .top-amber { border-top:4px solid var(--amber); } .top-red { border-top:4px solid var(--red); } .top-violet { border-top:4px solid var(--violet); } .top-ink { border-top:4px solid var(--ink); }
+  .note { border-left:4px solid var(--amber); background:#FFFBEB; padding:10px 12px; border-radius:8px; margin:10px 0; font-size:13px; }
+  .note.green { border-color:var(--green); background:#ECFDF5; }
+  .note.red { border-color:var(--red); background:#FEF2F2; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; }
+  .t-now { background:#D1FAE5; color:#065F46; } .t-opt { background:#FEF3C7; color:#92400E; } .t-later { background:#E2E8F0; color:#0F172A; } .t-new { background:#DBEAFE; color:#1E40AF; } .t-old { background:#F1F5F9; color:#475569; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+  .scroll { overflow-x:auto; }
+  .mermaid { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; text-align:center; overflow-x:auto; }
+  pre { background:#0F172A; color:#E2E8F0; border-radius:12px; padding:14px; overflow-x:auto; font-size:12px; line-height:1.5; margin:8px 0; }
+  code { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; }
+  p code, li code, td code { background:#EEF2F7; padding:1px 5px; border-radius:5px; }
+  .toolbar { display:flex; gap:8px; margin:10px 0 14px; }
+  .toolbar button { min-height:42px; padding:0 14px; border-radius:10px; border:1px solid var(--ink); background:var(--ink); color:#fff; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 16px 32px; }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    body { background:#fff; }
+    header { background:#fff; color:var(--ink); padding:0 0 8px; border-bottom:2px solid var(--ink); }
+    header p { color:var(--muted); }
+    nav, .toolbar { display:none !important; }
+    section { display:block !important; page-break-before:always; }
+    section:first-of-type { page-break-before:auto; }
+    main { padding:8px 0; max-width:none; }
+    .card, .note, table, .mermaid, pre { break-inside:avoid; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Prezo AI: architecture</h1>
+    <p>Technical design for team review · Draft v1 · 20 Nov 2026 · goes with plan v3</p>
+    <nav id="tabs">
+      <button class="on" data-t="answers">The short answers</button>
+      <button data-t="integration">Integration with the existing app</button>
+      <button data-t="agent">Card agent</button>
+      <button data-t="sequence">Sequences</button>
+      <button data-t="data">Data model</button>
+      <button data-t="deploy">Deployment and APIs</button>
+      <button data-t="safety">Security and limits</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ ANSWERS ============ -->
+<section id="answers" class="on">
+  <h2>The short answers</h2>
+
+  <div class="card top-green">
+    <h3>What AI does here</h3>
+    <ol>
+      <li><b>Reads the rep's typed note</b> and pulls out signals about the doctor (new clinic, conference, interests, family events).</li>
+      <li><b>Builds the talk card</b> before the visit: at least 3 different angles (academic, personal, local, the doctor's moment), each with a spark line, facts, a source link, and quick and deeper versions.</li>
+      <li><b>Prepares ahead</b> each evening, so the cards are ready in the morning (if time).</li>
+      <li><b>Learns</b> which angles get good reactions, from the rep's two taps after each visit.</li>
+    </ol>
+    <p class="muted">Everything is for the rep only. Nothing is sent to the doctor.</p>
+  </div>
+
+  <h3>Is it agentic?</h3>
+  <p class="muted">Using the three levels from the Buildathon sessions: chat, think and reason, execute.</p>
+  <div class="scroll"><table>
+    <tr><th>Level</th><th>In Prezo</th><th>Status</th></tr>
+    <tr><td><b>1. Chat</b> (answers on demand)</td><td>Not built. Prezo is not a chatbot.</td><td><span class="tag t-later">No</span></td></tr>
+    <tr><td><b>2. Think and reason</b></td><td><b>The card agent.</b> Gemini with tools: it looks at the doctor and the rep, searches PubMed and Google, reads the results, chooses and writes the angles. A step limit and checks keep it bounded.</td><td><span class="tag t-now">Prototype</span></td></tr>
+    <tr><td><b>3. Execute</b> (plans and acts across systems)</td><td><b>The evening prep agent.</b> A scheduled job that picks tomorrow's doctors, prepares every card, and suggests who covers a rep on leave. A person approves any change.</td><td><span class="tag t-opt">If time</span></td></tr>
+  </table></div>
+  <div class="note"><b>Honest label:</b> this is a supervised, tool-using agent with hard guardrails, not an autonomous one. Scoring, counts, team access and source checks stay in plain code. Typed-note signals are a single model call, not an agent.</div>
+
+  <h3>Will it be separate from the existing application?</h3>
+  <div class="grid g2">
+    <div class="card top-blue">
+      <h3>Target design: a separate AI service</h3>
+      <p class="muted">The existing Meu Amor app stays the system of record. It keeps login, team scope and customer data. It gains one thin screen and one server call. The AI runs as its own Cloud Run service that can scale, change and fail on its own.</p>
+    </div>
+    <div class="card top-amber">
+      <h3>Prototype: same repo, separate module</h3>
+      <p class="muted">For speed, the AI code lives in <code>src/ai/</code> of the Prezo repo and is deployed as one Cloud Run service (<code>prezo-app</code>). It calls the module through the same interface the real service will have, so it can be lifted out without a rewrite.</p>
+    </div>
+  </div>
+  <div class="note green"><b>The integration seam:</b> the existing app sends a <i>context pack</i> (de-identified facts about the doctors the viewer is allowed to see) and gets cards back. Because the existing app builds the pack, team scope stays in one place and customer master data is not copied into the AI service.</div>
+</section>
+
+<!-- ============ INTEGRATION ============ -->
+<section id="integration">
+  <h2>Integration with the existing application</h2>
+  <p class="lead">Existing app unchanged at its core. One new service. Google services behind it.</p>
+
+  <div class="mermaid">
+flowchart LR
+  subgraph USERS["People"]
+    REP["Rep<br/>phone"]
+    MGR["Manager and CEO"]
+  end
+  subgraph OLD["Existing Meu Amor app (unchanged core)"]
+    APP["Next.js app<br/>Cloud Run"]
+    AUTH["Login and team scope"]
+    SB[("Supabase Postgres<br/>doctors, visits, plans,<br/>sales, employees")]
+    UI["NEW thin screen<br/>Today's prep"]
+    CL["NEW server client<br/>builds context pack"]
+  end
+  subgraph NEW["New: Prezo AI service (Cloud Run)"]
+    API["API<br/>v1 cards, signals,<br/>feedback, prepare-day"]
+    AG["Card agent"]
+    SIG["Signal extractor"]
+    SC["Scoring and source check"]
+    JOB["Evening prep job"]
+  end
+  subgraph STORE["AI store"]
+    AL[("AlloyDB<br/>signals, library,<br/>cards, feedback")]
+  end
+  subgraph GOOG["Google and public sources"]
+    GEM["Gemini<br/>Vertex AI"]
+    GS["Google Search<br/>grounding"]
+    PM["PubMed API"]
+    GOV["Official government sites"]
+    VAS["Vertex AI Search<br/>approved library, optional"]
+  end
+  SCH["Cloud Scheduler"]
+  SM["Secret Manager"]
+
+  REP --> APP
+  MGR --> APP
+  APP --> AUTH
+  APP --> SB
+  APP --> UI
+  UI --> CL
+  CL -->|"service-to-service call<br/>context pack in, cards out"| API
+  API --> AG
+  API --> SIG
+  API --> SC
+  AG --> GEM
+  SIG --> GEM
+  AG --> PM
+  AG --> GS
+  AG --> GOV
+  AG -.-> VAS
+  API --> AL
+  SCH -->|"every evening"| JOB
+  JOB --> API
+  SM -.-> API
+  </div>
+
+  <h3>What changes in the existing app</h3>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>Change</th><th></th></tr>
+    <tr><td>Existing tables (doctors, visits, plans, sales)</td><td>None. Prezo adds its own tables elsewhere.</td><td><span class="tag t-old">Unchanged</span></td></tr>
+    <tr><td>Login and team scope</td><td>None. Still decides which doctors a person can see.</td><td><span class="tag t-old">Unchanged</span></td></tr>
+    <tr><td>Navigation</td><td>One new menu item: "Today's prep".</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>Screens</td><td>Today list, card page, after-visit taps, manager view.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>Server client</td><td>One module builds the context pack and calls the AI service with a service identity.</td><td><span class="tag t-new">New</span></td></tr>
+    <tr><td>Settings</td><td>One URL for the AI service, and a feature switch stored in the database (per your runtime-config rule).</td><td><span class="tag t-new">New</span></td></tr>
+  </table></div>
+
+  <h3>The context pack (what crosses the line)</h3>
+  <p class="muted">Facts about each doctor and the rep. No names, phone numbers or addresses go to the AI service or to Gemini.</p>
+  <pre><code>{
+  "viewer": { "rep_id": "...", "language": "ta", "strengths": ["cricket", "tech"] },
+  "date": "2026-11-20",
+  "doctors": [{
+    "doctor_id": "...",
+    "specialty": "Paediatrics",
+    "age_band": "younger",
+    "locality": { "area": "T Nagar", "city": "Chennai" },
+    "interests": ["cricket", "gaming"],
+    "workload": "high", "best_time": "evening",
+    "open_signals": [{ "type": "new_clinic", "detail": "..." }],
+    "last_notes": ["...", "..."],
+    "recently_used_angles": ["academic"]
+  }]
+}</code></pre>
+  <div class="note"><b>For the prototype:</b> the Prezo app plays both roles. Its screens build the context pack from the synthetic AlloyDB data and call the same <code>src/ai</code> interface.</div>
+</section>
+
+<!-- ============ CARD AGENT ============ -->
+<section id="agent">
+  <h2>The card agent</h2>
+  <p class="lead">Gemini decides what to look up and what to say. Code decides what is allowed.</p>
+
+  <div class="mermaid">
+flowchart TB
+  IN["Context pack for one doctor"] --> S1["1. Score angle candidates in code<br/>interest x rep strength x freshness<br/>x signal boost x locality fit"]
+  S1 --> S2["2. Agent plans which angles to build<br/>Gemini with tools"]
+  S2 --> T1["Tool: search PubMed"]
+  S2 --> T2["Tool: grounded local and trend search"]
+  S2 --> T3["Tool: official sources by signal"]
+  S2 --> T4["Tool: read approved library"]
+  T1 --> S3["3. Compose the angles<br/>Gemini, using only retrieved text"]
+  T2 --> S3
+  T3 --> S3
+  T4 --> S3
+  S3 --> S4["4. Check<br/>every item has a working source<br/>3 or more different angle types<br/>output matches the schema"]
+  S4 -->|pass| OUT["Card saved and returned"]
+  S4 -->|"fail, retry once"| S3
+  S4 -->|"still fails"| FB["Pre-made fallback card"]
+  </div>
+
+  <h3>The tools the agent may call</h3>
+  <div class="scroll"><table>
+    <tr><th>Tool</th><th>What it does</th><th>Limits</th></tr>
+    <tr><td><code>search_pubmed</code></td><td>Finds recent papers for a specialty and topic. Returns the PubMed ID, title, abstract and link.</td><td>Read-only. Top 5 results.</td></tr>
+    <tr><td><code>grounded_search</code></td><td>Gemini with Google Search grounding. Returns a current local or interest item with citations.</td><td>Read-only. Benign topics only. Citations required.</td></tr>
+    <tr><td><code>official_sources</code></td><td>Looks up official links for a signal, such as new-clinic rules or a conference.</td><td>Fixed allow-list of official domains.</td></tr>
+    <tr><td><code>library_lookup</code></td><td>Reads approved items from the content library.</td><td>Approved rows only.</td></tr>
+    <tr><td><code>check_source</code></td><td>Confirms a link resolves and a PubMed ID exists.</td><td>Called by code after composing, not by the model.</td></tr>
+  </table></div>
+  <p class="muted">The agent has no tool that writes to customer data or sends a message. Step cap: 6 tool calls per card. Time cap per card, with the fallback card shown if it is exceeded.</p>
+
+  <h3>What a card looks like (output schema)</h3>
+  <pre><code>{
+  "doctor_id": "...", "card_date": "2026-11-20", "spark_language": "ta",
+  "angles": [
+    { "type": "academic",
+      "spark": "&lt;one curious line&gt;",
+      "know": ["&lt;fact 1&gt;", "&lt;fact 2&gt;"],
+      "quick": "&lt;15-second version&gt;",
+      "deeper": "&lt;fuller version&gt;",
+      "bring_next_time": "&lt;hook for the next visit&gt;",
+      "source": { "name": "PubMed", "url": "&lt;fetched live&gt;" } },
+    { "type": "personal", "...": "..." },
+    { "type": "local", "...": "..." },
+    { "type": "moment", "...": "..." }
+  ],
+  "read_the_room": { "busy": "one quick spark only", "relaxed": "deeper, two angles" },
+  "why": "&lt;one line: why this card for this doctor and rep&gt;"
+}</code></pre>
+  <p class="muted">Validated with a schema before saving. Invalid output is retried once, then the fallback card is used. Prompts are versioned and the version is stored with each card.</p>
+
+  <div class="note green"><b>The evening prep agent (level 3, if time):</b> a Cloud Scheduler job calls <code>prepare-day</code> for each rep. It uses the existing planner rules to pick tomorrow's doctors, runs the card agent for each, and, when a rep is on leave, suggests who could cover. Suggestions wait for a person to approve.</div>
+</section>
+
+<!-- ============ SEQUENCES ============ -->
+<section id="sequence">
+  <h2>Sequences</h2>
+
+  <h3>1. Rep opens a doctor's card</h3>
+  <div class="mermaid">
+sequenceDiagram
+  autonumber
+  participant R as Rep phone
+  participant A as Existing app
+  participant P as Prezo AI service
+  participant D as AI store
+  participant G as Gemini
+  participant S as PubMed and Google
+  R->>A: Open Today's prep
+  A->>A: Check login and team scope
+  A->>P: Context pack for the doctor
+  P->>D: Card for today exists?
+  alt cached or pre-made
+    D-->>P: Card
+  else not yet
+    P->>G: Plan angles, with tools
+    G->>S: Search PubMed and grounded search
+    S-->>G: Real items with links
+    G-->>P: Composed angles
+    P->>P: Check sources and schema
+    P->>D: Save card
+  end
+  P-->>A: Card
+  A-->>R: Show angles, quick and deeper versions
+  </div>
+
+  <h3>2. After the visit: two taps and an optional note</h3>
+  <div class="mermaid">
+sequenceDiagram
+  autonumber
+  participant R as Rep phone
+  participant A as Existing app
+  participant P as Prezo AI service
+  participant D as AI store
+  participant G as Gemini
+  R->>A: Tap angle used, doctor response, how busy
+  A->>P: Feedback
+  P->>D: Save card feedback
+  opt rep typed a note
+    R->>A: Short typed note
+    A->>P: Note with doctor facts only
+    P->>G: Extract signals, structured output
+    G-->>P: Signals, for example new clinic
+    P->>D: Save signals
+  end
+  P-->>A: Saved
+  A-->>R: Done
+  </div>
+
+  <h3>3. Evening prep (if time)</h3>
+  <div class="mermaid">
+sequenceDiagram
+  autonumber
+  participant C as Cloud Scheduler
+  participant P as Prezo AI service
+  participant A as Existing app
+  participant G as Gemini
+  participant D as AI store
+  C->>P: prepare-day
+  P->>A: Tomorrow's doctors and context packs
+  A-->>P: Packs, only for allowed doctors
+  loop each doctor
+    P->>G: Card agent
+    G-->>P: Card
+    P->>D: Save card
+  end
+  P->>A: Suggestions, for example cover for a rep on leave
+  A->>A: A manager approves or ignores
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section id="data">
+  <h2>Data model</h2>
+  <p class="lead">10 tables. 6 come from the existing app. 4 are new for Prezo.</p>
+
+  <div class="mermaid">
+erDiagram
+  employees ||--o{ doctors : "assigned rep"
+  employees ||--o{ visits : makes
+  employees ||--o{ daily_plans : has
+  doctors ||--o{ visits : receives
+  doctors ||--o{ daily_plans : planned
+  doctors ||--o{ sales_logs : "sales"
+  products ||--o{ sales_logs : sold
+  visits ||--o{ daily_plans : completes
+  doctors ||--o{ doctor_signals : "has signals"
+  visits ||--o{ doctor_signals : "source"
+  doctors ||--o{ talk_cards : "card for"
+  employees ||--o{ talk_cards : "card for rep"
+  talk_cards ||--o{ share_events : "feedback"
+  content_library ||--o{ talk_cards : "feeds"
+  employees {
+    uuid id PK
+    text role
+    text division
+    text headquarters
+    uuid manager_id FK
+    text_array strengths
+    text_array languages
+  }
+  doctors {
+    uuid id PK
+    text specialty
+    date dob
+    text area
+    text city
+    text_array interests
+    text workload
+    text best_time_window
+    text commitment_status
+  }
+  visits {
+    uuid id PK
+    uuid doctor_id FK
+    uuid rep_id FK
+    date visit_date
+    text reaction
+    text clinic_busy
+    text personal_notes
+  }
+  doctor_signals {
+    uuid id PK
+    uuid doctor_id FK
+    text signal_type
+    text detail
+    text status
+  }
+  content_library {
+    uuid id PK
+    text lane
+    text source_url
+    text approval_status
+  }
+  talk_cards {
+    uuid id PK
+    uuid doctor_id FK
+    uuid rep_id FK
+    date card_date
+    jsonb angles
+    text prompt_version
+  }
+  share_events {
+    uuid id PK
+    uuid card_id FK
+    text angle_used
+    text doctor_reaction
+  }
+  </div>
+  <div class="note"><b>v3 changes still to apply to the database:</b> workload on doctors, clinic busy level on visits, <code>talk_cards</code> holding a list of angles (no share columns), and <code>share_events</code> renamed to card feedback (angle used, response). Products and daily plans are shown without all columns to keep the diagram readable.</div>
+
+  <h3>Where each table lives</h3>
+  <div class="scroll"><table>
+    <tr><th>Table</th><th>Prototype</th><th>Production path</th></tr>
+    <tr><td>employees, doctors, products, visits, daily_plans, sales_logs</td><td>AlloyDB, synthetic data</td><td>Stay in the existing Supabase database. The existing app builds context packs from them.</td></tr>
+    <tr><td>doctor_signals, content_library, talk_cards, card feedback</td><td>AlloyDB</td><td>AlloyDB or new tables next to the existing ones. Same schema either way.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ DEPLOYMENT ============ -->
+<section id="deploy">
+  <h2>Deployment and APIs</h2>
+
+  <div class="mermaid">
+flowchart LR
+  DEV["Code in the Prezo repo"] --> CB["Cloud Build"]
+  CB --> AR["Artifact Registry"]
+  AR --> CR["Cloud Run<br/>Prezo app and AI module<br/>asia-south1"]
+  CR --> AL[("AlloyDB")]
+  CR --> VX["Vertex AI<br/>Gemini"]
+  CR --> SM["Secret Manager"]
+  SCH["Cloud Scheduler"] --> CR
+  CR --> EXT["PubMed and<br/>official sites"]
+  SA["Service account<br/>Vertex AI User, AlloyDB client,<br/>secret accessor"] -.-> CR
+  </div>
+
+  <h3>Proposed API (version 1)</h3>
+  <div class="scroll"><table>
+    <tr><th>Call</th><th>In</th><th>Out</th></tr>
+    <tr><td><code>POST /v1/cards:generate</code></td><td>Context pack for one or more doctors</td><td>Cards with angles</td></tr>
+    <tr><td><code>POST /v1/signals:extract</code></td><td>Typed note, language, doctor facts</td><td>Signals with confidence</td></tr>
+    <tr><td><code>POST /v1/feedback</code></td><td>Card id, angle used, response, clinic busy level</td><td>Saved</td></tr>
+    <tr><td><code>POST /v1/prepare-day</code></td><td>Rep, date, doctors</td><td>Job result and suggestions</td></tr>
+    <tr><td><code>GET /v1/insights</code></td><td>Scope (team or division)</td><td>Angles used, responses, stalled doctors</td></tr>
+  </table></div>
+  <p class="muted">Service-to-service calls use a Google-issued identity token, not a shared password. The AI service accepts calls only from the app's service account.</p>
+
+  <h3>Configuration</h3>
+  <ul>
+    <li>Model id, step cap, time cap and cost caps come from configuration, not code. Switching model is a config change plus an evaluation run.</li>
+    <li>The Vertex AI call uses the service account on Cloud Run. No API key in the code.</li>
+    <li>The AlloyDB password comes from Secret Manager, never from the repo.</li>
+  </ul>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section id="safety">
+  <h2>Security and limits</h2>
+
+  <div class="grid g2">
+    <div class="card top-red"><h3>Team scope stays in one place</h3><p class="muted">The existing app decides which doctors a person can see and builds the context pack. The AI service never queries customer data on its own.</p></div>
+    <div class="card top-red"><h3>Privacy by design</h3><p class="muted">Names, phones and addresses are not sent to the AI service or to Gemini. The model gets specialty, age band, locality, interests and notes with identifiers removed.</p></div>
+    <div class="card top-amber"><h3>Notes are untrusted text</h3><p class="muted">A rep's note can contain anything. It is treated as data, cannot change permissions, and the agent's tools are read-only.</p></div>
+    <div class="card top-amber"><h3>No source, no angle</h3><p class="muted">Links are checked by code after the model writes. A card needs 3 different angle types or the fallback card is shown.</p></div>
+    <div class="card top-blue"><h3>Rep stays in charge</h3><p class="muted">The AI never guesses mood, never contacts the doctor, and any change a person would care about is a suggestion that waits for approval.</p></div>
+    <div class="card top-blue"><h3>The app works with AI off</h3><p class="muted">If Gemini or the AI service fails, the rep still sees the pre-made card and the normal app.</p></div>
+  </div>
+
+  <h3>Known limits and open items</h3>
+  <ul>
+    <li><b>Live results need testing.</b> PubMed, Google Search grounding and Gemini output quality (especially Tamil) must be tested with real calls.</li>
+    <li><b>Vertex AI Search</b> over an approved library is optional. Confirm the feature and pricing in the documentation before relying on it.</li>
+    <li><b>Grounded search can bill per search query.</b> Pre-generating and caching cards keeps cost predictable. Measure AI cost per rep against the ₹499 price.</li>
+    <li><b>"Learning" is simple at first:</b> reaction counts by angle, age band, specialty and workload. Not machine learning.</li>
+    <li><b>Local context</b> comes from public cited sources. Avoid politics, religion and sensitive local news.</li>
+    <li><b>Evaluation:</b> a fixed set of 20 made-up doctor cases checks every prompt or model change: links valid, 3 angle types, no invented fact.</li>
+  </ul>
+  <div class="toolbar"><button onclick="window.print()">Print or save as PDF</button></div>
+</section>
+
+</main>
+
+<footer>© 2026 Tetraedge Tech. All rights reserved.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#tabs button');
+  var secs = document.querySelectorAll('main > section');
+  function show(id) {
+    var found = false;
+    secs.forEach(function (s) { var on = s.id === id; s.classList.toggle('on', on); if (on) found = true; });
+    tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.t === id); });
+    if (!found) { secs[0].classList.add('on'); tabs[0].classList.add('on'); }
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.t); }); });
+  if (location.hash) show(location.hash.slice(1));
+
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', flowchart: { htmlLabels: true, useMaxWidth: true }, sequence: { useMaxWidth: true } });
+    var all = document.querySelectorAll('section');
+    all.forEach(function (s) { s.style.display = 'block'; });
+    mermaid.run({ querySelector: '.mermaid' }).then(function () {
+      all.forEach(function (s) { s.style.display = ''; });
+      document.body.setAttribute('data-mermaid', 'done');
+    }).catch(function (e) { all.forEach(function (s) { s.style.display = ''; }); document.body.setAttribute('data-mermaid', 'error'); document.body.setAttribute('data-err', String(e && e.message || e).slice(0, 200)); });
+  } else {
+    document.body.setAttribute('data-mermaid', 'missing');
+  }
+})();
+</script>
+</body>
+</html>
