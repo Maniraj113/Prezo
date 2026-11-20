@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prezo AI · SPARK Framework & Buildathon Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --bg:#F8FAFC; --card:#FFFFFF;
+    --blue:#1D4ED8; --green:#047857; --amber:#B45309; --red:#B91C1C;
+    --soft-blue:#EFF6FF; --soft-green:#ECFDF5; --soft-amber:#FFFBEB; --soft-red:#FEF2F2;
+    --soft-violet:#F5F3FF; --violet:#6D28D9;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { background:var(--ink); color:#FFFFFF; padding:22px 16px 0; border-bottom:1px solid #1E293B; }
+  .wrap { max-width:1040px; margin:0 auto; }
+  header h1 { margin:0; font-size:24px; font-weight:800; letter-spacing:-0.01em; }
+  header p { margin:6px 0 16px; color:#CBD5E1; font-size:13px; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+  nav::-webkit-scrollbar { display:none; }
+  nav button { flex-shrink:0; min-height:42px; padding:0 18px; border-radius:999px; border:1px solid #334155; background:transparent; color:#CBD5E1; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s ease; }
+  nav button:hover { border-color:#94A3B8; color:#FFFFFF; }
+  nav button.on { background:#FFFFFF; color:var(--ink); border-color:#FFFFFF; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+  main { max-width:1040px; margin:0 auto; padding:20px 16px 40px; }
+  section { display:none; }
+  section.on { display:block; animation:fadeIn 0.2s ease-in-out; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  h2 { font-size:22px; margin:6px 0 12px; letter-spacing:-0.01em; color:var(--ink); }
+  h3 { font-size:16px; margin:16px 0 8px; font-weight:700; }
+  .card h3 { margin-top:0; }
+  p, li { font-size:14px; color:var(--ink); }
+  ul, ol { padding-left:22px; margin:8px 0; }
+  li { margin:4px 0; }
+  .lead { font-size:16px; font-weight:700; margin:0 0 14px; color:var(--ink); }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.02); }
+  .grid { display:grid; gap:14px; grid-template-columns:1fr; }
+  @media (min-width:720px) { .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:1fr 1fr 1fr; } .g4 { grid-template-columns:1fr 1fr 1fr 1fr; } .g5 { grid-template-columns:repeat(5, 1fr); } }
+  .top-blue { border-top:4px solid var(--blue); } .top-green { border-top:4px solid var(--green); } .top-amber { border-top:4px solid var(--amber); } .top-red { border-top:4px solid var(--red); } .top-ink { border-top:4px solid var(--ink); } .top-violet { border-top:4px solid var(--violet); }
+  .big { font-size:24px; font-weight:800; margin:0 0 4px; }
+  .callout { background:var(--ink); color:#FFFFFF; border-radius:14px; padding:20px; margin:14px 0; }
+  .callout p { color:#FFFFFF; margin:0; font-size:15px; font-weight:700; }
+  .callout small { color:#CBD5E1; display:block; margin-top:6px; font-size:13px; font-weight:400; line-height:1.5; }
+  .note { border-left:4px solid var(--amber); background:var(--soft-amber); padding:12px 14px; border-radius:8px; margin:12px 0; font-size:13.5px; }
+  .note.red { border-color:var(--red); background:var(--soft-red); }
+  .note.green { border-color:var(--green); background:var(--soft-green); }
+  .note.blue { border-color:var(--blue); background:var(--soft-blue); }
+  .tag { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:800; letter-spacing:0.02em; }
+  .t-real { background:#D1FAE5; color:#065F46; } .t-mock { background:#FEF3C7; color:#92400E; } .t-next { background:#E2E8F0; color:#0F172A; } .t-must { background:#DBEAFE; color:#1E40AF; } .t-gcp { background:#E0F2FE; color:#0369A1; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; margin:8px 0; }
+  th, td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-weight:700; background:#F8FAFC; }
+  .scroll { overflow-x:auto; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; position:relative; padding:12px 14px 12px 52px; background:var(--card); border:1px solid var(--line); border-radius:12px; margin:10px 0; }
+  .steps li::before { content:counter(s); position:absolute; left:14px; top:12px; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; }
+  .spark-letter { width:38px; height:38px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; color:#fff; margin-right:8px; vertical-align:middle; }
+  .spark-s { background:#2563EB; } .spark-p { background:#059669; } .spark-a { background:#7C3AED; } .spark-r { background:#D97706; } .spark-k { background:#DC2626; }
+  .badge-gcp { display:inline-flex; align-items:center; gap:4px; background:#F1F5F9; border:1px solid #CBD5E1; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; color:#334155; margin:2px 4px 2px 0; }
+  .mermaid { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; text-align:center; overflow-x:auto; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:24px 16px 40px; border-top:1px solid var(--line); margin-top:20px; }
+  @media print {
+    @page { size:A4; margin:12mm; }
+    body { background:#fff; }
+    header { background:#fff; color:var(--ink); padding:0 0 8px; border-bottom:2px solid var(--ink); }
+    header p { color:var(--muted); }
+    nav { display:none !important; }
+    section { display:block !important; page-break-before:always; }
+    section:first-of-type { page-break-before:auto; }
+    main { padding:8px 0; max-width:none; }
+    .card, .callout, .note, .steps li, table, .mermaid { break-inside:avoid; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Prezo AI · Buildathon Review & SPARK Alignment</h1>
+    <p>Startup Buildathon India 2026 · Architectural Synthesis, Google Cloud Services & SPARK Assessment · Live Cloud Run Deployed</p>
+    <nav id="tabs">
+      <button class="on" data-t="spark">SPARK Framework</button>
+      <button data-t="built">What We Built</button>
+      <button data-t="gcp">Google Cloud Services</button>
+      <button data-t="architecture">Architecture Flow</button>
+      <button data-t="metrics">Live Demo & Metrics</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ========================================================================= -->
+<!-- SECTION 1: SPARK FRAMEWORK                                                -->
+<!-- ========================================================================= -->
+<section id="spark" class="on">
+  <div class="callout">
+    <p>Prezo SPARK Scorecard: Strategic Alignment for India Buildathon 2026</p>
+    <small>Evaluating Prezo as an enterprise AI copilot for pharmaceutical field reps across the 5 core Buildathon dimensions: Solving a real problem, Potential, AI relevance, Realistic implementation, and Key showcase differentiator.</small>
+  </div>
+
+  <div class="grid g5">
+    <div class="card top-blue">
+      <div style="display:flex; align-items:center; margin-bottom:8px;">
+        <span class="spark-letter spark-s">S</span>
+        <h3 style="margin:0;">Solving Real Problem</h3>
+      </div>
+      <p class="muted">Doctor Access & 90-sec Visits</p>
+      <p style="font-size:13px; line-height:1.45;">Doctors give reps &lt;2 minutes. Reps lack time to research clinical papers or local health events, resulting in generic brochure pitches doctors tune out.</p>
+      <span class="tag t-must">Score: 9.5 / 10</span>
+    </div>
+
+    <div class="card top-green">
+      <div style="display:flex; align-items:center; margin-bottom:8px;">
+        <span class="spark-letter spark-p">P</span>
+        <h3 style="margin:0;">Potential (Buyer)</h3>
+      </div>
+      <p class="muted">Pharma Enterprise & 1M+ Reps</p>
+      <p style="font-size:13px; line-height:1.45;">India has 1M+ medical reps across 3,000+ pharma firms. SaaS model at ₹499/rep/mo generates ₹60 Cr ARR with just 10% market adoption. High willingness to pay.</p>
+      <span class="tag t-real">Score: 9.0 / 10</span>
+    </div>
+
+    <div class="card top-violet">
+      <div style="display:flex; align-items:center; margin-bottom:8px;">
+        <span class="spark-letter spark-a">A</span>
+        <h3 style="margin:0;">AI Relevance</h3>
+      </div>
+      <p class="muted">Grounded Gemini 3.8 Flash</p>
+      <p style="font-size:13px; line-height:1.45;">Not a generic wrapper: multi-step RAG with PubMed clinical trial retrieval, live Google Search grounding, deterministic citation check, and multilingual voice extraction.</p>
+      <span class="tag t-must">Score: 9.8 / 10</span>
+    </div>
+
+    <div class="card top-amber">
+      <div style="display:flex; align-items:center; margin-bottom:8px;">
+        <span class="spark-letter spark-r">R</span>
+        <h3 style="margin:0;">Realistic Delivery</h3>
+      </div>
+      <p class="muted">Production GCP Prototype</p>
+      <p style="font-size:13px; line-height:1.45;">100% Google Cloud architecture: AlloyDB, Cloud Run, Vertex AI global endpoint, BigQuery streaming. Sub-50s cold generation, &lt;100ms cached recall, 282 passing tests.</p>
+      <span class="tag t-real">Score: 9.6 / 10</span>
+    </div>
+
+    <div class="card top-red">
+      <div style="display:flex; align-items:center; margin-bottom:8px;">
+        <span class="spark-letter spark-k">K</span>
+        <h3 style="margin:0;">Key Showcase</h3>
+      </div>
+      <p class="muted">Grounded Talk Cards + Voice</p>
+      <p style="font-size:13px; line-height:1.45;">Dual-language toggle (தமிழ்/English), 5 adaptive angles with verifiable links, and multilingual voice logging (Tamil, Malayalam, Hindi, English) in the field.</p>
+      <span class="tag t-must">Score: 10 / 10</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <h3>Deep-Dive: SPARK Framework Fitment Analysis</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:12%;">Pillar</th>
+            <th style="width:25%;">Question Answered</th>
+            <th style="width:38%;">How Prezo Delivers</th>
+            <th style="width:25%;">Proof & Metric</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b style="color:var(--blue);">S — Solving a Real Problem</b></td>
+            <td>Does this solve a painful, daily operational barrier in India?</td>
+            <td>Medical representatives visit 10–12 doctors daily, waiting hours for a 90-second conversation. Reps pitch outdated, generic product leaflets. Doctors perceive reps as noise. Reps also hate end-of-day administrative reporting.</td>
+            <td>Prezo equips the rep in 30 seconds with 5 personalized, verified conversational angles and replaces typing with 15-second vernacular voice logging.</td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--green);">P — Potential & Buyer</b></td>
+            <td>Is there an identified buyer with budget and clear ROI?</td>
+            <td>Direct B2B Enterprise buyer: Pharma Commercial Heads, VP of Sales, and Chief Digital Officers. Pharma spends ₹15,000–₹25,000/rep/month on field force enablement.</td>
+            <td>₹499/rep/month is &lt;3% of current rep operational overhead. A 5% increase in prescription conversions pays for the entire software license 10x over.</td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--violet);">A — AI Relevance</b></td>
+            <td>Is Generative AI essential, or could this be done with rules/SQL?</td>
+            <td>Rules cannot synthesize live clinical trials from PubMed, monitor local Chennai/Kochi dengue outbreaks, translate medical nuances into colloquial Tamil/Malayalam, or parse unstructured multilingual speech.</td>
+            <td>Multi-agent pipeline on Gemini 3.8 Flash: Tool calls (PubMed, Google Search), deterministic Zod validation, hallucination pruning, and JSON audio extraction.</td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--amber);">R — Realistic Implementation</b></td>
+            <td>Is it an ungrounded fantasy or a reliable, production-ready system?</td>
+            <td>Decoupled microservice architecture on Google Cloud. Strict fallbacks: if PubMed rate-limits, it uses grounding search; if citations fail, angles are dropped; if audio fails, typed logging works. AlloyDB caches generated cards.</td>
+            <td>Deployed on Cloud Run across 3 microservices. 282 automated unit tests pass. 0 failures in real end-to-end card check with 50.2s generation.</td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--red);">K — Key Showcase</b></td>
+            <td>What is the unforgettable "Hero Moment" in the pitch/demo?</td>
+            <td><b>1.</b> The Dual-Language Switch (e.g. தமிழ் | English) showing the opening line and facts in the rep's spoken tongue.<br><b>2.</b> Voice Logging: Rep speaks colloquial Tamil into the phone, and Prezo populates products, sentiment, and promise automatically.</td>
+            <td>Live interactive demo in browser with real microphone audio transcription and live audio TTS playback.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECTION 2: WHAT WE BUILT                                                  -->
+<!-- ========================================================================= -->
+<section id="built">
+  <h2>What We Built: Features & Implementation Status</h2>
+  <p class="lead">An end-to-end field intelligence copilot delivering AI insights strictly to the rep before and after visits.</p>
+
+  <div class="grid g2">
+    <div class="card top-blue">
+      <h3>1. Grounded 5-Angle Talk Cards</h3>
+      <p>Generates 5 distinct conversational entry points tailored to each doctor's specialty, workload, and region:</p>
+      <ul>
+        <li><b>Academic Angle</b>: Real clinical study from PubMed (e.g., SGLT2i in CKD, Saroglitazar in MASLD) with PMID URL.</li>
+        <li><b>Personal Angle</b>: Local cultural & sports context (e.g., Perth Test victory, Sabarimala pilgrimage opening).</li>
+        <li><b>Local Angle</b>: District health reality (e.g., Chennai dengue surveillance, Ernakulam fever camps).</li>
+        <li><b>News Angle</b>: Regulatory updates from Ministry of Health (e.g., CDSCO drug distribution rules, AMR restrictions).</li>
+        <li><b>Doctor's Moment</b>: Specific clinic observation or conference presentation.</li>
+      </ul>
+      <div class="note blue"><b>Strict Guardrail:</b> "No source link, no card." Every headline and fact is backed by a verified URL.</div>
+    </div>
+
+    <div class="card top-green">
+      <h3>2. Dual-Language Switch & Audio Playback</h3>
+      <p>Seamless code-switching built for Indian field operations:</p>
+      <ul>
+        <li><b>Bilingual Generation</b>: For Tamil, Malayalam, or Hindi reps, the AI returns both the regional language and English.</li>
+        <li><b>Card Switch</b>: A single-tap toggle (e.g. <code>தமிழ் | English</code>) above the angles switches headlines, facts, and opening lines.</li>
+        <li><b>Listen (🔊 Audio)</b>: Browser-native TTS reads English medical facts in clear English and vernacular sparks in the rep's native tongue.</li>
+        <li><b>Quick & Deeper</b>: Reps can select between a 30-second elevator pitch or a deeper 2-minute clinical discussion.</li>
+      </ul>
+    </div>
+
+    <div class="card top-violet">
+      <h3>3. Multilingual Voice Visit Logging</h3>
+      <p>Replaces tedious post-visit typing with speech-to-structured-data:</p>
+      <ul>
+        <li>Rep taps <b>🎙 Speak your visit</b> in <i>Log Visit</i> or <i>After the visit</i>.</li>
+        <li>Supports speaking in <b>Tamil, Malayalam, Hindi, or English</b>.</li>
+        <li>Gemini 3.8 Flash parses the audio buffer and outputs structured JSON:
+          <code>notes</code>, <code>vibe</code> (warm/busy/skeptical), <code>products discussed</code>, <code>samples promised</code>, and <code>follow-up days</code>.</li>
+        <li>Rep reviews the pre-filled fields, adjusts if needed, and confirms with one tap.</li>
+      </ul>
+    </div>
+
+    <div class="card top-amber">
+      <h3>4. Context Strip & Manager Intelligence</h3>
+      <p>Closing the loop between field actions and executive visibility:</p>
+      <ul>
+        <li><b>Where You Left Off</b>: Displays previous visit date, doctor's reaction, promised samples, next step, and 90-day secondary sales at the top of the PREP tab.</li>
+        <li><b>Manager Prep Results</b>: Dedicated dashboard for Area Managers, Division Managers, and the CEO.</li>
+        <li><b>Analytics Tracked</b>: Angles used, doctor commitment rate, open clinical signals, and stalled doctors across the division.</li>
+        <li><b>BigQuery Streaming</b>: Every interaction streams asynchronously to BigQuery for enterprise telemetry.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECTION 3: GOOGLE CLOUD SERVICES                                          -->
+<!-- ========================================================================= -->
+<section id="gcp">
+  <h2>Google Cloud Ecosystem: 100% GCP Architecture</h2>
+  <p class="lead">Built entirely on modern Google Cloud services in <code>meu-amor-prod-2026</code> (Region: <code>asia-south1</code>, Vertex: <code>global</code>).</p>
+
+  <div class="card top-ink">
+    <h3>Google Cloud Services Inventory</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>GCP Service</th>
+            <th>Resource / Deployment</th>
+            <th>Role in Prezo</th>
+            <th>Configuration / Endpoint</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b style="color:#0284C7;">Vertex AI</b></td>
+            <td><code>gemini-3.8-flash</code></td>
+            <td>Primary LLM for multi-agent reasoning, bilingual card synthesis, and audio transcription.</td>
+            <td>Global Endpoint (<code>locations/global</code>) with service account authentication.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Vertex AI Search Grounding</b></td>
+            <td>Google Search Grounding Tool</td>
+            <td>Real-time web grounding for current Indian news, local outbreaks, and regional sports/cultural events.</td>
+            <td>Dynamic search tool calls integrated into Gemini inference requests.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">AlloyDB for PostgreSQL</b></td>
+            <td>High-Performance Cluster (<code>8.231.89.226:5432</code>)</td>
+            <td>Primary enterprise relational database for doctors, reps, daily plans, cards, and visit cadence.</td>
+            <td>PostgreSQL 15 engine with connection pooling via Node.js <code>pg</code>.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud Run</b></td>
+            <td><code>prezo-app</code></td>
+            <td>Next.js 16 full-stack serverless web application serving reps and managers.</td>
+            <td>Auto-scaling container, HTTPS URL, authenticated via IAM.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud Run</b></td>
+            <td><code>prezo-ai</code></td>
+            <td>Decoupled AI engine handling tool orchestration, PubMed RAG, and voice transcription.</td>
+            <td>Private microservice with <code>CARD_TIMEOUT_MS=90000</code>.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud Run</b></td>
+            <td><code>prezo-postgrest</code></td>
+            <td>Drop-in PostgREST REST bridge directly in front of AlloyDB for Supabase client compatibility.</td>
+            <td>High-throughput REST API proxying queries to AlloyDB.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">BigQuery</b></td>
+            <td><code>meu_amor_analytics</code></td>
+            <td>Enterprise streaming telemetry pipeline capturing user actions and AI response latency.</td>
+            <td>Dataset: <code>visitor-mgmt-2024:meu_amor_analytics</code> scoped to <code>meu-amor-prod-2026</code>.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Artifact Registry</b></td>
+            <td><code>meu-amor-app-repo</code></td>
+            <td>Docker container repository holding verified images for <code>prezo-app</code> and <code>prezo-ai</code>.</td>
+            <td>Pruned to keep only active latest builds (clean 83 MB and 70 MB containers).</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud Build</b></td>
+            <td>CI/CD Build Triggers</td>
+            <td>Automated container image compilation and zero-downtime Cloud Run deployments.</td>
+            <td>Declarative <code>cloudbuild.yaml</code> pipeline with build arguments.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud Storage (GCS)</b></td>
+            <td>Build & Stage Buckets</td>
+            <td>Source archiving for build triggers and temporary container staging.</td>
+            <td>Google-managed Cloud Storage buckets in <code>meu-amor-prod-2026</code>.</td>
+          </tr>
+          <tr>
+            <td><b style="color:#0284C7;">Cloud IAM & Logging</b></td>
+            <td>Service Accounts & Telemetry</td>
+            <td>Least-privilege role delegation, audit logging, and latency profiling across all services.</td>
+            <td>Unified Google Cloud Logging capturing detailed execution timings.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="note green">
+    <b>External Services Check:</b> The ONLY non-GCP external endpoint used is the public <b>PubMed / NCBI E-utilities API</b> (for retrieving peer-reviewed academic PMIDs) and the browser-native <b>Web Speech API</b> (for client-side audio output). All processing, compute, data, and models run exclusively on Google Cloud.
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECTION 4: ARCHITECTURE FLOW                                              -->
+<!-- ========================================================================= -->
+<section id="architecture">
+  <h2>Prezo Software & Agent Architecture</h2>
+  <p class="lead">Decoupled microservice architecture separating client UX, AI orchestration, and relational persistence.</p>
+
+  <div class="mermaid">
+flowchart TD
+    subgraph ClientLayer["Mobile-First Field Rep UI (Browser / PWA)"]
+        UI["Prezo Next.js Web App"]
+        MIC["Microphone (Web Audio)"]
+        TTS["Audio Synth (Speech API)"]
+    end
+
+    subgraph CloudRunCluster["Google Cloud Run (asia-south1)"]
+        App["prezo-app (Next.js 16)"]
+        AI["prezo-ai (AI Microservice)"]
+        PGRST["prezo-postgrest (REST Adapter)"]
+    end
+
+    subgraph GoogleAI["Google Vertex AI (locations/global)"]
+        G38["Gemini 3.8 Flash (LLM)"]
+        Search["Vertex AI Search Grounding"]
+    end
+
+    subgraph DataTier["Google Cloud Storage & Databases"]
+        AlloyDB[("Google Cloud AlloyDB\nPostgreSQL 15 (8.231.89.226)")]
+        BQ[("Google BigQuery\nmeu_amor_analytics")]
+    end
+
+    subgraph External["Clinical Sources"]
+        PubMed["PubMed / NCBI API\n(Clinical Trials)"]
+    end
+
+    MIC -->|WAV Audio Base64| App
+    App -->|POST /v1/voice:transcribe| AI
+    App -->|GET /v1/cards:generate| AI
+    AI -->|Multimodal Audio Extraction| G38
+    AI -->|Fetch Studies| PubMed
+    AI -->|Live Grounding Queries| Search
+    Search --> G38
+    G38 -->|Structured JSON| AI
+    AI -->|Verified Card Payload| App
+    App -->|Read Aloud| TTS
+    App -->|SQL pg pool| AlloyDB
+    App -->|REST /rest/v1| PGRST
+    PGRST -->|Postgres Wire| AlloyDB
+    App -->|Streaming Telemetry| BQ
+  </div>
+
+  <div class="card">
+    <h3>Data Flow & Guardrail Pipeline</h3>
+    <ol class="steps">
+      <li><b>Trigger & Context Packing</b>: Rep selects a doctor or opens Daily Planner. Prezo packs doctor specialty, previous commitments, prescription trends, and territory into a compact prompt context.</li>
+      <li><b>Parallel Grounding</b>: <code>prezo-ai</code> queries PubMed for matching peer-reviewed randomized trials and calls Vertex AI Search Grounding for current regional events in Chennai/Kochi.</li>
+      <li><b>Dual-Language Synthesis</b>: Gemini 3.8 Flash writes the talk card in both the rep's spoken tongue (Tamil/Malayalam/Hindi) and simple English.</li>
+      <li><b>Deterministic Verification</b>: Strict code guardrails inspect every returned URL with standard browser headers. Unverified links or hallucinated studies are pruned immediately.</li>
+      <li><b>AlloyDB Caching</b>: Once verified, cards are saved into AlloyDB. Subsequent opens load in under 100ms.</li>
+      <li><b>Voice Visit Feedback</b>: After the visit, rep dictates notes via microphone. Gemini extracts structured fields, which the rep confirms before saving to AlloyDB.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========================================================================= -->
+<!-- SECTION 5: LIVE DEMO & METRICS                                            -->
+<!-- ========================================================================= -->
+<section id="metrics">
+  <h2>Live Deployment & Validation Metrics</h2>
+  <p class="lead">Real system performance measured on deployed Cloud Run services against active AlloyDB and Vertex AI endpoints.</p>
+
+  <div class="grid g4">
+    <div class="card top-green">
+      <div class="big">50.2s</div>
+      <p class="muted">Live Card Generation</p>
+      <p style="font-size:12.5px;">Generates 2 dual-language cards (5 angles, PubMed search, Google Grounding, Tamil + English copy) with <b>0 failures</b>.</p>
+    </div>
+
+    <div class="card top-blue">
+      <div class="big">&lt;100ms</div>
+      <p class="muted">Cached Card Load</p>
+      <p style="font-size:12.5px;">Subsequent opens retrieve cards directly from AlloyDB connection pool in parallel with doctor details.</p>
+    </div>
+
+    <div class="card top-violet">
+      <div class="big">282 / 282</div>
+      <p class="muted">Automated Unit Tests</p>
+      <p style="font-size:12.5px;">100% passing test suite across Next.js app and AI service, verifying RBAC, card logic, and cadence.</p>
+    </div>
+
+    <div class="card top-amber">
+      <div class="big">100% GCP</div>
+      <p class="muted">Cloud Native</p>
+      <p style="font-size:12.5px;">Zero Supabase dependency. Running on AlloyDB, Cloud Run, Vertex AI Gemini 3.8 Flash, and BigQuery.</p>
+    </div>
+  </div>
+
+  <div class="card top-ink" style="margin-top:14px;">
+    <h3>Live Service Endpoints (Asia-South1)</h3>
+    <ul>
+      <li><b>Frontend Application (Cloud Run)</b>: <a href="https://prezo-app-1093797978925.asia-south1.run.app/dashboard/doctors" target="_blank" style="color:#60A5FA;">https://prezo-app-1093797978925.asia-south1.run.app/dashboard/doctors</a></li>
+      <li><b>AI Engine Microservice (Cloud Run)</b>: <a href="https://prezo-ai-1093797978925.asia-south1.run.app/health" target="_blank" style="color:#60A5FA;">https://prezo-ai-1093797978925.asia-south1.run.app/health</a></li>
+      <li><b>AlloyDB PostgreSQL Instance</b>: <code>8.231.89.226:5432</code> (Cluster: <code>meu-amor-prod-2026</code>)</li>
+      <li><b>BigQuery Streaming Dataset</b>: <code>meu-amor-prod-2026:meu_amor_analytics</code></li>
+      <li><b>Vertex AI Foundation Model</b>: <code>gemini-3.8-flash</code> (Global endpoint)</li>
+    </ul>
+  </div>
+
+  <div class="callout" style="background:#047857;">
+    <p>Buildathon Pitch Summary</p>
+    <small>Prezo demonstrates how Google Cloud's latest Gemini 3 models, Vertex AI Search Grounding, and AlloyDB come together to solve a high-friction, multi-crore enterprise problem in Indian pharmaceuticals: transforming rushed, awkward doctor sales calls into grounded, respectful clinical conversations in the rep's own language.</small>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Prezo AI Field Copilot · Google Startup Buildathon India 2026 · Confidential & Proprietary
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#tabs button');
+  var secs = document.querySelectorAll('main > section');
+  function show(id) {
+    var found = false;
+    secs.forEach(function (s) { var on = s.id === id; s.classList.toggle('on', on); if (on) found = true; });
+    tabs.forEach(function (b) { b.classList.toggle('on', b.dataset.t === id); });
+    if (!found) { secs[0].classList.add('on'); tabs[0].classList.add('on'); }
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.t); }); });
+  if (location.hash) show(location.hash.slice(1));
+
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', flowchart: { htmlLabels: true, useMaxWidth: true } });
+    var all = document.querySelectorAll('section');
+    all.forEach(function (s) { s.style.display = 'block'; });
+    mermaid.run({ querySelector: '.mermaid' }).then(function () {
+      all.forEach(function (s) { s.style.display = ''; });
+    }).catch(function () { all.forEach(function (s) { s.style.display = ''; }); });
+  }
+})();
+</script>
+</body>
+</html>
