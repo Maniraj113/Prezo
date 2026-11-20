@@ -10,18 +10,27 @@ describe('scoring', () => {
     expect(rankAngles(viewer, doctor())[0].type).toBe('moment')
   })
 
+  it('an interest or a concern is not a "moment": only life and practice events create the moment angle', () => {
+    const d = doctor({ open_signals: [{ type: 'interest', detail: 'Interested in cricket' }, { type: 'concern', detail: 'Price concern' }] })
+    expect(rankAngles(viewer, d).map((r) => r.type)).not.toContain('moment')
+  })
+
   it('drops the moment angle when there is no signal', () => {
     const types = rankAngles(viewer, doctor({ open_signals: [] })).map((r) => r.type)
     expect(types).not.toContain('moment')
     expect(types.length).toBeGreaterThanOrEqual(3)
   })
 
-  it('boosts personal and news when the rep shares the doctor\'s interest', () => {
+  it('boosts the personal angle when the rep shares the doctor\'s interest', () => {
     const shared = rankAngles(viewer, doctor({ open_signals: [] }))
     const none = rankAngles({ ...viewer, strengths: ['temples'] }, doctor({ open_signals: [] }))
     const get = (r: ReturnType<typeof rankAngles>, t: string) => r.find((x) => x.type === t)!.score
     expect(get(shared, 'personal')).toBeGreaterThan(get(none, 'personal'))
-    expect(get(shared, 'news')).toBeGreaterThan(get(none, 'news'))
+  })
+
+  it('always has the news angle: important health news needs no context', () => {
+    const d = doctor({ locality: {}, interests: [], age_band: 'unknown', open_signals: [] })
+    expect(rankAngles(viewer, d).map((r) => r.type)).toContain('news')
   })
 
   it('guesses interests from the age band only when the doctor shared none, and says so', () => {

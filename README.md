@@ -1,6 +1,8 @@
 # Prezo
 
-AI that prepares a medical rep before each doctor visit. For each doctor it builds a talk card with up to 5 different angles (academic, personal, local, news, their moment), each with a spark line, facts, a source link, and quick and deeper versions. The card is for the rep only: nothing is sent to the doctor.
+AI that prepares a medical rep before each doctor visit. For each doctor it builds a talk card with up to 5 angles (academic, personal, local, news, their moment). **Each angle gives the rep real information first**: the exact headline (what actually happened, or the paper's finding), 3 to 4 concrete facts, and the **exact link** to the article or paper. Only then comes the line to open with, which mentions that specific story. The card is for the rep only: nothing is sent to the doctor.
+
+**Where the card lives in the existing app:** on the **Doctor 360 page** (a "Talk card (AI)" panel at the top) and as a **Prep** button on each doctor in the **Daily Planner** roster. `/prezo` is a standalone demo view of the same card.
 
 Built for the Google Startup Buildathon India 2026. Plan and architecture: `docs/plan/` and `docs/architecture/` (HTML and PDF).
 
@@ -8,7 +10,7 @@ Built for the Google Startup Buildathon India 2026. Plan and architecture: `docs
 | Part | Where | What it is |
 |---|---|---|
 | **AI service** | `services/prezo-ai/` | Standalone and stateless. Own package, port (8787), Dockerfile. No database. Context pack in, cards out. Mock mode (no network) and live mode (Gemini, PubMed, Google Search grounding). |
-| **Host app** | `src/` | Next.js. Prezo screens at `/prezo`. Owns the data and calls the service over HTTP (`src/lib/prezo/`). |
+| **Host app** | `src/` | Next.js. The card is built into the existing Doctor 360 page and Daily Planner (`src/components/prezo/`); `/prezo` is a standalone view. Owns the data and calls the service over HTTP (`src/lib/prezo/`). |
 | **Database** | `db/alloydb/` | 10 tables, synthetic data, plain PostgreSQL (AlloyDB or local). |
 
 The older Meu Amor screens under `/dashboard` are still in this repo but are not used by Prezo.
@@ -58,7 +60,8 @@ Add `-- --write` to also save one test visit through the app (adds one row to th
 
 **7. Try it by hand** at http://localhost:3000/prezo (best on a phone-sized window):
 1. Pick **Karthik S**. You see 5 planned doctors. **Rahul Verma** shows "On leave".
-2. Open **Dr. PRIYA SUBRAMANIAN**. You see a card with **5 angles**: their moment, personal, academic, local, news. Each has a source link. The chips marked "sample" are mock-mode content.
+2. Open **Dr. PRIYA SUBRAMANIAN**. You see a card with **5 angles**: their moment, personal, academic, local, news. Each shows a headline, facts, a "Read it" link, and an "Open with" box. In mock mode the content is marked **demo** (see Live mode below for real content).
+   In the existing app, open the same doctor's **Doctor 360** page (talk card panel at the top) or press **Prep** on the Daily Planner roster.
 3. Tap **Busy**: everything but the top angle dims and you see the "one quick spark" advice. Tap **Relaxed**: the top two angles switch to **Deeper**.
 4. Tap **Know: facts** on any angle. Tap **Regenerate**: the card is rebuilt by the AI service (the banner says `generated`).
 5. Tap **After the visit**. Choose angles used, the doctor's response, how busy the clinic was, and type: `Planning a new clinic. Likes cricket.` Tap **Save**. The screen shows the facts the AI found in your note. Open the same doctor again: they now shape the card.
@@ -78,14 +81,43 @@ npm run prezo:ai:test    # AI service: 44 tests
 - **"Database not reachable":** check `DATABASE_URL` in `.env.local` and that the data was loaded (`npm run prezo:db:load`).
 - **Card banner says "AI service unavailable":** start the service (`npm run prezo:ai:dev`). The app keeps working and shows the saved card meanwhile.
 
-## Live mode (real Gemini, PubMed and news)
-In `services/prezo-ai/.env` set:
+## Live mode: real headlines, real facts, exact links
+Mock mode cannot know real news, so its cards are labelled **demo**. To see what a rep would really get:
+Pick one way to reach Gemini. Both are set in `services/prezo-ai/.env` (copy from `.env.example`).
+
+**Option A: Google AI Studio key.** Get a key at aistudio.google.com. The Gemini API billing there is **prepaid**: the key only works while the project has credit (a balance of ₹0.00 gives "HTTP 402: prepayment credits depleted").
 ```
 AI_MODE=live
-GEMINI_API_KEY=<key from Google AI Studio>
-GEMINI_MODEL=<model you picked in AI Studio>
+GEMINI_API_KEY=<your key>
+GEMINI_MODEL=gemini-2.5-flash
 ```
-Restart the service, open a card and tap **Regenerate**. The banner changes to "live content" and the links come from real PubMed papers and cited news. The live adapters are tested here only with stubbed responses, so expect to tune prompts after a real run (`services/prezo-ai/src/prompts/`).
+
+**Option B: Vertex AI with your Google sign-in (Google Cloud credits pay; no API key).** Use this if you have Cloud credits on your billing account.
+```bash
+gcloud auth login
+gcloud config set project <project-id-linked-to-the-credits>
+gcloud services enable aiplatform.googleapis.com
+```
+```
+AI_MODE=live
+GEMINI_BACKEND=vertex
+GOOGLE_CLOUD_PROJECT=<project-id>
+GOOGLE_CLOUD_LOCATION=us-central1
+GEMINI_MODEL=gemini-2.5-flash
+```
+The service reads your `gcloud` sign-in (or the Cloud Run service account when deployed). Check that the project has billing linked, and that the model is offered in that location.
+
+Then:
+3. Restart the AI service (close its window, run `scripts\run_local.bat` again).
+4. See the real output in plain text:
+   ```bash
+   npm run prezo:ai:check
+   ```
+   It prints, for each angle, the **headline**, the **facts**, the **exact link**, and the **opening line**. Check: is the headline a real, current story? Do the facts match the page behind the link? Is the opening line in the rep's language and about that story?
+5. `npm run prezo:verify` now also checks that every link points to a specific article or paper (not a homepage) and that no demo content remains.
+6. In the app, open a doctor's card and press **Regenerate**.
+
+**What is and is not proven.** The live path (Gemini, PubMed, grounded news, resolving the exact article link) is tested here with a fake Gemini and fake web, so the plumbing is proven. Real quality, especially Tamil, Malayalam and Hindi, depends on Gemini and needs a real run: send the output of step 4 and the prompts in `services/prezo-ai/src/prompts/` can be tuned from it.
 
 ## Deploy
 `cloudbuild.yaml` builds and deploys the host app. `services/prezo-ai/cloudbuild.yaml` deploys the AI service on its own. Both are untested in the build sandbox: set the substitutions (project, region, secrets) before use. Keep secrets in Secret Manager.

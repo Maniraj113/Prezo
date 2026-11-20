@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ANGLE_LABEL, type AngleType } from '@/lib/prezo/types'
 
@@ -11,7 +12,8 @@ function Opts<T extends string>({ items, value, onPick, multi }: { items: { key:
   return <div className="opts">{items.map((i) => <button key={i.key} type="button" className={on(i.key) ? 'on' : ''} onClick={() => onPick(i.key)}>{i.label}</button>)}</div>
 }
 
-export function FeedbackSheet({ repCode, doctorId, cardId, angleTypes, onClose }: { repCode: string; doctorId: string; cardId: string; angleTypes: AngleType[]; onClose: () => void }) {
+export function FeedbackSheet({ repId, doctorId, date, cardId, angleTypes, backHref, onClose }: { repId: string; doctorId: string; date: string; cardId: string; angleTypes: AngleType[]; backHref?: string; onClose: () => void }) {
+  const router = useRouter()
   const [used, setUsed] = useState<AngleType[]>([])
   const [reaction, setReaction] = useState<Pick<'engaged' | 'neutral' | 'not_interested'>>(null)
   const [busy, setBusy] = useState<Pick<'busy' | 'normal' | 'quiet'>>(null)
@@ -27,7 +29,7 @@ export function FeedbackSheet({ repCode, doctorId, cardId, angleTypes, onClose }
     try {
       const r = await fetch('/api/prezo/feedback', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rep: repCode, doctor_id: doctorId, card_id: cardId, angles_used: used, reaction, clinic_busy: busy, committed, confident, note: note.trim() || null }),
+        body: JSON.stringify({ rep_id: repId, date, doctor_id: doctorId, card_id: cardId, angles_used: used, reaction, clinic_busy: busy, committed, confident, note: note.trim() || null }),
       })
       setRes(await r.json())
     } catch { setRes({ error: 'Could not reach the app.' }) } finally { setSaving(false) }
@@ -44,7 +46,9 @@ export function FeedbackSheet({ repCode, doctorId, cardId, angleTypes, onClose }
                 <p className="small" style={{ margin: '6px 0 0' }}>They will shape the next card.</p></div>
             )}
             {res.warning && <div className="banner">{res.warning}</div>}
-            <Link className="btn" style={{ width: '100%' }} href={`/prezo/today?rep=${repCode}`}>Back to today</Link>
+            {backHref
+              ? <Link className="btn" style={{ width: '100%' }} href={backHref}>Back to today</Link>
+              : <button className="btn" style={{ width: '100%' }} onClick={() => { onClose(); router.refresh() }}>Done</button>}
           </>
         ) : (
           <>

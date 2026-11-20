@@ -16,7 +16,7 @@ steps:
       - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
-      - '--set-env-vars=AI_MODE=${_AI_MODE},GEMINI_MODEL=${_GEMINI_MODEL},VERTEX_AI=true,GCP_PROJECT=meu-amor-prod-2026,VERTEX_LOCATION=us-central1,CARD_TIMEOUT_MS=60000'
+      - '--set-env-vars=AI_MODE=${_AI_MODE},GEMINI_MODEL=${_GEMINI_MODEL},GEMINI_BACKEND=vertex,GOOGLE_CLOUD_PROJECT=meu-amor-prod-2026,GOOGLE_CLOUD_LOCATION=us-central1,CARD_TIMEOUT_MS=60000'
 substitutions:
   _IMAGE: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-ai'
   _SERVICE_NAME: 'prezo-ai'

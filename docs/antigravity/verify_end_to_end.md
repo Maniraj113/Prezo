@@ -20,10 +20,21 @@ Start `npm run prezo:ai:dev` and `npm run dev` (or `scripts\run_local.bat`), the
 ## Step 4. Walk the Prezo screens and screenshot them
 Open `http://localhost:3000/prezo`. Follow the walkthrough in the README ("Try it by hand"). Save screenshots of: pick a rep, Today, the card (all 5 angles), Busy, After the visit, Saved, Manager view. Also screenshot the old app's menu showing the new "Today's prep (AI)" item.
 
-## Step 5. Live mode (needs the human's Gemini key)
-In `services/prezo-ai/.env` set `AI_MODE=live`, `GEMINI_API_KEY`, `GEMINI_MODEL` (the model chosen in AI Studio). Restart the service. Run:
-`curl -s localhost:8787/v1/cards:generate -H "content-type: application/json" -d @services/prezo-ai/sample_context_pack.json`
-(a ready sample pack is `services/prezo-ai/sample_context_pack.json`). Report: every `meta.warnings` entry; whether each source link opens; whether PubMed ids are real; the Tamil spark line text; and the model's elapsed time (`meta.duration_ms`). Paste the full response.
+## Step 5. Live mode with Vertex AI (Google Cloud credits pay; no API key)
+Context: the Gemini API billing in AI Studio is prepaid at 0, so AI Studio keys fail with HTTP 402. The billing account has about 5.24K rupees of eligible GCP credits. Use the Vertex AI backend, which signs in with the human's Google identity.
+1. Ask the human before enabling an API. Then: `gcloud services enable aiplatform.googleapis.com --project=<project>` (the project linked to the credits).
+2. In `services/prezo-ai/.env` set (never commit this file):
+   ```
+   AI_MODE=live
+   GEMINI_BACKEND=vertex
+   GOOGLE_CLOUD_PROJECT=<project-id>
+   GOOGLE_CLOUD_LOCATION=us-central1
+   GEMINI_MODEL=gemini-2.5-flash
+   ```
+   Make sure `gcloud auth list` shows the human's account as active.
+3. Restart the AI service, then run `npm run prezo:ai:check` and paste the FULL output.
+4. If a request fails, paste the exact error text. Likely causes: the API is not enabled, billing is not linked to the project, the account lacks the Vertex AI User role, or the model is not offered in that location (try another location or model).
+5. Report: every WARNINGS line; for each angle whether the LINK opens and shows the same story as the HEADLINE and FACTS; whether the OPEN WITH line is natural Tamil (rep language); and the elapsed time.
 
 ## Step 6. Cloud (needs the human's approval and Google Cloud access)
 1. Deploy the AI service with `services/prezo-ai/cloudbuild.yaml`, and the app with `cloudbuild.yaml`. Show the service URLs.

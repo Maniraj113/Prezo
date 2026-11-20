@@ -325,7 +325,8 @@ for (const d of docs) {
 emit('')
 
 // ---------- fallback talk cards (used only if the AI service is unavailable) and card feedback ----------
-const ang = (type, spark, know, quick, deeper, bring, srcName, srcUrl) => ({ type, spark, know, quick, deeper, bring_next_time: bring, source: { name: srcName, url: srcUrl }, sample: true })
+// Fallback cards are demos: the first fact becomes the headline. Real headlines come from the live AI service.
+const ang = (type, spark, know, quick, deeper, bring, srcName, srcUrl) => ({ type, headline: `[Demo] ${know[0].replace(/\.$/, '')}`, spark, know: know.slice(1).length ? know.slice(1) : know, quick, deeper, bring_next_time: bring, source: { name: srcName, url: srcUrl, kind: 'external' }, sample: true })
 const PUBMED = (t) => pm(t)
 const CARDS = [
   { doc: 'priya', rep: 'karthik', lang: 'en', why: 'Younger doctor, high workload, likes cricket and gaming. Open signal: planning a new clinic. Rep follows cricket.',

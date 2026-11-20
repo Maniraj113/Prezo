@@ -15,7 +15,8 @@
     "prezo:ai:dev": "npm --prefix services/prezo-ai run dev",
     "prezo:ai:test": "npm --prefix services/prezo-ai test",
     "prezo:db:load": "node testing/load_alloydb.mjs all --yes",
-    "prezo:verify": "node testing/prezo_verify.mjs"
+    "prezo:verify": "node testing/prezo_verify.mjs",
+    "prezo:ai:check": "node testing/ai_live_check.mjs"
   },
   "dependencies": {
     "@google-cloud/bigquery": "^8.3.1",

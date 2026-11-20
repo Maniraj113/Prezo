@@ -10,6 +10,8 @@ export interface Evidence {
   source_name: string
   url?: string
   published?: string
+  /** Concrete facts taken from the source: names, numbers, dates, places. */
+  facts?: string[]
   topic?: string
   sample?: boolean
 }

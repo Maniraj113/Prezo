@@ -802,6 +802,13 @@ export function DailyPlanner({
 
                       {planStatus === 'pending' && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <a
+                            href={`/dashboard/doctors/${doctor.id}#talk-card`}
+                            title="Open the AI talk card before the visit"
+                            style={{ padding: '0.25rem 0.5rem', borderRadius: '0.35rem', background: '#F59E0B', color: '#0F172A', fontSize: '0.7rem', fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.2rem' }}
+                          >
+                            Prep
+                          </a>
                           <button
                             type="button"
                             onClick={() => setDoctorForLog(doctor)}

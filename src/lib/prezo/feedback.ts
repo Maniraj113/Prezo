@@ -1,10 +1,12 @@
 import { z } from 'zod'
 import { extractSignals } from './aiClient'
-import { getPlanDate, getRepByCode, saveFeedback, saveSignals } from './repo'
+import { getPlanDate, getRepByCode, getRepById, saveFeedback, saveSignals } from './repo'
 import { ANGLE_TYPES, type AngleType, type SignalOut } from './types'
 
 export const FeedbackBody = z.object({
-  rep: z.string().min(1).max(32),
+  rep: z.string().min(1).max(32).optional(),
+  rep_id: z.string().uuid().optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   doctor_id: z.string().uuid(),
   card_id: z.string().uuid().nullable().optional(),
   angles_used: z.array(z.enum(ANGLE_TYPES as [string, ...string[]])).max(5).default([]),
@@ -18,9 +20,9 @@ export const FeedbackBody = z.object({
 export type FeedbackBody = z.infer<typeof FeedbackBody>
 
 export async function recordFeedback(body: FeedbackBody): Promise<{ visitId: string; signals: SignalOut[]; warning?: string }> {
-  const rep = await getRepByCode(body.rep)
+  const rep = body.rep_id ? await getRepById(body.rep_id) : body.rep ? await getRepByCode(body.rep) : null
   if (!rep) throw new Error('Unknown rep')
-  const date = await getPlanDate(rep.id)
+  const date = body.date ?? (await getPlanDate(rep.id))
   if (!date) throw new Error('No plan date for this rep')
   const { visitId } = await saveFeedback({
     repId: rep.id, doctorId: body.doctor_id, cardId: body.card_id ?? null, date,

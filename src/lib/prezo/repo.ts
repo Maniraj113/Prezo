@@ -14,6 +14,10 @@ export async function getRepByCode(code: string): Promise<RepRow | null> {
   return (await q<RepRow>(`SELECT ${REP_COLS} FROM employees WHERE emp_code = $1 AND role = 'rep'`, [code]))[0] ?? null
 }
 
+export async function getRepById(id: string): Promise<RepRow | null> {
+  return (await q<RepRow>(`SELECT ${REP_COLS} FROM employees WHERE id = $1`, [id]))[0] ?? null
+}
+
 /** The rep's working day: DEMO_TODAY if set, else the latest date with pending plans. */
 export async function getPlanDate(repId: string): Promise<string | null> {
   const forced = prezoConfig.demoToday()

@@ -20,29 +20,6 @@ export function stripFences(s: string): string {
   return s.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
 }
 
-async function getGcpToken(): Promise<string> {
-  // 1. Check metadata service in Cloud Run / GCP VM
-  try {
-    const res = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', {
-      headers: { 'Metadata-Flavor': 'Google' },
-      signal: AbortSignal.timeout(800)
-    })
-    if (res.ok) {
-      const data = (await res.json()) as { access_token?: string }
-      if (data.access_token) return data.access_token
-    }
-  } catch {}
-
-  // 2. Local dev with gcloud CLI
-  try {
-    const { execSync } = await import('node:child_process')
-    const token = execSync('gcloud auth print-access-token', { timeout: 4000 }).toString().trim()
-    if (token) return token
-  } catch {}
-
-  throw new Error('No Google Cloud access token found for Vertex AI')
-}
-
 export class GeminiLlm implements Llm {
   readonly name = 'gemini'
   constructor(
@@ -50,27 +27,23 @@ export class GeminiLlm implements Llm {
     private readonly apiKey: string,
     private readonly fetchImpl: FetchLike = fetch,
     private readonly timeoutMs = 20000,
-    private readonly project = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCP_PROJECT || 'meu-amor-prod-2026',
-    private readonly location = process.env.VERTEX_LOCATION || 'us-central1',
   ) {}
 
-  private async call(body: unknown): Promise<GeminiResponse> {
-    const isVertex = this.apiKey.startsWith('ya29.') || !this.apiKey || process.env.VERTEX_AI === 'true'
-    let url: string
-    let headers: Record<string, string>
-
-    if (isVertex) {
-      const token = this.apiKey && this.apiKey.startsWith('ya29.') ? this.apiKey : await getGcpToken()
-      url = `https://${this.location}-aiplatform.googleapis.com/v1/projects/${this.project}/locations/${this.location}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`
-      headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
-    } else {
-      url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
-      headers = { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey }
+  /** Where to send the request and how to sign it. Google AI Studio by default; Vertex AI overrides this. */
+  protected async target(): Promise<{ url: string; headers: Record<string, string> }> {
+    return {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
+      headers: { 'x-goog-api-key': this.apiKey },
     }
+  }
 
-    const res = await this.fetchImpl(url, {
+  protected searchTool(): Record<string, unknown> { return { google_search: {} } }
+
+  private async call(body: unknown): Promise<GeminiResponse> {
+    const t = await this.target()
+    const res = await this.fetchImpl(t.url, {
       method: 'POST',
-      headers,
+      headers: { 'Content-Type': 'application/json', ...t.headers },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(this.timeoutMs),
     })
@@ -92,7 +65,7 @@ export class GeminiLlm implements Llm {
     const r = await this.call({
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [{ role: 'user', parts: [{ text: req.user }] }],
-      tools: [{ google_search: {} }],
+      tools: [this.searchTool()],
       generationConfig: { temperature: 0.2 },
     })
     const cand = r.candidates?.[0]
@@ -108,4 +81,26 @@ export class GeminiLlm implements Llm {
       })),
     }
   }
+}
+
+/** Gemini on Vertex AI: signed in with your Google identity (gcloud or the Cloud Run service account). Cloud credits pay. */
+export class VertexLlm extends GeminiLlm {
+  constructor(
+    model: string,
+    private readonly project: string,
+    private readonly location: string,
+    private readonly getToken: () => Promise<string>,
+    fetchImpl: FetchLike = fetch,
+    timeoutMs = 25000,
+  ) { super(model, '', fetchImpl, timeoutMs) }
+
+  protected override async target() {
+    const host = this.location === 'global' ? 'aiplatform.googleapis.com' : `${this.location}-aiplatform.googleapis.com`
+    return {
+      url: `https://${host}/v1/projects/${encodeURIComponent(this.project)}/locations/${encodeURIComponent(this.location)}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`,
+      headers: { Authorization: `Bearer ${await this.getToken()}` },
+    }
+  }
+
+  protected override searchTool() { return { googleSearch: {} } }
 }

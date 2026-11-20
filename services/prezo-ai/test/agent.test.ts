@@ -27,7 +27,7 @@ describe('card agent (mock mode)', () => {
     expect(r.card.meta.tool_calls).toBeLessThanOrEqual(6)
   })
 
-  it('includes the news angle (local trending and interest news) with a source link', async () => {
+  it('includes the news angle (local trending and important health news) with a source link', async () => {
     const p = pack([doctor({ open_signals: [] })])
     const r = await buildCard(p, p.doctors[0], deps())
     expect(r.ok).toBe(true)
@@ -79,7 +79,7 @@ describe('card agent (mock mode)', () => {
     if (!r.ok) throw new Error(r.reason)
     const personal = r.card.angles.find((a) => a.type === 'personal')!
     expect(personal.know.join(' ')).toMatch(/guess/i)
-    expect(personal.source.name).toBe('Age-band guess')
+    expect(personal.source.url).toMatch(/^https?:\/\//)
   })
 
   it('refuses to make a card when fewer than 3 angle types are possible', async () => {
@@ -120,7 +120,7 @@ describe('card agent (mock mode)', () => {
 })
 
 describe('validation rules', () => {
-  const base = { spark: 's', know: ['k'], quick: 'q', deeper: 'd', bring_next_time: 'b' }
+  const base = { headline: 'h', spark: 's', know: ['k'], quick: 'q', deeper: 'd', bring_next_time: 'b' }
   it('rejects fewer than 3 types and repeated types', () => {
     const a = { ...base, type: 'academic' as const, source: { name: 'x', url: 'https://x.org', kind: 'external' as const } }
     expect(validateAngles([a, a]).join()).toMatch(/at least 3/)
