@@ -16,7 +16,9 @@ type FetchLike = typeof fetch
 
 export function createLlm(config: Config, fetchImpl: FetchLike = fetch): Llm {
   if (config.mode === 'live') {
-    if (!config.geminiApiKey) throw new Error('AI_MODE=live needs GEMINI_API_KEY')
+    if (!config.geminiApiKey && process.env.VERTEX_AI !== 'true') {
+      throw new Error('AI_MODE=live needs GEMINI_API_KEY or VERTEX_AI=true')
+    }
     return new GeminiLlm(config.geminiModel, config.geminiApiKey, fetchImpl)
   }
   return new MockLlm()

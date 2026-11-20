@@ -26,8 +26,9 @@ async function main() {
   let doctors = []
   try {
     await db.connect()
-    const t = await db.query(`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`)
-    check('database reachable, 10 Prezo tables', t.rows[0].n === 10, `${t.rows[0].n} tables`)
+    const prezoTables = ['employees','doctors','products','visits','daily_plans','sales_logs','doctor_signals','content_library','talk_cards','card_feedback']
+    const t = await db.query(`SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name = ANY($1::text[])`, [prezoTables])
+    check('database reachable, 10 Prezo tables', t.rows[0].n === 10, `${t.rows[0].n}/10 Prezo tables`)
     const c = await db.query(`SELECT (SELECT count(*)::int FROM doctors) AS doctors, (SELECT count(*)::int FROM talk_cards WHERE is_fallback) AS fallback_cards, (SELECT count(*)::int FROM employees WHERE role='rep') AS reps`)
     check('seed data loaded (40 doctors, 6 reps, 4 fallback cards)', c.rows[0].doctors === 40 && c.rows[0].reps === 6 && c.rows[0].fallback_cards === 4, JSON.stringify(c.rows[0]))
     doctors = (await db.query(`SELECT d.id, d.specialty FROM daily_plans p JOIN doctors d ON d.id = p.doctor_id JOIN employees e ON e.id = p.rep_id WHERE e.emp_code = 'EMP-101' AND p.status = 'pending' ORDER BY p.sort_order LIMIT 3`)).rows

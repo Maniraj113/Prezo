@@ -83,10 +83,22 @@ export async function proxy(request: NextRequest) {
   }
 
   // 3. Redirect authenticated users away from the login page.
-  // When the layout bounced the user here because no employee record exists
-  // (?error=...), stay on the login page so the message is shown (no loop).
-  if (hasAuth && pathname === '/login' && !request.nextUrl.searchParams.has('error') && !request.nextUrl.searchParams.has('signedOut')) {
+  // When the layout bounced the user here because session expired or no employee record exists
+  // (?error=... or ?reason=... or ?redirectedFrom=...), stay on the login page (no loop).
+  if (
+    hasAuth &&
+    pathname === '/login' &&
+    !request.nextUrl.searchParams.has('error') &&
+    !request.nextUrl.searchParams.has('signedOut') &&
+    !request.nextUrl.searchParams.has('reason') &&
+    !request.nextUrl.searchParams.has('redirectedFrom')
+  ) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
+  }
+
+  // If redirected with reason=session_expired, clear the stale dev auth cookie
+  if (pathname === '/login' && request.nextUrl.searchParams.get('reason') === 'session_expired') {
+    supabaseResponse.cookies.delete(DEV_AUTH_COOKIE_NAME)
   }
 
   // 3. Non-blocking API request logging for observability

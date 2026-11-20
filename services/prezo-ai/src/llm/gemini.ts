@@ -20,6 +20,29 @@ export function stripFences(s: string): string {
   return s.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
 }
 
+async function getGcpToken(): Promise<string> {
+  // 1. Check metadata service in Cloud Run / GCP VM
+  try {
+    const res = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', {
+      headers: { 'Metadata-Flavor': 'Google' },
+      signal: AbortSignal.timeout(800)
+    })
+    if (res.ok) {
+      const data = (await res.json()) as { access_token?: string }
+      if (data.access_token) return data.access_token
+    }
+  } catch {}
+
+  // 2. Local dev with gcloud CLI
+  try {
+    const { execSync } = await import('node:child_process')
+    const token = execSync('gcloud auth print-access-token', { timeout: 4000 }).toString().trim()
+    if (token) return token
+  } catch {}
+
+  throw new Error('No Google Cloud access token found for Vertex AI')
+}
+
 export class GeminiLlm implements Llm {
   readonly name = 'gemini'
   constructor(
@@ -27,13 +50,27 @@ export class GeminiLlm implements Llm {
     private readonly apiKey: string,
     private readonly fetchImpl: FetchLike = fetch,
     private readonly timeoutMs = 20000,
+    private readonly project = process.env.GOOGLE_CLOUD_PROJECT || process.env.GCP_PROJECT || 'meu-amor-prod-2026',
+    private readonly location = process.env.VERTEX_LOCATION || 'us-central1',
   ) {}
 
   private async call(body: unknown): Promise<GeminiResponse> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
+    const isVertex = this.apiKey.startsWith('ya29.') || !this.apiKey || process.env.VERTEX_AI === 'true'
+    let url: string
+    let headers: Record<string, string>
+
+    if (isVertex) {
+      const token = this.apiKey && this.apiKey.startsWith('ya29.') ? this.apiKey : await getGcpToken()
+      url = `https://${this.location}-aiplatform.googleapis.com/v1/projects/${this.project}/locations/${this.location}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`
+      headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+    } else {
+      url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
+      headers = { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey }
+    }
+
     const res = await this.fetchImpl(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(this.timeoutMs),
     })

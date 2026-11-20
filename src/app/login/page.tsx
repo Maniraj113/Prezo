@@ -19,8 +19,8 @@ const STATS = [
 const DEV_ROLES = [
   { role: 'ceo', label: '🏢 CEO (Maniraj)', employeeId: 'EMP-001' },
   { role: 'division_manager', label: '🗺️ Div Mgr (Suresh Iyer)', employeeId: 'EMP-002' },
-  { role: 'area_manager', label: '📋 Area Mgr (Anil Kumar)', employeeId: 'EMP-004' },
-  { role: 'rep', label: '👤 Rep (Karthik S)', employeeId: 'EMP-101' },
+  { role: 'area_manager', label: '📋 Area Mgr (Manoj Sharma)', employeeId: 'EMP-004' },
+  { role: 'rep', label: '👤 Rep (Karthik Sharma)', employeeId: 'EMP-101' },
 ]
 
 function LoginContent() {
@@ -470,9 +470,9 @@ function LoginContent() {
                     {[
                       { label: '🏢 CEO (Maniraj)', id: 'EMP-001' },
                       { label: '🗺️ Div Mgr (Suresh Iyer)', id: 'EMP-002' },
-                      { label: '📋 Area Mgr (Anil Kumar)', id: 'EMP-004' },
-                      { label: '👤 Field Rep (Karthik S)', id: 'EMP-101' },
-                      { label: '👤 Field Rep (Anita Joseph)', id: 'EMP-104' },
+                      { label: '📋 Area Mgr (Manoj Sharma)', id: 'EMP-004' },
+                      { label: '👤 Field Rep (Karthik Sharma)', id: 'EMP-101' },
+                      { label: '👤 Field Rep (Vikram Singh)', id: 'EMP-104' },
                     ].map(preset => (
                       <a
                         key={preset.id}
