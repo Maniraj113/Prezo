@@ -17,7 +17,7 @@ const STATS = [
 
 // Test employee IDs used in dev mode for instant role switching
 const DEV_ROLES = [
-  { role: 'ceo', label: '🏢 CEO (Kavitha Raman)', employeeId: 'EMP-001' },
+  { role: 'ceo', label: '🏢 CEO (Maniraj)', employeeId: 'EMP-001' },
   { role: 'division_manager', label: '🗺️ Div Mgr (Suresh Iyer)', employeeId: 'EMP-002' },
   { role: 'area_manager', label: '📋 Area Mgr (Anil Kumar)', employeeId: 'EMP-004' },
   { role: 'rep', label: '👤 Rep (Karthik S)', employeeId: 'EMP-101' },
@@ -468,7 +468,7 @@ function LoginContent() {
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.375rem' }}>
                     {[
-                      { label: '🏢 CEO (Kavitha Raman)', id: 'EMP-001' },
+                      { label: '🏢 CEO (Maniraj)', id: 'EMP-001' },
                       { label: '🗺️ Div Mgr (Suresh Iyer)', id: 'EMP-002' },
                       { label: '📋 Area Mgr (Anil Kumar)', id: 'EMP-004' },
                       { label: '👤 Field Rep (Karthik S)', id: 'EMP-101' },
