@@ -22,20 +22,33 @@ export async function POST(request: Request) {
 
   const adminSupabase = createAdminClient()
 
-  // Look up the employee by employee_id or UUID
-  let query = adminSupabase
-    .from('employees')
-    .select('id, name, role, email')
+  // Look up the employee by UUID, by employee_id (EMP-001) or, in a database loaded from the Prezo schema, by emp_code.
+  const code = employeeId.toString().trim()
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)
+  const cols = 'id, name, role, email'
+  let employee: { id: string; name: string; role: string; email: string | null } | null = null
+  let lookupError: string | null = null
 
-  if (employeeId.includes('-')) {
-    query = query.eq('id', employeeId)
+  if (isUuid) {
+    const r = await adminSupabase.from('employees').select(cols).eq('id', code).maybeSingle()
+    employee = r.data; lookupError = r.error?.message ?? null
   } else {
-    query = query.eq('employee_id', employeeId.toString().toUpperCase())
+    const r = await adminSupabase.from('employees').select(cols).ilike('employee_id', code).maybeSingle()
+    employee = r.data; lookupError = r.error?.message ?? null
+    if (!employee) {
+      const r2 = await adminSupabase.from('employees').select(cols).ilike('emp_code', code).maybeSingle()
+      if (r2.data) { employee = r2.data; lookupError = null }
+    }
   }
 
-  const { data: employee, error } = await query.maybeSingle()
-
-  if (error || !employee) {
+  // A failed lookup (database unreachable, schema problem) is not the same as "no such employee": say which it is.
+  if (!employee && lookupError) {
+    return NextResponse.json(
+      { message: `Could not read the employees table: ${lookupError}. Check NEXT_PUBLIC_SUPABASE_URL and that the database gateway is running.` },
+      { status: 500 }
+    )
+  }
+  if (!employee) {
     return NextResponse.json(
       { message: `No employee found with ID "${employeeId}".` },
       { status: 404 }
