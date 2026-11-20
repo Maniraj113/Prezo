@@ -13,3 +13,15 @@ export async function checkUrl(url: string, fetchImpl: FetchLike = fetch, timeou
     return false
   }
 }
+
+/** Follows redirects and returns the exact final link (the article itself). If it cannot be resolved, the original link is kept. */
+export async function resolveUrl(url: string, fetchImpl: FetchLike = fetch, timeoutMs = 6000): Promise<string> {
+  if (!/^https?:\/\//i.test(url)) return url
+  try {
+    const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(timeoutMs) })
+    void res.body?.cancel().catch(() => {})
+    return res.ok && res.url && /^https?:\/\//i.test(res.url) ? res.url : url
+  } catch {
+    return url
+  }
+}

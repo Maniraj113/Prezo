@@ -8,6 +8,10 @@ export const AGE_BAND_INTERESTS: Record<string, string[]> = {
   senior: ['temples', 'heritage', 'wellness', 'history', 'cricket', 'gardening', 'music'],
 }
 
+/** Signals that are events in the doctor's life or practice. Interests feed the personal angle; concerns are not a "moment". */
+const MOMENT_TYPES = new Set(['new_clinic', 'expansion', 'conference', 'birthday', 'family_event'])
+export const momentSignals = (d: DoctorContext) => d.open_signals.filter((s) => MOMENT_TYPES.has(s.type))
+
 export interface Ranked { type: AngleType; score: number; reasons: string[] }
 
 export function effectiveInterests(d: DoctorContext): { interests: string[]; guessed: boolean } {
@@ -47,16 +51,15 @@ export function rankAngles(
     out.push({ type, score: Number(score.toFixed(3)), reasons })
   }
 
-  push('moment', d.open_signals.length > 0 ? 1.6 : 0, [`${d.open_signals.length} open signal(s)`])
+  const moments = momentSignals(d)
+  push('moment', moments.length > 0 ? 1.6 : 0, [`${moments.length} open event(s)`])
   push('academic', d.specialty ? 1.0 : 0, [`specialty: ${d.specialty}`])
   if (interests.length > 0) {
     const base = (guessed ? 0.7 : 0.9) + 0.5 * Math.min(shared.length, 2)
     push('personal', base, [guessed ? 'interests guessed from age band' : 'interests shared by doctor', ...(shared.length ? [`rep shares: ${shared.join(', ')}`] : [])])
   }
-  if (interests.length > 0 || hasPlace) {
-    const base = 0.85 + (shared.length ? 0.3 : 0) + (hasPlace ? 0.1 : 0)
-    push('news', base, [hasPlace ? 'local trending + interest news' : 'interest news'])
-  }
+  // News: local trending (needs a place) and important health news (always available).
+  push('news', 0.85 + (hasPlace ? 0.1 : 0), [hasPlace ? 'local trending + important health news' : 'important health news'])
   push('local', hasPlace ? 0.8 + (d.locality.notes ? 0.1 : 0) : 0, [`place: ${[d.locality.area, d.locality.city].filter(Boolean).join(', ')}`])
 
   const order: AngleType[] = ['moment', 'academic', 'personal', 'news', 'local']

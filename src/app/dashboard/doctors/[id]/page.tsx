@@ -4,6 +4,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { DoctorProfileClient } from '@/components/doctors/DoctorProfileClient'
+import { TalkCardPanel } from '@/components/prezo/TalkCardPanel'
 
 export const dynamic = 'force-dynamic'
 import { requireSession } from '@/lib/auth-server'
@@ -85,14 +86,18 @@ export default async function DoctorProfilePage(props: { params: Promise<{ id: s
   const committedDoctorIds = committedVisits && committedVisits.length > 0 ? [id] : []
 
   return (
-    <DoctorProfileClient
-      doctor={doctor as Doctor}
-      products={(products as Product[]) || []}
-      currentUserId={user.id}
-      userRole={profile.role}
-      repList={(repList || [])}
-      committedDoctorIds={committedDoctorIds}
-    />
+    <>
+      {/* AI talk card: the rep prepares here before the visit. It never breaks this page. */}
+      <TalkCardPanel doctorId={id} viewerId={profile.id} viewerRole={profile.role} assignedRepId={(doctor as Doctor).assigned_rep_id ?? null} />
+      <DoctorProfileClient
+        doctor={doctor as Doctor}
+        products={(products as Product[]) || []}
+        currentUserId={user.id}
+        userRole={profile.role}
+        repList={(repList || [])}
+        committedDoctorIds={committedDoctorIds}
+      />
+    </>
   )
 }
 

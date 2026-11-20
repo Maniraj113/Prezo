@@ -7,6 +7,7 @@ export const ComposeOut = z.object({
   angles: z.array(z.object({
     type: AngleType,
     evidence_id: z.string(),
+    headline: z.string().min(1).max(300),
     spark: z.string().min(1).max(300),
     know: z.array(z.string().min(1).max(300)).min(1).max(4),
     quick: z.string().min(1).max(300),

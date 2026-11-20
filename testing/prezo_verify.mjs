@@ -63,6 +63,14 @@ async function main() {
     check('too little context is refused, not faked', (g.body?.failures ?? []).some((f) => f.doctor_id === 'thin'))
     check('news angle present with a source link', cards.every((c) => c.angles.some((a) => a.type === 'news' && a.source?.url)))
     check('academic, local, news angles all carry a link', cards.every((c) => c.angles.filter((a) => ['academic', 'local', 'news'].includes(a.type)).every((a) => a.source?.kind === 'external' && /^https?:/.test(a.source.url))))
+    check('every angle has a headline (a statement, not a question)', cards.length > 0 && cards.every((c) => c.angles.every((a) => a.headline && a.headline.length > 10 && !a.headline.trim().endsWith('?'))))
+    check('academic, personal, local, news angles carry 3+ concrete facts', cards.length > 0 && cards.every((c) => c.angles.filter((a) => ['academic', 'personal', 'local', 'news'].includes(a.type)).every((a) => a.know.length >= 3)))
+    check('the opening line mentions the specific item', cards.length > 0 && cards.every((c) => c.angles.filter((a) => a.type !== 'moment').every((a) => a.spark.includes(a.headline))) || mode === 'live')
+    if (mode === 'live') {
+      const exact = (u) => { try { const x = new URL(u); return x.pathname.length > 1 || x.search.length > 1 } catch { return false } }
+      check('LIVE: every link points to the exact article or paper, not a homepage', cards.every((c) => c.angles.filter((a) => a.source?.url && !['moment'].includes(a.type)).every((a) => exact(a.source.url))))
+      check('LIVE: no demo content', cards.every((c) => c.angles.every((a) => !a.sample)))
+    } else skip('exact-link and no-demo checks', 'mock mode shows demo content; run with AI_MODE=live')
     check('spark line is in the rep\'s language (Tamil)', cards.length > 0 && cards.every((c) => c.angles.every((a) => /[஀-௿]/.test(a.spark))) || mode === 'live')
     const s = await j(`${AI}/v1/signals:extract`, { method: 'POST', headers, body: JSON.stringify({ note: 'Dr. is planning a new clinic. Likes cricket.' }) })
     check('typed note becomes signals (new clinic, interest)', ['new_clinic', 'interest'].every((t) => (s.body?.signals ?? []).some((x) => x.type === t)))

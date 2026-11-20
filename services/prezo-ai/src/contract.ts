@@ -64,6 +64,9 @@ export type Source = z.infer<typeof Source>
 
 export const Angle = z.object({
   type: AngleType,
+  /** The actual item in one line: what happened, or the paper's title. Never a question. */
+  headline: z.string().min(1).max(300),
+  /** The line the rep says to open the conversation. It mentions the specific item. */
   spark: z.string().min(1).max(300),
   know: z.array(z.string().min(1).max(300)).min(1).max(4),
   quick: z.string().min(1).max(300),

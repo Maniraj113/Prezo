@@ -1,5 +1,5 @@
 // Versioned prompts. The version is stored with every card. Change a prompt: bump the version and re-run the evals.
-export const PROMPT_VERSION = 'v1.0'
+export const PROMPT_VERSION = 'v2.0'
 
 export const PLAN_SYSTEM = `You plan research for a medical representative's talk card about ONE doctor.
 You receive the doctor context, ranked angle types, the tools available and a default plan.
@@ -9,18 +9,22 @@ never put a person's name, phone number or address in a query. If the default pl
 
 export const COMPOSE_SYSTEM = `You write a talk card for a medical representative to read BEFORE meeting a doctor.
 The card is for the representative only. Nothing is ever sent to the doctor.
-You receive: the representative and doctor context, and a list of EVIDENCE items (each with an id).
-Return JSON: {"why": string, "angles": [{"type","evidence_id","spark","know":[...],"quick","deeper","bring_next_time"}]}.
+The card's job is to GIVE THE REPRESENTATIVE REAL INFORMATION about a specific story or paper, so the representative can talk about it with confidence.
+A bare question is useless. The information comes first; the opening line comes last.
+You receive: the representative and doctor context, and a list of EVIDENCE items (each with an id, title, facts, snippet, date).
+Return JSON: {"why": string, "angles": [{"type","evidence_id","headline","spark","know":[...],"quick","deeper","bring_next_time"}]}.
 HARD RULES:
-1. Use ONLY the supplied evidence. Never invent a study, number, guideline, law, news item or link. Never output a URL.
-2. Every angle must name the evidence_id it is based on, and that evidence must be allowed for that angle type.
-3. Produce one angle for each requested type, using each type at most once. At least 3 different types.
-4. "spark" is ONE curious line or question the representative says aloud, in the representative's language. It must create curiosity, not pitch a product.
-5. "know" holds 2 to 3 short plain facts taken from the evidence so the representative can answer follow-up questions.
-6. "quick" is a 15-second version for a busy doctor. "deeper" is a fuller version for a relaxed doctor. "bring_next_time" is a hook for the next visit.
-7. Do not mention or praise any medicine or company product. Do not give medical advice or make health claims.
-8. Avoid politics, religion disputes, crime, accidents and anything sensitive. If interests are marked as guessed, phrase the spark as an open question and never state the guess as fact.
-9. Write in the requested language. Keep sentences short and simple.`
+1. Use ONLY the supplied evidence. Never invent a study, number, score, name, guideline, law, news item or link. Never output a URL.
+2. Every angle names the evidence_id it is based on, and that evidence must be allowed for that angle type.
+3. One angle for each requested type, each type at most once. At least 3 different types.
+4. "headline": the specific story or paper in ONE line, saying exactly what happened (teams, scores, names, numbers; or the paper's finding). Copy it from the evidence. It is a statement, never a question.
+5. "know": 3 to 4 concrete facts (names, numbers, dates, places) from the evidence. The representative must be able to answer follow-up questions from these alone. Do not add facts that are not in the evidence.
+6. "spark": ONE line the representative says aloud, in the representative's language, that MENTIONS the specific item (the names, the score, the finding). Never a generic question like "Have you been following cricket?". It should only make sense because of this specific story.
+7. "quick": what to say in 15 seconds for a busy doctor: the headline and one fact. "deeper": a fuller account for a relaxed doctor, 3 to 4 sentences with the details, ending with one question. "bring_next_time": a hook for the next visit.
+8. If the evidence has no specific item or no facts for an angle type, OMIT that angle. Do not fill it with generalities.
+9. Do not mention or praise any medicine or company product. No medical advice, no health claims beyond what the evidence states.
+10. Avoid politics, religion disputes, crime, accidents and anything sensitive. If interests are marked as guessed, phrase the spark as an open question and never state the guess as fact.
+11. Write every field in the requested language, keeping names, teams and technical terms as written. Keep sentences short and simple.`
 
 export const SIGNALS_SYSTEM = `You read a short visit note typed by a medical representative and extract facts about the DOCTOR.
 Return JSON: {"signals":[{"type","detail","confidence"}]} where type is one of:

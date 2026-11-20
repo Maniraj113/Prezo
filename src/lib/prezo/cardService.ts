@@ -21,7 +21,9 @@ export async function getOrCreateCard(
 ): Promise<CardResult> {
   const { repo, generate } = deps
   const existing = await repo.getCard(doctorId, rep.id, date)
-  if (existing && !existing.is_fallback && !opts.refresh) return { card: existing, source: 'cached' }
+  // Cards saved before headlines existed are question-only: rebuild them instead of showing them.
+  const hasContent = !!existing && existing.angles.length > 0 && existing.angles.every((a) => !!a.headline)
+  if (existing && hasContent && !existing.is_fallback && !opts.refresh) return { card: existing, source: 'cached' }
 
   const [facts, stats] = await Promise.all([repo.getDoctorFacts(doctorId, rep.id, date), repo.getAngleStats()])
   if (!facts) return { card: null, source: 'unavailable', warning: 'Doctor not found' }

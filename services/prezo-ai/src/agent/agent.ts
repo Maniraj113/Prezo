@@ -10,7 +10,7 @@ import { COMPOSE_SYSTEM, PLAN_SYSTEM, PROMPT_VERSION } from '../prompts/index.js
 import { pickTopic } from '../tools/pubmed.js'
 import { ComposeOut, type ComposeInput } from './compose.js'
 import { readTheRoom } from './readTheRoom.js'
-import { effectiveInterests, rankAngles, selectAngles } from './scoring.js'
+import { effectiveInterests, momentSignals, rankAngles, selectAngles } from './scoring.js'
 import { checkUrl as defaultCheckUrl } from './sourceCheck.js'
 import type { Evidence, ToolCall, ToolRunner } from './types.js'
 import { validateAngles } from './validate.js'
@@ -41,9 +41,11 @@ export function makeDefaultPlan(types: string[], d: DoctorContext, date: string,
     const sig = d.open_signals.find((s) => s.type === 'new_clinic' || s.type === 'expansion')
     if (sig) calls.push({ tool: 'official', angle: 'moment', args: { signal: sig.type } })
   }
+  // Personal angle = the real, current story about the doctor's interest (for example last night's match).
+  if (types.includes('personal') && interests[0]) calls.push({ tool: 'news', angle: 'personal', args: { kind: 'interest', interest: interests[0], place: city } })
+  // News angle = what is trending locally, and what is important for a doctor to know this week.
   if (types.includes('news')) {
     if (city) calls.push({ tool: 'news', angle: 'news', args: { kind: 'local_trending', place: city } })
-    if (interests[0]) calls.push({ tool: 'news', angle: 'news', args: { kind: 'interest', interest: interests[0], place: city } })
     calls.push({ tool: 'news', angle: 'news', args: { kind: 'important' } })
   }
   if (types.includes('local') && place) calls.push({ tool: 'news', angle: 'local', args: { kind: 'local_context', place } })
@@ -58,7 +60,7 @@ export function buildNoteEvidence(d: DoctorContext, interests: string[], guessed
     snippet: guessed ? `Starting guess from the age band: ${i}. Not confirmed by the doctor.` : `The doctor shared an interest in ${i}.`,
     source_name: guessed ? 'Age-band guess' : 'Visit notes',
   }))
-  d.open_signals.forEach((s, i) => out.push({
+  momentSignals(d).forEach((s, i) => out.push({
     id: `note:signal:${i}`, angle: 'moment', kind: 'visit_note', topic: s.type,
     title: s.detail, snippet: s.detail, source_name: 'Visit notes',
   }))
@@ -126,7 +128,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
       if (ev.url && config.sourceCheck && !(await checkUrl(ev.url))) { warnings.push(`dropped ${a.type}: link did not resolve`); bad.add(ev.id); continue }
       used.add(a.type)
       angles.push({
-        type: a.type, spark: a.spark, know: a.know, quick: a.quick, deeper: a.deeper, bring_next_time: a.bring_next_time,
+        type: a.type, headline: a.headline, spark: a.spark, know: a.know, quick: a.quick, deeper: a.deeper, bring_next_time: a.bring_next_time,
         source: ev.url ? { name: ev.source_name, url: ev.url, kind: 'external' } : { name: ev.source_name, kind: 'visit_note' },
         ...(ev.sample ? { sample: true } : {}), ...(ev.published ? { published: ev.published } : {}),
       })

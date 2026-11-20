@@ -19,10 +19,10 @@ interface RoleSwitcherProps {
 }
 
 const TEST_ROLES = [
-  { id: 'MEU0065', label: '🧪 Field Rep (MANOJ)',            role: 'rep' },
-  { id: 'MEU0020', label: '📋 Area Manager (UDAYAN)',     role: 'area_manager' },
-  { id: 'MEU0003', label: '🏢 Division Manager (G.MOHAN)',  role: 'division_manager' },
-  { id: 'MEU0001', label: '👔 CEO (Balaji Menon)',         role: 'ceo' },
+  { id: 'EMP-101', label: '🧪 Field Rep (Karthik S)',        role: 'rep' },
+  { id: 'EMP-004', label: '📋 Area Manager (Anil Kumar)',   role: 'area_manager' },
+  { id: 'EMP-002', label: '🏢 Division Manager (Suresh Iyer)', role: 'division_manager' },
+  { id: 'EMP-001', label: '👔 CEO (Maniraj)',              role: 'ceo' },
 ]
 
 export function RoleSwitcher({ currentRole, currentName }: RoleSwitcherProps) {

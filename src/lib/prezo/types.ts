@@ -11,6 +11,8 @@ export interface Source { name: string; url?: string; kind: 'external' | 'visit_
 
 export interface Angle {
   type: AngleType
+  /** The actual story or paper in one line. Older saved cards may not have it. */
+  headline?: string
   spark: string
   know: string[]
   quick: string

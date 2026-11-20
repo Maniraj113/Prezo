@@ -8,7 +8,8 @@ const facts = (id: string): DoctorFacts => ({
   doctor: { id, name: 'DR. X', specialty: 'Paediatrics', area: 'A', city: 'C', dob: '1990-01-01', interests: [], workload: null, best_time_window: null, preferred_language: 'en', locality_notes: null, commitment_status: 'uncommitted' },
   signals: [], lastNotes: [], recentAngles: [],
 })
-const stored = (over: Partial<StoredCard> = {}): StoredCard => ({ id: 'c1', doctor_id: 'd1', rep_id: 'rep-1', card_date: '2026-11-20', spark_language: 'en', angles: [], read_the_room: null, why: null, source_mode: 'mock', is_fallback: false, ...over })
+const angle = (over: Record<string, unknown> = {}) => ({ type: 'news' as const, headline: 'A real headline', spark: 's', know: ['a', 'b', 'c'], quick: 'q', deeper: 'd', bring_next_time: 'n', source: { name: 'X', url: 'https://x.org/a', kind: 'external' as const }, ...over })
+const stored = (over: Partial<StoredCard> = {}): StoredCard => ({ id: 'c1', doctor_id: 'd1', rep_id: 'rep-1', card_date: '2026-11-20', spark_language: 'en', angles: [angle()], read_the_room: null, why: null, source_mode: 'mock', is_fallback: false, ...over })
 const svcCard = (id: string) => ({ doctor_id: id, card_date: '2026-11-20', spark_language: 'en' as const, angles: [], read_the_room: { busy: '', relaxed: '', curious: '', low: '' }, why: 'w', meta: { mode: 'mock' as const, model: 'm', prompt_version: 'v', tool_calls: 0, warnings: [] } })
 
 function fakeRepo(existing: StoredCard | null = null): CardRepo & { saved: string[] } {
@@ -28,6 +29,14 @@ describe('getOrCreateCard', () => {
     const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(stored()), generate })
     expect(r.source).toBe('cached')
     expect(generate).not.toHaveBeenCalled()
+  })
+
+  it('rebuilds an old-style saved card that has no headlines (question-only cards are not shown)', async () => {
+    const generate = vi.fn(async () => ({ cards: [svcCard('d1')], failures: [], meta: { mode: 'mock' as const, model: 'm', duration_ms: 1 } }))
+    const old = stored({ angles: [angle({ headline: undefined })] })
+    const r = await getOrCreateCard(rep, 'd1', '2026-11-20', { repo: fakeRepo(old), generate })
+    expect(r.source).toBe('generated')
+    expect(generate).toHaveBeenCalledTimes(1)
   })
 
   it('generates and saves when there is no card, or only a seeded fallback', async () => {

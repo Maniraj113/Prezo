@@ -14,7 +14,7 @@ export function createTools(config: Config, llm: Llm, fetchImpl: FetchLike = fet
     async run(call: ToolCall): Promise<Evidence[]> {
       if (call.tool === 'official') return officialTool(call)
       if (config.mode === 'mock') return call.tool === 'pubmed' ? pubmedMock(call) : newsMock(call)
-      return withTimeout(call.tool === 'pubmed' ? pubmedLive(call, fetchImpl, config.toolTimeoutMs) : newsLive(call, llm), config.toolTimeoutMs)
+      return withTimeout(call.tool === 'pubmed' ? pubmedLive(call, fetchImpl, config.toolTimeoutMs) : newsLive(call, llm, fetchImpl, config.toolTimeoutMs), config.toolTimeoutMs)
     },
   }
 }
