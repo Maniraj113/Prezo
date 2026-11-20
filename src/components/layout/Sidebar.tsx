@@ -25,7 +25,6 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard',          label: 'Overview',       icon: LayoutDashboard, roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
-  { href: '/dashboard/prep',     label: "Today's prep (AI)", icon: Sparkles,       roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/planner',   label: 'Daily Planner', icon: Zap,             roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/doctors',  label: 'My Doctors',     icon: Stethoscope,     roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/visits',   label: 'Visit Log',      icon: ClipboardList,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },

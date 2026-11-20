@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Doctor, DailyPlan, Visit, Product } from '@/types/database'
 import { toggleDailyPlanAction, batchPlanDoctorsAction } from '@/app/dashboard/planner/actions'
 import { LogVisitModal } from '@/components/visits/LogVisitModal'
+import { PrepareCardsButton } from '@/components/prezo/PrepareCardsButton'
 import { Search, CheckCircle, Clock, XCircle, Plus, Trash2, CalendarDays, Users, Sparkles, Info, MapPin } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { DatePickerButton } from '@/components/ui/DatePickerButton'
@@ -700,6 +701,12 @@ export function DailyPlanner({
                 >
                   <Info size={14} />
                 </button>
+                {plannedItems.length > 0 && (role === 'rep' || selectedRepId !== 'ALL') && (
+                  <PrepareCardsButton
+                    repId={role === 'rep' ? userId : selectedRepId}
+                    doctorIds={plannedItems.filter((i) => i.planStatus === 'pending').map((i) => i.doctor.id)}
+                  />
+                )}
                 {plannedItems.length > 0 && (
                   <button
                     type="button"
