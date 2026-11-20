@@ -111,6 +111,8 @@ export const Card = z.object({
   angles: z.array(Angle).min(3).max(5),
   read_the_room: ReadTheRoom,
   why: z.string(),
+  /** English version of `why`, when the card language is not English. */
+  why_en: z.string().optional(),
   meta: CardMeta,
 })
 export type Card = z.infer<typeof Card>

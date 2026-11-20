@@ -65,7 +65,7 @@ export function CardView({ repId, doctorId, date, embedded, backHref, onRegenera
         <span style={{ marginLeft: 'auto' }}><RegenerateButton repId={repId} doctorId={doctorId} date={date} onDone={onRegenerated} /></span>
       </div>
       {isDemo && <div className="banner"><b>Demo content.</b> It shows what each angle looks like. The real headlines, facts and links appear when the AI service runs in live mode (see the README).</div>}
-      {card.why && <p className="small" style={{ margin: '0 0 8px' }}>{card.why}</p>}
+      {(showEn && card.room?.why_en ? card.room.why_en : card.why) && <p className="small" style={{ margin: '0 0 8px' }}>{showEn && card.room?.why_en ? card.room.why_en : card.why}</p>}
 
       <h2 style={{ marginTop: 8 }}>Read the room</h2>
       <p className="small" style={{ margin: '0 0 4px' }}>You read the doctor. Tap what you see.</p>

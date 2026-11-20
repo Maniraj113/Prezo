@@ -77,7 +77,7 @@ export async function saveCard(card: ServiceCard, repId: string): Promise<Stored
        spark_language = EXCLUDED.spark_language, angles = EXCLUDED.angles, read_the_room = EXCLUDED.read_the_room, why = EXCLUDED.why,
        source_mode = EXCLUDED.source_mode, prompt_version = EXCLUDED.prompt_version, model = EXCLUDED.model, status = 'ready', is_fallback = false, generated_at = now()
      RETURNING ${CARD_COLS}`,
-    [card.doctor_id, repId, card.card_date, card.spark_language, JSON.stringify(card.angles), JSON.stringify(card.read_the_room), card.why, card.meta.mode, card.meta.prompt_version, card.meta.model])
+    [card.doctor_id, repId, card.card_date, card.spark_language, JSON.stringify(card.angles), JSON.stringify({ ...card.read_the_room, ...(card.why_en ? { why_en: card.why_en } : {}) }), card.why, card.meta.mode, card.meta.prompt_version, card.meta.model])
   return rows[0]
 }
 

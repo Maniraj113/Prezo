@@ -4,6 +4,7 @@ import type { Evidence } from './types.js'
 
 export const ComposeOut = z.object({
   why: z.string().max(400).optional(),
+  why_en: z.string().max(400).optional(),
   angles: z.array(z.object({
     type: AngleType,
     evidence_id: z.string(),

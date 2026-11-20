@@ -142,6 +142,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
       return { ok: true, card: {
         doctor_id: doctor.doctor_id, card_date: pack.date, spark_language: language, angles,
         read_the_room: readTheRoom(doctor), why: out.why || why,
+        ...(language !== 'en' && out.why_en ? { why_en: out.why_en } : {}),
         meta: { mode: config.mode, model: llm.model, prompt_version: PROMPT_VERSION, tool_calls: plan.length, warnings },
       } }
     }

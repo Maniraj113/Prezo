@@ -25,7 +25,7 @@ export interface Angle {
   en?: { headline: string; spark: string; know: string[]; quick: string; deeper: string; bring_next_time: string }
 }
 
-export interface ReadTheRoom { busy: string; relaxed: string; curious: string; low: string }
+export interface ReadTheRoom { busy: string; relaxed: string; curious: string; low: string; /** English copy of the card summary (stored here to avoid a new column). */ why_en?: string }
 
 export interface ServiceCard {
   doctor_id: string
@@ -34,6 +34,7 @@ export interface ServiceCard {
   angles: Angle[]
   read_the_room: ReadTheRoom
   why: string
+  why_en?: string
   meta: { mode: 'mock' | 'live'; model: string; prompt_version: string; tool_calls: number; warnings: string[] }
 }
 
