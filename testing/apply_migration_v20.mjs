@@ -1,14 +1,9 @@
 import pg from 'pg';
 import fs from 'fs';
+import { dbConfig, loadEnvFile } from './lib/prezo_db_config.mjs';
+loadEnvFile('.env.local');
 
-const pool = new pg.Pool({
-  host: '8.231.89.226',
-  port: 5432,
-  user: 'postgres',
-  password: 'PrezoDb2026Secure!',
-  database: 'postgres',
-  ssl: false,
-});
+const pool = new pg.Pool(dbConfig());
 
 async function run() {
   console.log('Reading migration_v20_reporting_rollups.sql...');

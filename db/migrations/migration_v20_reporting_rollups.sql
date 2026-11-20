@@ -44,7 +44,7 @@ AS $$
     v.rep_id,
     count(*)::int                                   AS visit_count,
     (count(*) FILTER (WHERE v.committed))::int       AS committed_count,
-    max(v.visit_date)                                AS last_visit,
+    max(v.visit_date)::timestamptz                    AS last_visit,
     array_agg(DISTINCT (v.visit_date AT TIME ZONE 'Asia/Kolkata')::date
               ORDER BY (v.visit_date AT TIME ZONE 'Asia/Kolkata')::date) AS visit_days
   FROM public.visits v
@@ -176,7 +176,7 @@ LANGUAGE sql
 STABLE
 SET search_path = public
 AS $$
-  SELECT v.doctor_id, max(v.visit_date) AS last_visit
+  SELECT v.doctor_id, max(v.visit_date)::timestamptz AS last_visit
   FROM public.visits v
   WHERE v.tenant_id = p_tenant_id
     AND (p_rep_ids IS NULL OR v.rep_id = ANY (p_rep_ids))

@@ -94,5 +94,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const app = buildServer(config)
   app.listen({ port: config.port, host: config.host }).then(() => {
     app.log.info(`Prezo AI service on :${config.port} (mode=${config.mode})`)
-  }).catch((e) => { app.log.error(e); process.exit(1) })
+  }).catch((e: NodeJS.ErrnoException) => {
+    if (e.code === 'EADDRINUSE') {
+      console.error(`\nPort ${config.port} is already in use. A Prezo AI service is probably already running.\n` +
+        `  Check:  http://localhost:${config.port}/health  (if it answers, you can leave it running)\n` +
+        `  Or stop it (Windows):  netstat -ano | findstr :${config.port}   then   taskkill /PID <number> /F\n` +
+        `  Or use another port:   set PORT=8788   (and set PREZO_AI_URL to match in .env.local)\n`)
+    } else { app.log.error(e) }
+    process.exit(1)
+  })
 }

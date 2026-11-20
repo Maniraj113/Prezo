@@ -1,14 +1,9 @@
 import pg from 'pg';
+import { dbConfig, loadEnvFile } from './lib/prezo_db_config.mjs';
+loadEnvFile('.env.local');
 
 async function main() {
-  const client = new pg.Client({
-    host: '8.231.89.226',
-    port: 5432,
-    database: 'postgres',
-    user: 'postgres',
-    password: 'PrezoDb2026Secure!',
-    ssl: false
-  });
+  const client = new pg.Client(dbConfig());
   await client.connect();
   console.log('Connected to AlloyDB.');
 

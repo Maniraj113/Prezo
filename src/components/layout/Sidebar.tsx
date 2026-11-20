@@ -11,7 +11,7 @@ import {
   LayoutDashboard, Stethoscope, ClipboardList,
   LogOut, Package, ChevronRight, Zap, Users,
   BarChart3, FileSpreadsheet, CalendarDays, CalendarRange,
-  Menu, Shield, Gauge
+  Menu, Shield, Gauge, Sparkles
 } from 'lucide-react'
 import { getTenantBranding } from '@/lib/config/tenant'
 import { useHasMounted } from '@/lib/hooks'
@@ -25,6 +25,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard',          label: 'Overview',       icon: LayoutDashboard, roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
+  { href: '/prezo',              label: "Today's prep (AI)", icon: Sparkles,       roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/planner',   label: 'Daily Planner', icon: Zap,             roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/doctors',  label: 'My Doctors',     icon: Stethoscope,     roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },
   { href: '/dashboard/visits',   label: 'Visit Log',      icon: ClipboardList,   roles: ['rep', 'division_manager', 'admin', 'area_manager', 'ceo'] },

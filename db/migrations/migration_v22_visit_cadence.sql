@@ -150,7 +150,7 @@ BEGIN
       count(*) FILTER (WHERE who = 'd')::int AS dm_visits,
       array_agg(DISTINCT vday) FILTER (WHERE who = 'd') AS dm_visit_days,
       count(*) FILTER (WHERE who = 'o')::int AS other_visits,
-      max(visit_date) AS last_visit
+      max(visit_date)::timestamptz AS last_visit
     FROM vb
     GROUP BY vb.doctor_id
   ),

@@ -1,0 +1,25 @@
+{
+  "viewer": { "rep_id": "sample-rep", "language": "ta", "strengths": ["cricket", "tech"] },
+  "date": "2026-11-20",
+  "doctors": [
+    {
+      "doctor_id": "sample-1",
+      "specialty": "Paediatrics",
+      "age_band": "younger",
+      "locality": { "area": "T Nagar", "city": "Chennai" },
+      "interests": ["cricket", "gaming"],
+      "workload": "high",
+      "best_time": "evening",
+      "open_signals": [{ "type": "new_clinic", "detail": "Planning to open a new clinic soon" }]
+    },
+    {
+      "doctor_id": "sample-2",
+      "specialty": "Diabetology",
+      "age_band": "senior",
+      "locality": { "area": "Edappally", "city": "Kochi" },
+      "interests": [],
+      "workload": "low",
+      "open_signals": []
+    }
+  ]
+}
