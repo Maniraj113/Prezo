@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 // The dashboard tests read a real Supabase database. They run only when the
 // database keys are set (integration run) and are skipped in a plain unit run.
 const hasDatabase = Boolean(
+  process.env.TEST_LIVE_DB === 'true' &&
   process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
 )
 

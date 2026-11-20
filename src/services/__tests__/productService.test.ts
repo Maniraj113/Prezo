@@ -3,6 +3,7 @@ import { isAllProductsDivision, getActiveProducts } from '../productService'
 import { createAdminClient } from '@/lib/supabase/server'
 
 const hasDatabase = Boolean(
+  process.env.TEST_LIVE_DB === 'true' &&
   process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)
 )
 

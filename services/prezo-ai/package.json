@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Prezo AI: standalone, stateless talk-card agent service. Context pack in, cards out. No database.",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "node --experimental-require-module ./node_modules/vitest/vitest.mjs run"
   },
   "dependencies": {
     "fastify": "^5.0.0",

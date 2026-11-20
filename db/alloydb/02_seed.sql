@@ -5,17 +5,17 @@ SET client_encoding = 'UTF8';
 BEGIN;
 
 INSERT INTO employees (id, emp_code, name, role, division, headquarters, email, phone, preferred_language, languages, strengths, status) VALUES
-  ('30000000-0000-4000-8000-000000000001', 'EMP-001', 'Kavitha Raman', 'ceo', NULL, NULL, 'kavitha.raman@prezo.example.com', '90000 00001', 'en', '{}'::text[], '{}'::text[], 'active'),
+  ('30000000-0000-4000-8000-000000000001', 'EMP-001', 'Maniraj', 'ceo', NULL, NULL, 'maniraj@prezo.example.com', '90000 00001', 'en', '{}'::text[], '{}'::text[], 'active'),
   ('30000000-0000-4000-8000-000000000002', 'EMP-002', 'Suresh Iyer', 'division_manager', 'Alpha', 'Chennai', 'suresh.iyer@prezo.example.com', '90000 00002', 'en', '{}'::text[], '{}'::text[], 'active'),
-  ('30000000-0000-4000-8000-000000000003', 'EMP-003', 'Meena Pillai', 'division_manager', 'Beta', 'Kochi', 'meena.pillai@prezo.example.com', '90000 00003', 'en', '{}'::text[], '{}'::text[], 'active'),
+  ('30000000-0000-4000-8000-000000000003', 'EMP-003', 'Manoj Sharma', 'division_manager', 'Beta', 'Kochi', 'manoj.sharma@prezo.example.com', '90000 00003', 'en', '{}'::text[], '{}'::text[], 'active'),
   ('30000000-0000-4000-8000-000000000004', 'EMP-004', 'Anil Kumar', 'area_manager', 'Alpha', 'Chennai', 'anil.kumar@prezo.example.com', '90000 00004', 'ta', '{}'::text[], '{}'::text[], 'active'),
-  ('30000000-0000-4000-8000-000000000005', 'EMP-005', 'Latha Menon', 'area_manager', 'Beta', 'Kochi', 'latha.menon@prezo.example.com', '90000 00005', 'ml', '{}'::text[], '{}'::text[], 'active'),
+  ('30000000-0000-4000-8000-000000000005', 'EMP-005', 'Deepak Joshi', 'area_manager', 'Beta', 'Kochi', 'deepak.joshi@prezo.example.com', '90000 00005', 'ml', '{}'::text[], '{}'::text[], 'active'),
   ('30000000-0000-4000-8000-000000000006', 'EMP-101', 'Karthik S', 'rep', 'Alpha', 'Chennai', 'karthik.s@prezo.example.com', '90000 00101', 'ta', ARRAY['ta','en']::text[], ARRAY['cricket','tech']::text[], 'active'),
-  ('30000000-0000-4000-8000-000000000007', 'EMP-102', 'Divya M', 'rep', 'Alpha', 'Madurai', 'divya.m@prezo.example.com', '90000 00102', 'ta', ARRAY['ta','en']::text[], ARRAY['temples','travel','heritage']::text[], 'active'),
+  ('30000000-0000-4000-8000-000000000007', 'EMP-102', 'Rohan Verma', 'rep', 'Alpha', 'Madurai', 'rohan.verma@prezo.example.com', '90000 00102', 'ta', ARRAY['ta','en']::text[], ARRAY['temples','travel','heritage']::text[], 'active'),
   ('30000000-0000-4000-8000-000000000008', 'EMP-103', 'Rahul Verma', 'rep', 'Alpha', 'Chennai', 'rahul.verma@prezo.example.com', '90000 00103', 'hi', ARRAY['hi','en']::text[], ARRAY['movies','fitness','cricket']::text[], 'on_leave'),
-  ('30000000-0000-4000-8000-000000000009', 'EMP-104', 'Anita Joseph', 'rep', 'Beta', 'Kochi', 'anita.joseph@prezo.example.com', '90000 00104', 'ml', ARRAY['ml','en']::text[], ARRAY['travel','music','family']::text[], 'active'),
+  ('30000000-0000-4000-8000-000000000009', 'EMP-104', 'Arun Kumar', 'rep', 'Beta', 'Kochi', 'arun.kumar@prezo.example.com', '90000 00104', 'ml', ARRAY['ml','en']::text[], ARRAY['travel','music','family']::text[], 'active'),
   ('30000000-0000-4000-8000-000000000010', 'EMP-105', 'Faisal K', 'rep', 'Beta', 'Kochi', 'faisal.k@prezo.example.com', '90000 00105', 'ml', ARRAY['ml','en']::text[], ARRAY['cricket','football']::text[], 'active'),
-  ('30000000-0000-4000-8000-000000000011', 'EMP-106', 'Priyanka R', 'rep', 'Beta', 'Coimbatore', 'priyanka.r@prezo.example.com', '90000 00106', 'ta', ARRAY['ta','en']::text[], ARRAY['tech','gaming','startups']::text[], 'active');
+  ('30000000-0000-4000-8000-000000000011', 'EMP-106', 'Rajesh Patel', 'rep', 'Beta', 'Coimbatore', 'rajesh.patel@prezo.example.com', '90000 00106', 'ta', ARRAY['ta','en']::text[], ARRAY['tech','gaming','startups']::text[], 'active');
 
 UPDATE employees SET manager_id = '30000000-0000-4000-8000-000000000001' WHERE id = '30000000-0000-4000-8000-000000000002';
 UPDATE employees SET manager_id = '30000000-0000-4000-8000-000000000001' WHERE id = '30000000-0000-4000-8000-000000000003';
