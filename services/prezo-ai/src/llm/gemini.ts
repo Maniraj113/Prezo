@@ -64,7 +64,9 @@ export class GeminiLlm implements Llm {
     const level = process.env.GEMINI_THINKING ?? 'low'
     if (level === 'off' || level === 'default') return body
     const gc = (body.generationConfig ?? {}) as Record<string, unknown>
-    return { ...body, generationConfig: { ...gc, thinkingConfig: { thinkingLevel: level } } }
+    // Gemini 2.5 Flash takes a token budget (0 turns thinking off, the cheapest). Newer models take a level.
+    const cfg = /2\.5/.test(this.model) ? { thinkingBudget: level === 'off' || level === 'low' ? 0 : -1 } : { thinkingLevel: level }
+    return { ...body, generationConfig: { ...gc, thinkingConfig: cfg } }
   }
 
   private async call(body: Record<string, unknown>, label = 'call'): Promise<GeminiResponse> {

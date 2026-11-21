@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildCard, makeDefaultPlan } from '../src/agent/agent.js'
 import { fallbackBrief, parseBrief, researchBrief } from '../src/agent/research.js'
 import { createTools } from '../src/agent/tools.js'
+import { loadConfig } from '../src/config.js'
 import { MockLlm } from '../src/llm/mock.js'
 import type { GroundedResult } from '../src/llm/types.js'
 import { doctor, mockConfig, pack } from './helpers.js'
@@ -131,7 +132,7 @@ describe('interests: the doctor, then public sources, then (last resort) a label
 
   it('a doctor with no recorded interests gets a personal angle from a public interest found by research', async () => {
     const llm = new FakeResearchLlm(BRIEF.replace('PERSONA:', 'INTERESTS: carnatic music\nPERSONA:'))
-    const config = mockConfig(); const p = pack([doctor({ interests: [], age_band: 'unknown', open_signals: [] })])
+    const config = loadConfig({ AI_MODE: 'mock', PREP_MODE: 'full' } as NodeJS.ProcessEnv); const p = pack([doctor({ interests: [], age_band: 'unknown', open_signals: [] })])
     const r = await buildCard(p, p.doctors[0], { llm, config, tools: createTools(config, llm) })
     if (!r.ok) throw new Error(r.reason)
     const personal = r.card.angles.find((a) => a.type === 'personal')

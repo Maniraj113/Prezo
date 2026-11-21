@@ -7,7 +7,7 @@ import {
 import type { Config } from '../config.js'
 import type { Llm } from '../llm/types.js'
 import { COMPOSE_SYSTEM, PROMPT_VERSION } from '../prompts/index.js'
-import { moreLinks, researchBrief, type Brief } from './research.js'
+import { fallbackBrief, moreLinks, researchBrief, type Brief } from './research.js'
 import { ComposeOut, type ComposeInput } from './compose.js'
 import { readTheRoom } from './readTheRoom.js'
 import { effectiveInterests, momentSignals, rankAngles, selectAngles } from './scoring.js'
@@ -28,13 +28,14 @@ export const MIN_RELEVANCE = 2
 export type BuildResult = { ok: true; card: Card } | { ok: false; reason: string }
 
 /** Which searches to run. The queries come from the research brief (the model's reading of this doctor), not from tables. */
-export function makeDefaultPlan(types: string[], d: DoctorContext, date: string, interests: string[], brief: Brief): ToolCall[] {
+export function makeDefaultPlan(types: string[], d: DoctorContext, date: string, interests: string[], brief: Brief, lite = false): ToolCall[] {
   const calls: ToolCall[] = []
   const city = d.locality.city || d.locality.area || ''
   const common = { specialty: d.specialty, institution: d.institution ?? '', place: city, date }
   if (types.includes('academic')) {
     calls.push({ tool: 'pubmed', angle: 'academic', args: { specialty: d.specialty, topic: brief.academic_query } })
-    calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic: brief.academic_query, date } })
+    // PubMed is free. The Google Search paper search is only used in full mode.
+    if (!lite) calls.push({ tool: 'scholar', angle: 'academic', args: { specialty: d.specialty, topic: brief.academic_query, date } })
   }
   if (types.includes('moment')) {
     const sig = d.open_signals.find((s) => s.type === 'new_clinic' || s.type === 'expansion')
@@ -85,7 +86,8 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
 
   // 1. Research brief first: who is this doctor, what do public sources say, and what should we search for? (model + Google Search)
   const tBrief = Date.now()
-  const brief = await researchBrief(doctor, pack.date, llm, warnings)
+  // Lite mode skips the per-doctor Google Search research (the costly part) and uses plain queries built from the doctor's details.
+  const brief = config.prepMode === 'full' ? await researchBrief(doctor, pack.date, llm, warnings) : fallbackBrief(doctor)
   console.log(`[timing] brief ${Date.now() - tBrief}ms from_model=${brief.from_model} interests=${brief.interests.join('|') || 'none'} academic="${brief.academic_query}" news="${brief.news_query}"`)
 
   // 2. Score (code). Interests: the doctor's own, else found in public sources, else (last resort) the age-band guess.
@@ -95,7 +97,7 @@ export async function buildCard(pack: ContextPack, doctor: DoctorContext, deps: 
   if (types.length < 3) return { ok: false, reason: 'insufficient_context: fewer than 3 angle types are possible for this doctor' }
   const { interests, guessed, source: interestSource } = effectiveInterests(doctor, brief.interests)
   const why = `Ranked for this doctor: ${selected.map((s) => `${s.type} (${s.reasons[0]})`).join('; ')}.`
-  const plan = makeDefaultPlan(types, doctor, pack.date, interests, brief).slice(0, config.maxToolCalls)
+  const plan = makeDefaultPlan(types, doctor, pack.date, interests, brief, config.prepMode === 'lite').slice(0, config.maxToolCalls)
 
   // 3. Act (tools, read-only)
   const tTools = Date.now()

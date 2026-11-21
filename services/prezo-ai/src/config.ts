@@ -18,6 +18,10 @@ export interface Config {
   gcpProject: string
   gcpLocation: string
   maxToolCalls: number
+  /** 'lite' (default): cheap. No per-doctor research search, shared daily searches. 'full': research each doctor with Google Search. */
+  prepMode: 'lite' | 'full'
+  /** How long a shared search result is reused, in minutes. */
+  searchCacheMinutes: number
   toolTimeoutMs: number
   cardTimeoutMs: number
   sourceCheck: boolean
@@ -48,7 +52,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mode,
     token: env.AI_SERVICE_TOKEN || '',
     geminiApiKey: env.GEMINI_API_KEY || '',
-    geminiModel: env.GEMINI_MODEL || 'gemini-3.8-flash',
+    geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
     ttsModel: env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts',
     ttsVoice: env.GEMINI_TTS_VOICE || 'Kore',
     ttsLocation: env.GEMINI_TTS_LOCATION || 'us-central1',
@@ -56,6 +60,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     gcpProject: env.GOOGLE_CLOUD_PROJECT || '',
     gcpLocation: env.GOOGLE_CLOUD_LOCATION || 'global',
     maxToolCalls: num(env.MAX_TOOL_CALLS, 8),
+    prepMode: env.PREP_MODE === 'full' ? 'full' : 'lite',
+    searchCacheMinutes: num(env.SEARCH_CACHE_MINUTES, 720),
     toolTimeoutMs: num(env.TOOL_TIMEOUT_MS, 30000),
     cardTimeoutMs: num(env.CARD_TIMEOUT_MS, 120000),
     sourceCheck: env.SOURCE_CHECK ? env.SOURCE_CHECK === 'true' : mode === 'live',
