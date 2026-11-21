@@ -71,3 +71,4 @@ testing/walkthrough_*.mjs
 ai_speech_output.txt
 eval_output.txt
 services/prezo-ai/eval_results.json
+*.whl
