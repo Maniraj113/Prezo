@@ -26,9 +26,9 @@ Gemini on Vertex AI (Gemini Flash; 2.5 Flash default, set in config) for audio u
 
 ## Impact of your solution
 
-Target outcomes, to be measured in a pilot (not yet claimed): less time to log a visit by voice than by typing; more visits with notes, products and next step filled; reps using talk cards and doctor response tracked per angle; and one consistent quality of preparation for new and senior reps, in four languages. Estimated economics: Rs 199 per rep per month for the voice log, with AI cost around Rs 0.25 per logged visit, so roughly Rs 35-65 per rep per month, against Rs 300-450 per rep per month seen for competing field-force tools. These are estimates to verify against Google pricing and real usage.
+Target outcomes, to be measured in a 30-day pilot with pharma field teams in India (not yet claimed): less time to log a visit by voice than by typing; more visits with notes, products and next step filled; reps using talk cards, with doctor response tracked per angle; reply time of the live voice agent shown on screen; and one consistent quality of preparation for new and senior reps, in four languages. Commercial model: a per-rep, per-month subscription, priced after the pilot so that it covers Google AI and hosting cost with a healthy margin. Unit economics tracked: cost per logged visit and per live conversation minute from real Google bills. India first (Tamil Nadu and Kerala, then Hindi belt).
 
-(607/1024)
+(708/1024)
 
 ## Should this attempt be taken forward for evaluation?
 
