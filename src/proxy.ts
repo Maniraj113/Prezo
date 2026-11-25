@@ -70,9 +70,10 @@ export async function proxy(request: NextRequest) {
 
   const hasAuth = hasSupabaseUser || !!devAuthEmployeeId
 
-  // 1. Root route: if not authenticated, redirect directly to /login (no client-side spinner/blink)
+  // 1. Root route: a visitor who is not signed in sees the public website (served from /site, the address bar stays "/").
+  // Signed-in users still go straight to their dashboard (see app/page.tsx).
   if (!hasAuth && pathname === '/') {
-    return NextResponse.redirect(new URL('/login', request.url))
+    return NextResponse.rewrite(new URL('/site', request.url))
   }
 
   // 2. Protect all routes under /dashboard
