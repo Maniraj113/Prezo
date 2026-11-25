@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AiServiceError, aiHealth, extractSignals, generateCards } from './aiClient'
+import { AiServiceError, aiHealth, createLiveToken, extractSignals, generateCards } from './aiClient'
 import type { ContextPack } from './types'
 
 const pack = { viewer: { rep_id: 'r', language: 'en', strengths: [] }, date: '2026-11-20', doctors: [] } as ContextPack
@@ -41,5 +41,16 @@ describe('AI service client', () => {
   it('health returns null instead of throwing when the service is down', async () => {
     expect(await aiHealth((async () => { throw new Error('x') }) as unknown as typeof fetch)).toBeNull()
     expect(await aiHealth(ok({ status: 'ok', mode: 'mock', model: 'm' }))).toMatchObject({ mode: 'mock' })
+  })
+
+  it('asks the AI service for a live voice token, and refuses a demo-mode service', async () => {
+    vi.stubEnv('PREZO_AI_URL', 'http://ai.test:9000')
+    let seen = '', method = ''
+    const live = (async (u: string, init: RequestInit) => { seen = u; method = String(init.method); return new Response(JSON.stringify({ token: 'auth_tokens/x', model: 'm', expires_at: 'e', start_by: 's', meta: { mode: 'live', model: 'm' } })) }) as unknown as typeof fetch
+    expect((await createLiveToken(live)).token).toBe('auth_tokens/x')
+    expect(seen).toBe('http://ai.test:9000/v1/live:token'); expect(method).toBe('POST')
+    await expect(createLiveToken(ok({ token: 't', meta: { mode: 'mock' } }))).rejects.toThrow(/demo mode/)
+    const refused = (async () => new Response(JSON.stringify({ error: { message: 'Live voice needs AI_MODE=live.' } }), { status: 501 })) as unknown as typeof fetch
+    await expect(createLiveToken(refused)).rejects.toMatchObject({ status: 501 })
   })
 })

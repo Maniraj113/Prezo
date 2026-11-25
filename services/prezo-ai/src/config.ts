@@ -11,6 +11,8 @@ export interface Config {
   geminiApiKey: string
   geminiModel: string
   ttsModel: string
+  /** Gemini Live (voice to voice) model. Confirm the exact name in Google AI Studio: run `npm run prezo:live:check`. */
+  liveModel: string
   ttsVoice: string
   ttsLocation: string
   /** aistudio = Google AI Studio API key. vertex = Vertex AI with your Google sign-in (Cloud credits pay). */
@@ -53,6 +55,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     token: env.AI_SERVICE_TOKEN || '',
     geminiApiKey: env.GEMINI_API_KEY || '',
     geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    liveModel: env.GEMINI_LIVE_MODEL || 'gemini-3.1-flash-live-preview',
     ttsModel: env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts',
     ttsVoice: env.GEMINI_TTS_VOICE || 'Kore',
     ttsLocation: env.GEMINI_TTS_LOCATION || 'us-central1',

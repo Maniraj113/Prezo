@@ -81,6 +81,9 @@ npm test                 # app: 266 tests
 npm run prezo:ai:test    # AI service: 44 tests
 ```
 
+## Live voice (talk to Prezo)
+Tap **Talk to Prezo (voice)** on a doctor's card (or open `/prezo/live`). A hands-free, interruptible conversation with Gemini Live in Tamil, Malayalam, Hindi or English; it looks up the doctor's last visit, drafts the visit for the rep to confirm, and hands off to the rep when judgement is needed. Needs `AI_MODE=live` and an AI Studio key. Check your key and pick the model with `npm run prezo:live:check`. Details, files, demo script and what is not yet tested against the real service: `docs/live-voice.md`.
+
 ## Troubleshooting
 - **Pages show errors like `Cannot find module ... [turbopack]_runtime.js` or `ENOENT ... .next`:** two dev servers overlapped. Stop every `npm run dev`, delete the `.next` folder, start one again.
 - **`npm install` fails with `Cannot read properties of null (reading 'edgesOut')`:** the service folder already has an `.npmrc` that avoids this. Run installs from the repo root with `npm run prezo:ai:install`.

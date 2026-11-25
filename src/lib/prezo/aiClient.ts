@@ -73,3 +73,12 @@ export async function extractVoice(body: { audio_base64: string; mime: string; l
 export async function extractSpeech(body: { text: string; language?: string }, f?: typeof fetch): Promise<{ wav_base64: string; mime: string }> {
   return call<{ wav_base64: string; mime: string }>('/v1/speech:generate', { method: 'POST', body: JSON.stringify(body) }, f)
 }
+
+export interface LiveToken { token: string; model: string; expires_at: string; start_by: string; meta: { mode: 'mock' | 'live'; model: string } }
+
+/** A single-use token so the rep's browser can talk to Gemini Live directly. The AI service holds the API key; the browser never sees it. */
+export async function createLiveToken(f?: typeof fetch): Promise<LiveToken> {
+  const r = await call<LiveToken>('/v1/live:token', { method: 'POST', body: '{}' }, f)
+  if (r.meta?.mode !== 'live' || !r.token) throw new AiServiceError('The AI service is in demo mode, so live voice is not available.')
+  return r
+}

@@ -16,10 +16,12 @@
     "prezo:ai:test": "npm --prefix services/prezo-ai test",
     "prezo:db:load": "node testing/load_alloydb.mjs all --yes",
     "prezo:verify": "node testing/prezo_verify.mjs",
-    "prezo:ai:check": "node testing/ai_live_check.mjs"
+    "prezo:ai:check": "node testing/ai_live_check.mjs",
+    "prezo:live:check": "node testing/live_check.mjs"
   },
   "dependencies": {
     "@google-cloud/bigquery": "^8.3.1",
+    "@google/genai": "^3.6.1",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.105.1",
     "clsx": "^2.1.1",

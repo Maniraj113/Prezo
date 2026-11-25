@@ -206,3 +206,16 @@ export const JudgeOut = z.object({
   verdicts: z.array(z.object({ type: z.string().max(20), score: z.number().int().min(0).max(3), reason: z.string().max(240) })),
 })
 export type JudgeOut = z.infer<typeof JudgeOut>
+
+// ---- Live voice: a short-lived, single-use token so the rep's browser can talk to Gemini Live directly. The API key never leaves this service. ----
+export const LiveTokenResponse = z.object({
+  /** Looks like "auth_tokens/...". The browser uses it in place of an API key, once, for one conversation. */
+  token: z.string().min(1),
+  model: z.string().min(1),
+  /** When the conversation must end (ISO time). */
+  expires_at: z.string(),
+  /** The token must be used to start a conversation before this time (ISO time). */
+  start_by: z.string(),
+  meta: z.object({ mode: z.enum(['mock', 'live']), model: z.string() }),
+})
+export type LiveTokenResponse = z.infer<typeof LiveTokenResponse>

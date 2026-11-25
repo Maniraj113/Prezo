@@ -19,6 +19,7 @@ export default async function CardPage(props: { params: Promise<{ doctorId: stri
   return (
     <>
       <Link href={back} className="small">← Today</Link>
+      <Link href={`/prezo/live?rep=${rep.emp_code}&doctor=${doctorId}`} className="btn small alt" style={{ margin: '8px 0' }}>🎙 Talk to Prezo (voice)</Link>
       <h1>{formatDoctorName(d.name)}</h1>
       <p className="sub">{d.specialty} · {d.area}, {d.city}</p>
       <div className="row" style={{ marginBottom: 8 }}>

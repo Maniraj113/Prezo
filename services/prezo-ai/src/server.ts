@@ -13,6 +13,7 @@ import { createTokenProvider } from './llm/googleAuth.js'
 import { MockLlm } from './llm/mock.js'
 import type { Llm } from './llm/types.js'
 import { extractSignals } from './signals/extract.js'
+import { LiveTokenError, mintLiveToken } from './liveToken.js'
 
 type FetchLike = typeof fetch
 
@@ -107,6 +108,16 @@ export function buildServer(config: Config, opts: { llm?: Llm; fetchImpl?: Fetch
       const out = await llm.speech({ text: parsed.data.text, model: config.ttsModel, voice: config.ttsVoice })
       return { ...out, mime: 'audio/wav', meta: { mode: config.mode, model: config.ttsModel } }
     } catch (e) { const p = problem(502, 'model_error', String((e as Error).message).slice(0, 200)); return reply.code(p.status).send(p.body) }
+  })
+
+  // Live voice: hand the rep's browser a single-use token. Gemini Live then runs browser to Google, with no key in the browser.
+  app.post('/v1/live:token', async (_req, reply) => {
+    try { return await mintLiveToken(config, fetchImpl) }
+    catch (e) {
+      const err = e as Error
+      const p = e instanceof LiveTokenError ? problem(e.status, e.code, err.message) : problem(502, 'model_error', String(err.message).slice(0, 160))
+      return reply.code(p.status).send(p.body)
+    }
   })
 
   app.post('/v1/voice:extract', { bodyLimit: 8 * 1024 * 1024 }, async (req, reply) => {
