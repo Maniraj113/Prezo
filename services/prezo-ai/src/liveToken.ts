@@ -1,5 +1,5 @@
 // Gemini Live ephemeral token. The browser gets a single-use token (never the API key) and connects to Gemini Live itself,
-// so audio does not have to pass through this service. Only the Gemini Developer API (AI Studio key) supports these tokens.
+// so audio does not have to pass through this service. Only the Gemini Developer API (AI Studio key) issues these tokens.
 import type { Config } from './config.js'
 import { LiveTokenResponse } from './contract.js'
 
@@ -15,8 +15,9 @@ export const START_WITHIN_SECONDS = 60
 
 export async function mintLiveToken(config: Config, fetchImpl: typeof fetch = fetch, now: () => number = Date.now): Promise<LiveTokenResponse> {
   if (config.mode !== 'live') throw new LiveTokenError('Live voice needs AI_MODE=live.', 501, 'not_supported')
-  if (config.backend === 'vertex') throw new LiveTokenError('Live voice tokens need a Google AI Studio key (GEMINI_BACKEND=aistudio). Vertex AI is not supported here yet.', 501, 'not_supported')
-  if (!config.geminiApiKey) throw new LiveTokenError('GEMINI_API_KEY is not set.', 501, 'not_supported')
+  // Live voice tokens come from the Gemini Developer API, so they need an AI Studio key even when cards and notes run on Vertex AI.
+  // The key is used for nothing else in that case.
+  if (!config.geminiApiKey) throw new LiveTokenError('Live voice needs GEMINI_API_KEY (an AI Studio key). It is needed even when the rest of the service runs on Vertex AI.', 501, 'not_supported')
   const t = now()
   const expireTime = new Date(t + SESSION_MINUTES * 60_000).toISOString()
   const newSessionExpireTime = new Date(t + START_WITHIN_SECONDS * 1000).toISOString()

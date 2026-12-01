@@ -23,11 +23,25 @@ describe('live voice token', () => {
     expect(JSON.stringify(r)).not.toContain('test-key')
   })
 
-  it('refuses demo mode, Vertex and a missing key with a clear message', async () => {
+  it('refuses demo mode and a missing key with a clear message', async () => {
     const never = (async () => { throw new Error('must not call Google') }) as unknown as typeof fetch
     await expect(mintLiveToken(loadConfig({ AI_MODE: 'mock' } as NodeJS.ProcessEnv), never)).rejects.toMatchObject({ status: 501 })
-    await expect(mintLiveToken(live({ GEMINI_BACKEND: 'vertex' }), never)).rejects.toThrow(/AI Studio/)
     await expect(mintLiveToken(loadConfig({ AI_MODE: 'live' } as NodeJS.ProcessEnv), never)).rejects.toThrow(/GEMINI_API_KEY/)
+    // Vertex without a key cannot make a live token either, and the message says why.
+    await expect(mintLiveToken(loadConfig({ AI_MODE: 'live', GEMINI_BACKEND: 'vertex', GOOGLE_CLOUD_PROJECT: 'p' } as NodeJS.ProcessEnv), never)).rejects.toThrow(/even when the rest of the service runs on Vertex/)
+  })
+
+  it('still makes a live token when cards and notes run on Vertex, as the deployed service does, if a key is set', async () => {
+    const f = (async () => new Response(JSON.stringify({ name: 'auth_tokens/v1' }))) as unknown as typeof fetch
+    const r = await mintLiveToken(live({ GEMINI_BACKEND: 'vertex', GOOGLE_CLOUD_PROJECT: 'p' }), f)
+    expect(r.token).toBe('auth_tokens/v1')
+  })
+
+  it('is guarded by the service token like every other route: no bearer, no live token', async () => {
+    const ok = (async () => new Response(JSON.stringify({ name: 'auth_tokens/zzz' }))) as unknown as typeof fetch
+    const app = buildServer(live({ AI_SERVICE_TOKEN: 'secret' }), { fetchImpl: ok })
+    expect((await app.inject({ method: 'POST', url: '/v1/live:token' })).statusCode).toBe(401)
+    expect((await app.inject({ method: 'POST', url: '/v1/live:token', headers: { authorization: 'Bearer secret' } })).statusCode).toBe(200)
   })
 
   it('reports a Google error and a reply without a token', async () => {

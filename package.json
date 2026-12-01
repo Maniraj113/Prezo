@@ -17,7 +17,8 @@
     "prezo:db:load": "node testing/load_alloydb.mjs all --yes",
     "prezo:verify": "node testing/prezo_verify.mjs",
     "prezo:ai:check": "node testing/ai_live_check.mjs",
-    "prezo:live:check": "node testing/live_check.mjs"
+    "prezo:live:check": "node testing/live_check.mjs",
+    "prezo:demo:preflight": "node testing/demo_preflight.mjs"
   },
   "dependencies": {
     "@google-cloud/bigquery": "^8.3.1",

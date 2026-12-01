@@ -36,9 +36,9 @@ Rep phone (browser)                         Prezo AI service (Cloud Run)        
 | Model check | `npm run prezo:live:check` (`testing/live_check.mjs`) |
 
 ## Set up (once)
-1. `services/prezo-ai/.env`: `AI_MODE=live`, `GEMINI_API_KEY=<AI Studio key>`. Live voice tokens need an **AI Studio** key. `GEMINI_BACKEND=vertex` is not supported for this feature.
+1. `services/prezo-ai/.env`: `AI_MODE=live`, `GEMINI_API_KEY=<AI Studio key>`. Live voice tokens come from the Gemini Developer API, so they need an **AI Studio** key even if cards and notes run on Vertex (`GEMINI_BACKEND=vertex`); then the key is used only for live voice. If the service is reachable from the internet, also set `AI_SERVICE_TOKEN` (and `PREZO_AI_TOKEN` on the app), or anyone can create tokens on your key.
 2. Run `npm run prezo:live:check`. It lists the Live models your key can use and tests token creation. Put the model name in `GEMINI_LIVE_MODEL` (default in code: `gemini-3.1-flash-live-preview`, **unverified**: confirm it with the check).
-3. Start the AI service and the app as in the README, open a doctor's card, tap **Talk to Prezo (voice)**. Browsers need HTTPS or localhost for the microphone.
+3. Run `npm run prezo:demo:preflight`: it checks the AI service, the live token, the app, the database and the live screen, and says what to fix. Then start the AI service and the app as in the README, open a doctor's card, tap **Talk to Prezo (voice)**. Browsers need HTTPS or localhost for the microphone.
 
 ## Demo script (covers the hackathon list)
 1. Start, say in Tamil or Tanglish: "Doctor-ku last time enna promise pannen?" The answer comes from the database (grounded).
