@@ -11,7 +11,15 @@ export default async function PrezoHome() {
     <>
       <h1>Who are you?</h1>
       <p className="sub">Pick a rep. Demo only: no login.</p>
-      {error && <div className="banner red"><b>Database not reachable.</b> {error}<br />See README: Local verification.</div>}
+      {error && (
+        <div className="banner red">
+          <b>Database is waking up or unreachable.</b> If the database was paused (scale-to-zero), it takes ~20 seconds to wake.
+          <div className="small" style={{ marginTop: 4 }}>{error}</div>
+          <div style={{ marginTop: 8 }}>
+            <Link href="/prezo" className="btn small">Retry now</Link>
+          </div>
+        </div>
+      )}
       {reps.map((r) => (
         <Link key={r.id} href={`/prezo/today?rep=${r.emp_code}`} className="card link-card">
           <div className="row between">

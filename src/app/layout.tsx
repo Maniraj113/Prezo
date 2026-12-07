@@ -31,12 +31,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=2', sizes: 'any' },
-      { url: '/icon.png?v=2', sizes: '192x192' },
-      { url: '/icon-512.png?v=2', sizes: '512x512' },
+      { url: '/favicon.ico?v=3', sizes: 'any' },
+      { url: '/icon.png?v=3', sizes: '192x192' },
+      { url: '/icon-512.png?v=3', sizes: '512x512' },
     ],
     apple: [
-      { url: '/icon.png?v=2', sizes: '192x192' },
+      { url: '/icon.png?v=3', sizes: '192x192' },
     ],
   },
   openGraph: {

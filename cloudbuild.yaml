@@ -37,8 +37,9 @@ steps:
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'
+      - '--min-instances=0'
       - '--set-env-vars'
-      - 'ALLOYDB_HOST=${_ALLOYDB_HOST},ALLOYDB_USER=postgres,ALLOYDB_PASSWORD=PrezoDb2026Secure!,ALLOYDB_DATABASE=postgres,ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL},NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY},SUPABASE_SERVICE_KEY=${_SUPABASE_KEY},PREZO_AI_URL=${_AI_URL},BIGQUERY_PROJECT_ID=meu-amor-prod-2026,BIGQUERY_ANALYTICS_DATASET=meu_amor_analytics,PREZO_AI_TIMEOUT_MS=120000'
+      - 'ALLOYDB_INSTANCE_URI=${_ALLOYDB_INSTANCE_URI},ALLOYDB_HOST=127.0.0.1,ALLOYDB_USER=postgres,ALLOYDB_PASSWORD=${_ALLOYDB_PASSWORD},ALLOYDB_DATABASE=postgres,PGSSL=false,PREZO_DEMO_OPEN=true,ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_ALLOW_DEV_LOGIN=true,NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL},NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY},SUPABASE_SERVICE_KEY=${_SUPABASE_KEY},PREZO_AI_URL=${_AI_URL},BIGQUERY_PROJECT_ID=meu-amor-prod-2026,BIGQUERY_ANALYTICS_DATASET=meu_amor_analytics,PREZO_AI_TIMEOUT_MS=120000'
 
 substitutions:
   _IMAGE_NAME: 'asia-south1-docker.pkg.dev/meu-amor-prod-2026/meu-amor-app-repo/prezo-app'
@@ -49,7 +50,8 @@ substitutions:
   _POSTHOG_KEY: 'phc_CXENh6AymvoWrFNouXqTwZmV5DTqJKaQ54H9McnnNxiJ'
   _POSTHOG_HOST: 'https://us.i.posthog.com'
   _ALLOW_DEV_LOGIN: 'true'
-  _ALLOYDB_HOST: '8.231.89.226'
+  _ALLOYDB_INSTANCE_URI: 'projects/meu-amor-prod-2026/locations/asia-southeast1/clusters/prezo-express/instances/prezo-primary'
+  _ALLOYDB_PASSWORD: ''
   _AI_URL: 'https://prezo-ai-1093797978925.asia-south1.run.app'
 
 images:

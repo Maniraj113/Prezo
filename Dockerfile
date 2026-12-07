@@ -28,6 +28,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
 
+# Install AlloyDB Auth Proxy for mTLS connection to AlloyDB Express (scale-to-zero compatible)
+RUN wget -qO /usr/local/bin/alloydb-auth-proxy https://storage.googleapis.com/alloydb-auth-proxy/v1.18.0/alloydb-auth-proxy.linux.amd64 && \
+    chmod +x /usr/local/bin/alloydb-auth-proxy
+
 # Security: Run as dedicated non-root user
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
@@ -38,6 +42,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+RUN printf '#!/bin/sh\nif [ -n "$ALLOYDB_INSTANCE_URI" ]; then\n  /usr/local/bin/alloydb-auth-proxy --public-ip --port="${ALLOYDB_PORT:-5432}" "$ALLOYDB_INSTANCE_URI" &\nfi\nexec node server.js\n' > /app/start.sh && \
+    chmod +x /app/start.sh && chown nextjs:nodejs /app/start.sh
+
 USER nextjs
 
 EXPOSE 8080
@@ -45,5 +52,5 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/health || exit 1
 
-CMD ["node", "server.js"]
+CMD ["/app/start.sh"]
 

@@ -12,7 +12,7 @@ export function loadEnvFile(file = '.env.local', env = process.env) {
 
 export function dbConfig(env = process.env) {
   const ssl = env.PGSSL === 'true' ? { rejectUnauthorized: false } : false
-  if (env.DATABASE_URL) return { connectionString: env.DATABASE_URL, ssl, connectionTimeoutMillis: 10000 }
+  if (env.DATABASE_URL) return { connectionString: env.DATABASE_URL, ssl, connectionTimeoutMillis: 35000 }
   const host = env.ALLOYDB_HOST || env.PGHOST
   if (!host) throw new Error('Database not configured. Set DATABASE_URL in .env.local (see .env.example).')
   return {
@@ -22,7 +22,7 @@ export function dbConfig(env = process.env) {
     password: env.ALLOYDB_PASSWORD || env.PGPASSWORD,
     database: env.ALLOYDB_DATABASE || env.PGDATABASE || 'postgres',
     ssl,
-    connectionTimeoutMillis: 10000,
+    connectionTimeoutMillis: 35000,
   }
 }
 

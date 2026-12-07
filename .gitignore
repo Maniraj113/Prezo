@@ -68,6 +68,17 @@ testing/test_*.mjs
 testing/check_*.mjs
 testing/fix_*.mjs
 testing/walkthrough_*.mjs
+testing/capture_*.mjs
+testing/debug_*.mjs
+testing/drop_old_overload.mjs
+testing/generate_test_cards.mjs
+testing/get_doc_ids.mjs
+testing/grant_all_functions.mjs
+testing/pregenerate_cards.mjs
+testing/validate_doctor_context.mjs
+testing/verify_checks.mjs
+extracted_deck_images/
+generated_deck_assets/
 ai_speech_output.txt
 eval_output.txt
 services/prezo-ai/eval_results.json
