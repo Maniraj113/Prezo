@@ -22,8 +22,14 @@ import { DEV_AUTH_COOKIE_NAME, isDevAuthEnabled, verifyDevToken } from '@/lib/de
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
-  // Prezo demo screens and API use a rep picker on synthetic data and do not need Supabase auth.
-  if (pathname === '/prezo' || pathname.startsWith('/prezo/') || pathname.startsWith('/api/prezo')) {
+  // Prezo demo screens, AI endpoints, and public website ingestion endpoints do not need Supabase auth.
+  if (
+    pathname === '/prezo' ||
+    pathname.startsWith('/prezo/') ||
+    pathname.startsWith('/api/prezo') ||
+    pathname === '/api/site/pilot' ||
+    pathname === '/api/site/track'
+  ) {
     return NextResponse.next()
   }
 
@@ -70,11 +76,8 @@ export async function proxy(request: NextRequest) {
 
   const hasAuth = hasSupabaseUser || !!devAuthEmployeeId
 
-  // 1. Root route: a visitor who is not signed in sees the public website (served from /site, the address bar stays "/").
-  // Signed-in users still go straight to their dashboard (see app/page.tsx).
-  if (!hasAuth && pathname === '/') {
-    return NextResponse.rewrite(new URL('/site', request.url))
-  }
+  // 1. Product app stays separate from the standalone marketing website (see website/).
+  // Unauthenticated visitors to "/" fall through to src/app/page.tsx -> /login.
 
   // 2. Protect all routes under /dashboard
   if (!hasAuth && pathname.startsWith('/dashboard')) {

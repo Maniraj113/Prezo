@@ -84,10 +84,15 @@ npm run prezo:ai:test    # AI service: 44 tests
 ## Live voice (talk to Prezo)
 Tap **Talk to Prezo (voice)** on a doctor's card (or open `/prezo/live`). A hands-free, interruptible conversation with Gemini Live in Tamil, Malayalam, Hindi or English; it looks up the doctor's last visit, drafts the visit for the rep to confirm, and hands off to the rep when judgement is needed. Needs `AI_MODE=live` and an AI Studio key. Check your key and pick the model with `npm run prezo:live:check`. Details, files, demo script and what is not yet tested against the real service: `docs/live-voice.md`.
 
-## Public website
-`/` shows the marketing site (`src/app/site/`) to visitors who are not signed in; signed-in reps still go straight to their dashboard. The same page is always at `/site`. It lists the Core (Rs 799) and Pro (Rs 1,499) plans from `docs/unit-economics.md`: change the prices in `src/app/site/page.tsx` (and the test in `page.test.tsx`) together with that doc. Demo screens are synthetic. Do not add customer logos, testimonials or numbers we have not measured.
+## Public website (separate from product)
+The public marketing website lives in its own standalone static directory [`website/`](website/index.html) (for Netlify / custom domain deployment) so marketing pages and the product app never mix. The product app (`/` -> `/login` -> `/dashboard`) only exposes the public ingestion endpoints (`/api/site/pilot` and `/api/site/track`) with CORS support, and displays captured leads, UTM attribution, and visitor engagement inside the protected **Website & Leads** screen (`/dashboard/admin/leads`).
 
-The pilot form saves to the `site_leads` table. Create it once on the database: `node testing/apply_sql.mjs db/alloydb/07_site_leads.sql`. Until then the form shows a polite "try again later" message. The table holds names and contact details people typed in, so keep access tight. The only protection against floods is a per-instance limit and a hidden trap field.
+Pricing on the website lists Core (Rs 799) and Pro (Rs 1,499) from `docs/unit-economics.md`. Demo screens are synthetic; do not add unverified customer logos, testimonials, or unmeasured claims.
+
+To enable full lead + visitor tracking on the database, run once:
+```bash
+node testing/apply_sql.mjs db/alloydb/07_site_leads.sql db/alloydb/08_site_tracking.sql
+```
 
 ## Troubleshooting
 - **Pages show errors like `Cannot find module ... [turbopack]_runtime.js` or `ENOENT ... .next`:** two dev servers overlapped. Stop every `npm run dev`, delete the `.next` folder, start one again.

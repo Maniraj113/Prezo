@@ -11,7 +11,7 @@ import {
   LayoutDashboard, Stethoscope, ClipboardList,
   LogOut, Package, ChevronRight, Zap, Users,
   BarChart3, FileSpreadsheet, CalendarDays, CalendarRange,
-  Menu, Shield, Gauge, Sparkles
+  Menu, Shield, Gauge, Sparkles, Globe
 } from 'lucide-react'
 import { getTenantBranding } from '@/lib/config/tenant'
 import { useHasMounted } from '@/lib/hooks'
@@ -35,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/dashboard/reports',  label: 'Executive Reports', icon: BarChart3,    roles: ['ceo'] },
   { href: '/dashboard/employees',label: 'Employees',     icon: Users,           roles: ['ceo', 'admin'] },
   { href: '/dashboard/admin',    label: 'Admin Panel',   icon: Shield,          roles: ['ceo', 'admin'] },
+  { href: '/dashboard/admin/leads', label: 'Website & Leads', icon: Globe,       roles: ['ceo', 'admin'] },
   // Shown only to the Ops Monitor allow-list (canSeeOpsMonitor), whatever the role
   { href: '/dashboard/admin/monitor', label: 'Ops Monitor', icon: Gauge, roles: [] },
 ]
