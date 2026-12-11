@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Prezo | Built for Medical Reps on Bikes. Built for Pharma Leaders.</title>
+  <meta name="description" content="Reps ride 70 km a day and skip laptop CRMs at 9 PM. Prezo turns 20 seconds of spoken Tamil, Malayalam, Hindi, or English into live doctor visit records, My Days attendance, Follow-ups, and Command Center visibility.">
+  <meta name="keywords" content="Prezo, Indian pharma field app, medical rep visit app, Tamil Malayalam Hindi voice visit log, doctor follow-up tracking, Tetraedge Tech">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Prezo | Don't Make Your Reps Type at 9 PM.">
+  <meta property="og:description" content="Separate mobile workflows for Field Reps (Daily Planner, My Doctors, 30s Check-In, Doctor 360, My Days) and Managers (Follow-ups, Command Center, PDF Reports).">
+  <meta property="og:image" content="assets/demo-poster.png">
+
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Prezo",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Android, iOS, Mobile Web (PWA)",
+    "description": "Mobile-first field execution software for Indian pharmaceutical, nutraceutical, OTC, and medical-device teams (10 to 300+ reps). Separate workflows for Field Reps (Daily Planner, My Doctors, 30-second Voice/Tap Check-In in Tamil, Malayalam, Hindi, and English, Doctor 360, My Days Calendar, Medicine Portfolio) and Managers/CEOs (Follow-up Tracking, Command Center, Team Visit Audit, Executive Reports). Optional Pro upgrade adds AI Talk Cards and Live Voice.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Tetraedge Tech",
+      "email": "c.maniraj113@gmail.com",
+      "address": { "@type": "PostalAddress", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "addressCountry": "IN" }
+    },
+    "offers": [
+      { "@type": "Offer", "name": "Prezo Core", "price": "799", "priceCurrency": "INR" },
+      { "@type": "Offer", "name": "Prezo Pro (Optional AI Upgrade)", "price": "1499", "priceCurrency": "INR" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#top" class="brand" data-track-event="cta_click" data-track-section="nav" data-track-label="Brand Logo">
+        <span class="brand-mark">P</span>
+        <span class="brand-text">Prezo</span>
+        <span class="brand-city">Chennai · India</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#views">A Day in Prezo</a>
+        <a href="#voice-demo">20s Voice Log</a>
+        <a href="#demo">Walkthrough</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#cta" class="btn btn-primary btn-sm" data-track-event="cta_click" data-track-section="nav" data-track-label="Try Pilot">Book Pilot</a>
+        <button type="button" id="mobile-menu-btn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">☰</button>
+      </div>
+    </div>
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile menu" hidden>
+      <a href="#views">A Day in Prezo (Rep vs Manager)</a>
+      <a href="#voice-demo">Try 20s Voice Example</a>
+      <a href="#demo">50s Mobile Walkthrough</a>
+      <a href="#pricing">Pricing (Core ₹799 · Pro ₹1,499)</a>
+      <a href="#faq">Questions</a>
+      <a href="#cta">Book 30-Day Pilot →</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Editorial Problem + Signature WhatsApp-vs-Prezo Contrast -->
+    <section class="hero" data-track-section="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker">Indian Pharma Field Execution</div>
+          <h1>Your reps ride 70 km a day. Don’t make them <em>type at 9 PM.</em></h1>
+          <p class="hero-sub">
+            When reporting takes 15 English fields, you only get “10 visits done sir” on WhatsApp. Prezo lets reps speak or tap a visit outside the clinic in 20 seconds — so managers see real promises, follow-ups, and headquarters momentum live.
+          </p>
+          <div class="hero-cta">
+            <a href="#cta" class="btn btn-primary" data-track-event="cta_click" data-track-section="hero" data-track-label="Book 30-Day Pilot">Book 30-Day Pilot</a>
+            <a href="#views" class="btn btn-outline" data-track-event="cta_click" data-track-section="hero" data-track-label="See Rep vs Manager">Rep vs Manager →</a>
+          </div>
+          <div class="hero-meta">
+            <span>Tamil · Malayalam · Hindi · English</span>
+            <span>·</span>
+            <span>5–10 Rep Paid Trial</span>
+          </div>
+        </div>
+
+        <!-- Signature Visual Contrast -->
+        <div class="contrast-stage" aria-label="Before and after comparison">
+          <div class="wa-bubble">
+            <div class="wa-top"><span>WhatsApp · Rep Group</span><span>9:12 PM</span></div>
+            “Sir visited 10 doctors today in T Nagar. All good.”
+            <div class="wa-miss">✕ Zero doctor promises · Zero follow-up dates · Zero visibility</div>
+          </div>
+
+          <div class="hero-flip">
+            <div class="mini-phone">
+              <img src="assets/mobile/rep-visit-log.png" alt="Prezo 30-second mobile visit check-in">
+            </div>
+            <div class="flip-copy">
+              <span class="flip-tag">With Prezo · 10:40 AM Outside Clinic</span>
+              <strong>Saved before he starts his bike.</strong>
+              <span>Commitment, products, notes &amp; next date captured in 20 seconds — then rolled up live to Manager Follow-ups &amp; Command Center.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crisp 4-Fact Bar -->
+    <section class="facts-bar" aria-label="Key outcomes">
+      <div class="wrap facts-row">
+        <div class="fact"><strong>&lt; 30s</strong><span>Outside Clinic</span></div>
+        <div class="fact"><strong>Same-Day</strong><span>Follow-Up Truth</span></div>
+        <div class="fact"><strong>2 Apps</strong><span>Rep &amp; Manager</span></div>
+        <div class="fact"><strong>₹799</strong><span>Per Rep / Mo</span></div>
+      </div>
+    </section>
+
+    <!-- Signature Interactive Day-in-the-Field Timeline (Unified Story + Rep vs Manager Segregation + Real Screens) -->
+    <section class="sec" id="views" data-track-section="views">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-label">One Day · Two Views</span>
+          <h2>Follow a Single Day From Rep’s Bike to Founder’s Desk</h2>
+          <p class="sec-sub">Filter by role or tap any hour to see the exact mobile screen used at that moment.</p>
+        </div>
+
+        <div class="role-filter" role="tablist" aria-label="Filter role view">
+          <button type="button" class="role-pill active" data-role-filter="all">Full Day</button>
+          <button type="button" class="role-pill" data-role-filter="rep">Field Rep View</button>
+          <button type="button" class="role-pill" data-role-filter="mgr">Manager &amp; CEO View</button>
+        </div>
+
+        <div class="timeline-grid">
+          <div class="step-list" id="timeline-steps">
+            <button type="button" class="step-btn active" data-role="rep" data-img="assets/mobile/rep-planner.png" data-title="08:45 AM · Rep’s Daily Planner" data-desc="Karthik opens his phone before leaving home: Focus &amp; overdue doctors are already queued by headquarters.">
+              <div class="step-top"><span class="step-time">08:45 AM</span><span class="step-role">Rep</span></div>
+              <strong>Morning Daily Plan</strong>
+              <p>Focus &amp; overdue doctors queued before leaving home.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-doctors.png" data-title="10:15 AM · My Doctors Cadence" data-desc="Outside Lifeline Clinic: sees 0 of 2 monthly visits and Focus priority at a glance, then taps Log.">
+              <div class="step-top"><span class="step-time">10:15 AM</span><span class="step-role">Rep</span></div>
+              <strong>My Doctors &amp; Cadence</strong>
+              <p>Monthly visit progress, Focus tags &amp; overdue alerts.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-visit-log.png" data-title="10:40 AM · &lt;30s Check-In" data-desc="Speaks 20 seconds in Tamil, Malayalam, Hindi, or English — Prezo fills products, promise, and next visit.">
+              <div class="step-top"><span class="step-time">10:40 AM</span><span class="step-role">Rep</span></div>
+              <strong>&lt;30s Voice Check-In</strong>
+              <p>Speak or tap commitment, vibe &amp; products before riding off.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-doctor-360.png" data-title="11:20 AM · Doctor 360 &amp; Promises" data-desc="Every past note, regional-language doctor promise, and next planned visit stays pinned to that doctor.">
+              <div class="step-top"><span class="step-time">11:20 AM</span><span class="step-role">Rep</span></div>
+              <strong>Doctor 360 History</strong>
+              <p>Notes &amp; promises saved in the rep’s own language.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-my-days.png" data-title="06:30 PM · My Days &amp; Medicines" data-desc="Zero evening Excel: visits automatically update My Days calendar, field attendance, and leave logs alongside Medicine MRPs.">
+              <div class="step-top"><span class="step-time">06:30 PM</span><span class="step-role">Rep</span></div>
+              <strong>My Days &amp; Medicines</strong>
+              <p>Monthly attendance calendar, visits &amp; product MRPs.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-followups.png" data-title="04:15 PM · Manager Follow-Up Queue" data-desc="No 8 PM WhatsApp chasing: Area Manager sees Planned, Visited, Pending &amp; Missed per rep while clinics are still open.">
+              <div class="step-top"><span class="step-time">04:15 PM</span><span class="step-role">Manager</span></div>
+              <strong>Follow-up Tracking</strong>
+              <p>Spot missed &amp; pending rep calls before evening.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-team-visits.png" data-title="05:30 PM · Team Visit Feed" data-desc="Read real clinic notes logged by reps across Chennai, Madurai, Kochi, and Coimbatore in English, Tamil, Hindi, or Malayalam.">
+              <div class="step-top"><span class="step-time">05:30 PM</span><span class="step-role">Manager</span></div>
+              <strong>Team Visit Audit</strong>
+              <p>Real clinic feedback across every headquarters.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-overview.png" data-title="09:00 AM · Founder’s Command Center" data-desc="Monday review runs on live truth: Rep/AM/DM visits, Doctors Met Twice, Commitments, Secondary Sales &amp; PDF Reports.">
+              <div class="step-top"><span class="step-time">09:00 AM</span><span class="step-role">CEO</span></div>
+              <strong>Command Center &amp; PDF</strong>
+              <p>Commitments, secondary sales &amp; division PDF export.</p>
+            </button>
+
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-prep-pro.png" data-title="Optional Pro · AI Prep &amp; Signals" data-desc="Turn on Pro AI whenever ready: pre-visit Talk Cards with verified links, Live Voice, and stalled doctor alerts.">
+              <div class="step-top"><span class="step-time">PRO AI</span><span class="step-role">Optional</span></div>
+              <strong>Optional AI Prep (Pro)</strong>
+              <p>Sourced pre-visit angles &amp; stalled doctor signals.</p>
+            </button>
+          </div>
+
+          <div class="phone-stage">
+            <div class="phone-bezel">
+              <img id="timeline-img" src="assets/mobile/rep-planner.png" alt="Prezo mobile app screen">
+            </div>
+            <div class="stage-note">
+              <strong id="timeline-title">08:45 AM · Rep’s Daily Planner</strong>
+              <span id="timeline-desc">Karthik opens his phone before leaving home: Focus &amp; overdue doctors are already queued by headquarters.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 20-Second Voice Demo (Tap a language to see real field capture) -->
+    <section class="sec sec-white" id="voice-demo" data-track-section="voice-demo">
+      <div class="wrap">
+        <div class="voice-box">
+          <div>
+            <span class="sec-label">Why Reps Actually Use It</span>
+            <h2>Tap a Language. See 20 Seconds Become a Clean Report.</h2>
+          </div>
+          <div class="voice-tabs" role="tablist" aria-label="Choose language example">
+            <button type="button" class="voice-tab active" data-lang="ta">தமிழ் (Tamil)</button>
+            <button type="button" class="voice-tab" data-lang="ml">മലയാളം (Malayalam)</button>
+            <button type="button" class="voice-tab" data-lang="hi">हिन्दी (Hindi)</button>
+            <button type="button" class="voice-tab" data-lang="en">English</button>
+          </div>
+          <div class="voice-grid">
+            <div class="voice-quote">
+              <small id="voice-lang-label">Rep speaks outside clinic (Tamil)</small>
+              <span id="voice-spoken">“Dr. Priya paarthen. Vitaboost D3 drops pathi pesinen. 15 patients-ku prescribe pannuren-nu sonnanga. Next visit Nov 18.”</span>
+            </div>
+            <div class="voice-parsed">
+              <div class="vp-item"><small>Product</small><strong id="vp-product">Vitaboost D3 Drops</strong></div>
+              <div class="vp-item"><small>Commitment</small><strong id="vp-commit">Promised (15 patients)</strong></div>
+              <div class="vp-item"><small>Doctor Vibe</small><strong id="vp-vibe">Interested</strong></div>
+              <div class="vp-item"><small>Next Follow-Up</small><strong id="vp-next">18 Nov · Queued</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 50s Walkthrough Video -->
+    <section class="sec" id="demo" data-track-section="demo">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-label">Mobile Walkthrough</span>
+          <h2>Watch Karthik’s Day &amp; Your Manager View in 50 Seconds</h2>
+        </div>
+        <div class="video-wrap">
+          <video id="demo-video" controls playsinline preload="metadata" poster="assets/demo-poster.png">
+            <source src="assets/prezo_commercial_demo.mp4" type="video/mp4">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Ledger -->
+    <section class="sec sec-white" id="pricing" data-track-section="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-label">Transparent Pricing</span>
+          <h2>Start With Core Execution. Add AI Only If You Want It.</h2>
+          <p class="sec-sub">Per rep per month, billed annually. Excludes 18% GST. Minimum 10 reps.</p>
+        </div>
+
+        <div class="pricing-ledger">
+          <article class="tier">
+            <div class="tier-top">
+              <h3>Core</h3>
+              <span class="tier-badge">Start Here</span>
+            </div>
+            <p class="tier-price"><strong>₹799</strong> / rep / month</p>
+            <ul class="tier-list">
+              <li>Rep Mobile: Daily Planner, My Doctors, Doctor 360 &amp; Medicines</li>
+              <li>&lt;30s Voice &amp; Tap Check-In (Tamil, Malayalam, Hindi, English)</li>
+              <li>My Days attendance calendar &amp; Activity History</li>
+              <li>Manager Mobile: Follow-up Tracking, Command Center &amp; PDF Reports</li>
+              <li>Rep confirms every entry before saving</li>
+            </ul>
+            <a href="#cta" class="btn btn-primary" data-track-event="cta_click" data-track-section="pricing" data-track-label="Book Pilot Core">Book 30-Day Pilot</a>
+          </article>
+
+          <article class="tier">
+            <div class="tier-top">
+              <h3>Pro</h3>
+              <span class="tier-badge opt">Optional AI Upgrade</span>
+            </div>
+            <p class="tier-price"><strong>₹1,499</strong> / rep / month</p>
+            <ul class="tier-list">
+              <li>Everything in Core</li>
+              <li>Pre-visit AI Talk Cards with verified source links</li>
+              <li>Live voice assistant (5 min/rep/working day included)</li>
+              <li>Manager Prep Results &amp; stalled doctor signals</li>
+              <li>Nothing is ever sent to a doctor automatically</li>
+            </ul>
+            <a href="#cta" class="btn btn-outline" data-track-event="cta_click" data-track-section="pricing" data-track-label="Enquire Pro">Enquire About Pro</a>
+          </article>
+        </div>
+
+        <div class="pilot-note" id="wedge">
+          <strong>30-Day Paid Pilot:</strong> Test Prezo with 5–10 reps at ₹799/rep (live in 1 week), credited 100% toward your first annual invoice. We agree three measurable targets upfront: same-day visit reporting rate, time to log per call, and week-4 active rep usage.
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sec" id="faq" data-track-section="faq">
+      <div class="wrap narrow">
+        <div class="sec-head">
+          <span class="sec-label">Questions</span>
+          <h2>Straight Answers</h2>
+        </div>
+        <details class="faq-item">
+          <summary>Do we have to use AI from day one?</summary>
+          <p>No. Start with Core (Daily Planner, My Doctors, 30s Check-In, Doctor 360, My Days, Follow-ups, Command Center). Pro AI is an optional upgrade.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How is Manager View separated from Rep View?</summary>
+          <p>Reps see only their own plan, doctors, check-in, My Days, and medicines. Area Managers, Division Managers, and CEOs see Follow-up Tracking, Command Center, Team Visit Audit, and PDF Reports scoped to their team.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does Prezo message doctors directly?</summary>
+          <p>No. Nothing is ever sent to a doctor, and reps confirm every visit record before saving.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can reps use voice while riding?</summary>
+          <p>No — reps use voice only when safely parked or standing outside a clinic.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What happens when I submit an enquiry below?</summary>
+          <p>We receive an instant alert and reply within one business day to schedule a 15-minute live walkthrough of both Rep and Manager views.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Enquiry CTA -->
+    <section class="sec cta-sec" id="cta" data-track-section="cta">
+      <div class="wrap cta-grid">
+        <div>
+          <span class="sec-label">Book a 30-Day Pilot</span>
+          <h2>See Both Views Live With 5–10 Reps</h2>
+          <p class="sec-sub">Built for pharma, nutraceutical, OTC, and medical-device teams across India (30–300+ reps; minimum 10).</p>
+          <ul class="cta-points">
+            <li>Live in under a week with your doctor &amp; product list</li>
+            <li>Baseline same-day reporting measured before day one</li>
+            <li>Tamil Nadu, Kerala, Hindi belt &amp; Pan-India support</li>
+          </ul>
+        </div>
+
+        <div>
+          <form class="form-card" id="pilot-form" novalidate>
+            <label>Your name
+              <input name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="e.g. Karthik Subramanian">
+            </label>
+            <label>Company name
+              <input name="company" autocomplete="organization" required minlength="2" maxlength="120" placeholder="e.g. Apex Formulations Pvt Ltd">
+            </label>
+            <div class="form-row2">
+              <label>Your role
+                <select name="role" required>
+                  <option value="" disabled selected>Choose</option>
+                  <option value="Sales head">Sales head</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Field rep">Field rep</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Team size
+                <select name="team_size" required>
+                  <option value="" disabled selected>Choose</option>
+                  <option value="1-9 reps">1-9 reps</option>
+                  <option value="10-50 reps">10-50 reps</option>
+                  <option value="51-200 reps">51-200 reps</option>
+                  <option value="200+ reps">200+ reps</option>
+                </select>
+              </label>
+            </div>
+            <label>Work email or phone
+              <input name="contact" autocomplete="email" inputmode="email" required maxlength="120" placeholder="name@company.com or +91 98XXXXXXXX">
+            </label>
+            <label>States or languages (optional)
+              <textarea name="message" rows="2" maxlength="500" placeholder="e.g. 45 reps in TN & Kerala"></textarea>
+            </label>
+            <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field">
+            <label class="check-label">
+              <input type="checkbox" name="consent" required>
+              <span>I agree to be contacted by Tetraedge Tech about Prezo.</span>
+            </label>
+            <div id="pilot-error" class="form-err" role="alert" hidden></div>
+            <button id="pilot-submit" class="btn btn-primary" type="submit">Book 30-Day Pilot</button>
+          </form>
+
+          <div id="pilot-done" class="form-done" role="status" hidden>
+            <div><strong>Thank you!</strong> We received your enquiry and will reach out within one business day.</div>
+            <div>
+              <a id="pilot-wa-link" href="https://wa.me/919952190158" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                Need an urgent call? Message Founder on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="founder">
+          <div class="avatar">M</div>
+          <div>
+            <h4>Maniraj Chandrasekar</h4>
+            <div class="founder-role">Founder, Prezo · Tetraedge Tech</div>
+            <p>12+ years building enterprise workflow systems before spending months with South Indian pharma leaders and reps to solve mobile reporting adoption.</p>
+          </div>
+        </div>
+        <div class="foot-links">
+          <a href="mailto:c.maniraj113@gmail.com" data-track-event="cta_click" data-track-section="footer" data-track-label="Email Founder">Email: c.maniraj113@gmail.com</a>
+          <a href="tel:+919952190158" data-track-event="cta_click" data-track-section="footer" data-track-label="Call Founder">Phone: +91 99521 90158</a>
+          <a href="https://wa.me/919952190158" target="_blank" rel="noopener noreferrer" data-track-event="cta_click" data-track-section="footer" data-track-label="WhatsApp Founder">WhatsApp: +91 99521 90158</a>
+          <a href="docs/Prezo_Pitch_Guide.pdf" download data-track-event="deck_download" data-track-section="footer" data-track-label="Footer Brochure">Product Brochure (.pdf)</a>
+        </div>
+      </div>
+      <div class="copy-row">
+        <span>© 2026 Tetraedge Tech · Prezo. All rights reserved.</span>
+        <span>Chennai, Tamil Nadu, India</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="mobile-bar" class="mobile-bar" role="region" aria-label="Quick enquiry actions" hidden>
+    <a href="#cta" class="btn btn-primary" data-track-event="cta_click" data-track-section="mobile_bar" data-track-label="Sticky Book Pilot">Book 30-Day Pilot</a>
+    <a href="https://wa.me/919952190158" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-track-event="cta_click" data-track-section="mobile_bar" data-track-label="Sticky WhatsApp">WhatsApp</a>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>
