@@ -97,6 +97,73 @@
     );
   });
 
+  // Hero Screen Switcher (Full-Height Rep & Manager Preview)
+  var HERO_SCREENS = {
+    'rep-log': {
+      main: 'assets/mobile/rep-visit-log.png',
+      alt: 'Prezo rep 20-second mobile clinic check-in with Tamil, Malayalam, Hindi and English voice button',
+      side: 'assets/mobile/mgr-team-visits.png',
+      nextKey: 'mgr-feed',
+      badge: 'Field Rep · Outside Clinic',
+      text: 'Speak or tap commitment, products & vibe in 20 seconds — zero 9 PM Excel.',
+    },
+    'mgr-feed': {
+      main: 'assets/mobile/mgr-team-visits.png',
+      alt: 'Prezo manager multi-language team activity history across headquarters',
+      side: 'assets/mobile/mgr-followups.png',
+      nextKey: 'mgr-followup',
+      badge: 'Manager · Live Team Feed',
+      text: 'Inspect real clinic notes across Chennai, Madurai & Kochi in English, Hindi, Tamil or Malayalam.',
+    },
+    'mgr-followup': {
+      main: 'assets/mobile/mgr-followups.png',
+      alt: 'Prezo manager follow-up tracking roster with Planned, Done, Adhoc and Missed counts',
+      side: 'assets/mobile/rep-doctors.png',
+      nextKey: 'rep-log',
+      badge: 'Manager · Follow-Up Queue',
+      text: 'Spot planned vs completed vs missed calls per rep while clinics are still open.',
+    },
+  };
+
+  var heroTabs = document.querySelectorAll('[data-hero-screen]');
+  var heroMainImg = document.getElementById('hero-main-img');
+  var heroSideImg = document.getElementById('hero-side-img');
+  var heroSideTrigger = document.getElementById('hero-side-trigger');
+  var heroCapBadge = document.getElementById('hero-cap-badge');
+  var heroCapText = document.getElementById('hero-cap-text');
+  var activeHeroKey = 'rep-log';
+
+  function setHeroScreen(key) {
+    var cfgScreen = HERO_SCREENS[key];
+    if (!cfgScreen) return;
+    activeHeroKey = key;
+    heroTabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-hero-screen') === key); });
+    if (heroMainImg) {
+      heroMainImg.setAttribute('src', cfgScreen.main);
+      heroMainImg.setAttribute('alt', cfgScreen.alt);
+    }
+    if (heroSideImg) heroSideImg.setAttribute('src', cfgScreen.side);
+    if (heroCapBadge) heroCapBadge.textContent = cfgScreen.badge;
+    if (heroCapText) heroCapText.textContent = cfgScreen.text;
+  }
+
+  heroTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var key = tab.getAttribute('data-hero-screen');
+      setHeroScreen(key);
+      track('cta_click', 'hero', 'Hero preview: ' + key);
+    });
+  });
+
+  if (heroSideTrigger) {
+    heroSideTrigger.addEventListener('click', function () {
+      var cur = HERO_SCREENS[activeHeroKey];
+      var nextKey = cur ? cur.nextKey : 'mgr-feed';
+      setHeroScreen(nextKey);
+      track('cta_click', 'hero', 'Hero side swap: ' + nextKey);
+    });
+  }
+
   // Day-in-the-Field Interactive Timeline + Role Filter
   var stepBtns = document.querySelectorAll('.step-btn');
   var tlImg = document.getElementById('timeline-img');

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Prezo | Built for Medical Reps on Bikes. Built for Pharma Leaders.</title>
-  <meta name="description" content="Reps ride 70 km a day and skip laptop CRMs at 9 PM. Prezo turns 20 seconds of spoken Tamil, Malayalam, Hindi, or English into live doctor visit records, My Days attendance, Follow-ups, and Command Center visibility.">
+  <title>Prezo | Mobile Field Execution for Indian Pharma Teams</title>
+  <meta name="description" content="Stop chasing 9 PM WhatsApp updates from field reps. Prezo turns 20 seconds of spoken Tamil, Malayalam, Hindi, or English into live doctor visit records, My Days attendance, Follow-up Tracking, and Command Center visibility.">
   <meta name="keywords" content="Prezo, Indian pharma field app, medical rep visit app, Tamil Malayalam Hindi voice visit log, doctor follow-up tracking, Tetraedge Tech">
   <meta name="robots" content="index, follow">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Prezo | Don't Make Your Reps Type at 9 PM.">
-  <meta property="og:description" content="Separate mobile workflows for Field Reps (Daily Planner, My Doctors, 30s Check-In, Doctor 360, My Days) and Managers (Follow-ups, Command Center, PDF Reports).">
+  <meta property="og:title" content="Prezo | Mobile Field Execution for Indian Pharma Teams">
+  <meta property="og:description" content="Separate mobile workflows for Field Reps (Daily Planner, My Doctors, 30s Check-In, Doctor 360, My Days) and Managers (Follow-ups, Team Feed, Command Center, PDF Reports).">
   <meta property="og:image" content="assets/demo-poster.png">
 
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
   <script type="application/ld+json">
@@ -49,7 +49,7 @@
         <span class="brand-city">Chennai · India</span>
       </a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#views">A Day in Prezo</a>
+        <a href="#views">Rep vs Manager</a>
         <a href="#voice-demo">20s Voice Log</a>
         <a href="#demo">Walkthrough</a>
         <a href="#pricing">Pricing</a>
@@ -61,7 +61,7 @@
       </div>
     </div>
     <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile menu" hidden>
-      <a href="#views">A Day in Prezo (Rep vs Manager)</a>
+      <a href="#views">Rep vs Manager Screens</a>
       <a href="#voice-demo">Try 20s Voice Example</a>
       <a href="#demo">50s Mobile Walkthrough</a>
       <a href="#pricing">Pricing (Core ₹799 · Pro ₹1,499)</a>
@@ -71,65 +71,78 @@
   </header>
 
   <main id="top">
-    <!-- Hero: Editorial Problem + Signature WhatsApp-vs-Prezo Contrast -->
+    <!-- Hero: Clear Value Prop + Full-Size Crisp Dual Mobile Screen Showcase -->
     <section class="hero" data-track-section="hero">
       <div class="wrap hero-grid">
-        <div>
-          <div class="kicker">Indian Pharma Field Execution</div>
-          <h1>Your reps ride 70 km a day. Don’t make them <em>type at 9 PM.</em></h1>
+        <div class="hero-copy">
+          <div class="kicker">Mobile Field App · Indian Pharma Teams</div>
+          <h1>Stop Chasing <span>9 PM WhatsApp Updates</span> From Field Reps.</h1>
           <p class="hero-sub">
-            When reporting takes 15 English fields, you only get “10 visits done sir” on WhatsApp. Prezo lets reps speak or tap a visit outside the clinic in 20 seconds — so managers see real promises, follow-ups, and headquarters momentum live.
+            Reps log any clinic visit in 20 seconds by speaking or tapping in Tamil, Malayalam, Hindi, or English — managers get live follow-ups, promises, and headquarters coverage automatically.
           </p>
+
+          <div class="hero-roles" aria-label="Two dedicated apps">
+            <div class="role-chip">
+              <strong>Field Rep App</strong>
+              <span>Daily Plan · 20s Voice Log · Doctor 360 · My Days</span>
+            </div>
+            <div class="role-chip">
+              <strong>Manager &amp; CEO App</strong>
+              <span>Follow-up Queue · Multi-Language Feed · Command Center</span>
+            </div>
+          </div>
+
           <div class="hero-cta">
             <a href="#cta" class="btn btn-primary" data-track-event="cta_click" data-track-section="hero" data-track-label="Book 30-Day Pilot">Book 30-Day Pilot</a>
-            <a href="#views" class="btn btn-outline" data-track-event="cta_click" data-track-section="hero" data-track-label="See Rep vs Manager">Rep vs Manager →</a>
+            <a href="#demo" class="btn btn-outline" data-track-event="cta_click" data-track-section="hero" data-track-label="Watch 50s Walkthrough">▶ 50s Walkthrough</a>
           </div>
           <div class="hero-meta">
-            <span>Tamil · Malayalam · Hindi · English</span>
-            <span>·</span>
-            <span>5–10 Rep Paid Trial</span>
+            <span>From ₹799/rep/mo · Live in 5 days · 5–10 Rep Pilot</span>
           </div>
         </div>
 
-        <!-- Signature Visual Contrast -->
-        <div class="contrast-stage" aria-label="Before and after comparison">
-          <div class="wa-bubble">
-            <div class="wa-top"><span>WhatsApp · Rep Group</span><span>9:12 PM</span></div>
-            “Sir visited 10 doctors today in T Nagar. All good.”
-            <div class="wa-miss">✕ Zero doctor promises · Zero follow-up dates · Zero visibility</div>
+        <!-- Full-Height Uncropped Mobile Showcase -->
+        <div class="hero-showcase" aria-label="Live mobile product screens">
+          <div class="hero-tabs" role="tablist" aria-label="Switch mobile preview">
+            <button type="button" class="hero-tab active" data-hero-screen="rep-log">Rep Check-In</button>
+            <button type="button" class="hero-tab" data-hero-screen="mgr-feed">Manager Feed</button>
+            <button type="button" class="hero-tab" data-hero-screen="mgr-followup">Follow-Ups</button>
           </div>
 
-          <div class="hero-flip">
-            <div class="mini-phone">
-              <img src="assets/mobile/rep-visit-log.png" alt="Prezo 30-second mobile visit check-in">
+          <div class="stage-phones">
+            <div class="hero-phone main-phone">
+              <img id="hero-main-img" src="assets/mobile/rep-visit-log.png" alt="Prezo rep 20-second mobile clinic check-in with Tamil, Malayalam, Hindi and English voice button">
             </div>
-            <div class="flip-copy">
-              <span class="flip-tag">With Prezo · 10:40 AM Outside Clinic</span>
-              <strong>Saved before he starts his bike.</strong>
-              <span>Commitment, products, notes &amp; next date captured in 20 seconds — then rolled up live to Manager Follow-ups &amp; Command Center.</span>
+            <div class="hero-phone side-phone" id="hero-side-trigger" title="Click to inspect Manager screen">
+              <img id="hero-side-img" src="assets/mobile/mgr-team-visits.png" alt="Prezo manager multi-language team activity history across headquarters">
             </div>
+          </div>
+
+          <div class="stage-caption">
+            <span class="cap-badge" id="hero-cap-badge">Field Rep · Outside Clinic</span>
+            <span class="cap-text" id="hero-cap-text">Speak or tap commitment, products &amp; vibe in 20 seconds — zero 9 PM Excel.</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Crisp 4-Fact Bar -->
+    <!-- Crisp Light Architectural Metric Band -->
     <section class="facts-bar" aria-label="Key outcomes">
       <div class="wrap facts-row">
-        <div class="fact"><strong>&lt; 30s</strong><span>Outside Clinic</span></div>
-        <div class="fact"><strong>Same-Day</strong><span>Follow-Up Truth</span></div>
-        <div class="fact"><strong>2 Apps</strong><span>Rep &amp; Manager</span></div>
-        <div class="fact"><strong>₹799</strong><span>Per Rep / Mo</span></div>
+        <div class="fact"><strong>20 Sec</strong><span>Clinic Check-In</span></div>
+        <div class="fact"><strong>4 Languages</strong><span>TA · ML · HI · EN</span></div>
+        <div class="fact"><strong>2 Apps</strong><span>Rep &amp; Manager Views</span></div>
+        <div class="fact"><strong>₹799</strong><span>Per Rep / Month</span></div>
       </div>
     </section>
 
-    <!-- Signature Interactive Day-in-the-Field Timeline (Unified Story + Rep vs Manager Segregation + Real Screens) -->
+    <!-- Interactive Day-in-the-Field Timeline (Unified Story + Rep vs Manager Segregation + Real Screens) -->
     <section class="sec" id="views" data-track-section="views">
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-label">One Day · Two Views</span>
           <h2>Follow a Single Day From Rep’s Bike to Founder’s Desk</h2>
-          <p class="sec-sub">Filter by role or tap any hour to see the exact mobile screen used at that moment.</p>
+          <p class="sec-sub">Filter by role or tap any step to inspect the exact mobile screen used in the field.</p>
         </div>
 
         <div class="role-filter" role="tablist" aria-label="Filter role view">
@@ -140,43 +153,43 @@
 
         <div class="timeline-grid">
           <div class="step-list" id="timeline-steps">
-            <button type="button" class="step-btn active" data-role="rep" data-img="assets/mobile/rep-planner.png" data-title="08:45 AM · Rep’s Daily Planner" data-desc="Karthik opens his phone before leaving home: Focus &amp; overdue doctors are already queued by headquarters.">
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-planner.png" data-title="08:45 AM · Rep’s Morning Daily Plan" data-desc="Rep opens his phone before leaving home: headquarters priorities, today’s queue, and overdue doctors are one tap away.">
               <div class="step-top"><span class="step-time">08:45 AM</span><span class="step-role">Rep</span></div>
               <strong>Morning Daily Plan</strong>
               <p>Focus &amp; overdue doctors queued before leaving home.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-doctors.png" data-title="10:15 AM · My Doctors Cadence" data-desc="Outside Lifeline Clinic: sees 0 of 2 monthly visits and Focus priority at a glance, then taps Log.">
+            <button type="button" class="step-btn active" data-role="rep" data-img="assets/mobile/rep-doctors.png" data-title="10:15 AM · My Doctors &amp; Overdue Alerts" data-desc="Outside clinic: sees Focus priority, 0 of 2 monthly visits, and overdue days at a glance — then taps Log.">
               <div class="step-top"><span class="step-time">10:15 AM</span><span class="step-role">Rep</span></div>
               <strong>My Doctors &amp; Cadence</strong>
               <p>Monthly visit progress, Focus tags &amp; overdue alerts.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-visit-log.png" data-title="10:40 AM · &lt;30s Check-In" data-desc="Speaks 20 seconds in Tamil, Malayalam, Hindi, or English — Prezo fills products, promise, and next visit.">
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-visit-log.png" data-title="10:40 AM · &lt;30s Voice Check-In" data-desc="Speaks 20 seconds in Tamil, Malayalam, Hindi, or English — Prezo captures commitment, vibe, products &amp; notes cleanly.">
               <div class="step-top"><span class="step-time">10:40 AM</span><span class="step-role">Rep</span></div>
               <strong>&lt;30s Voice Check-In</strong>
               <p>Speak or tap commitment, vibe &amp; products before riding off.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-doctor-360.png" data-title="11:20 AM · Doctor 360 &amp; Promises" data-desc="Every past note, regional-language doctor promise, and next planned visit stays pinned to that doctor.">
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-doctor-360.png" data-title="11:20 AM · Doctor 360 &amp; Promises" data-desc="Every past discussion note, regional-language doctor promise, and next planned visit stays pinned to that doctor.">
               <div class="step-top"><span class="step-time">11:20 AM</span><span class="step-role">Rep</span></div>
               <strong>Doctor 360 History</strong>
               <p>Notes &amp; promises saved in the rep’s own language.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-my-days.png" data-title="06:30 PM · My Days &amp; Medicines" data-desc="Zero evening Excel: visits automatically update My Days calendar, field attendance, and leave logs alongside Medicine MRPs.">
+            <button type="button" class="step-btn" data-role="rep" data-img="assets/mobile/rep-my-days.png" data-title="06:30 PM · My Days &amp; Medicines" data-desc="Zero evening Excel: visits automatically update the My Days attendance calendar, field days, and leave history.">
               <div class="step-top"><span class="step-time">06:30 PM</span><span class="step-role">Rep</span></div>
               <strong>My Days &amp; Medicines</strong>
               <p>Monthly attendance calendar, visits &amp; product MRPs.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-followups.png" data-title="04:15 PM · Manager Follow-Up Queue" data-desc="No 8 PM WhatsApp chasing: Area Manager sees Planned, Visited, Pending &amp; Missed per rep while clinics are still open.">
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-followups.png" data-title="04:15 PM · Manager Follow-Up Queue" data-desc="No 8 PM WhatsApp chasing: Area Manager sees Planned, Visited, Pending &amp; Missed per rep across headquarters.">
               <div class="step-top"><span class="step-time">04:15 PM</span><span class="step-role">Manager</span></div>
               <strong>Follow-up Tracking</strong>
               <p>Spot missed &amp; pending rep calls before evening.</p>
             </button>
 
-            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-team-visits.png" data-title="05:30 PM · Team Visit Feed" data-desc="Read real clinic notes logged by reps across Chennai, Madurai, Kochi, and Coimbatore in English, Tamil, Hindi, or Malayalam.">
+            <button type="button" class="step-btn" data-role="mgr" data-img="assets/mobile/mgr-team-visits.png" data-title="05:30 PM · Multi-Language Team Feed" data-desc="Managers inspect real clinic notes logged across Chennai, Madurai, Kochi &amp; Coimbatore in English, Tamil, Hindi, or Malayalam.">
               <div class="step-top"><span class="step-time">05:30 PM</span><span class="step-role">Manager</span></div>
               <strong>Team Visit Audit</strong>
               <p>Real clinic feedback across every headquarters.</p>
@@ -197,18 +210,18 @@
 
           <div class="phone-stage">
             <div class="phone-bezel">
-              <img id="timeline-img" src="assets/mobile/rep-planner.png" alt="Prezo mobile app screen">
+              <img id="timeline-img" src="assets/mobile/rep-doctors.png" alt="Prezo mobile app screen">
             </div>
             <div class="stage-note">
-              <strong id="timeline-title">08:45 AM · Rep’s Daily Planner</strong>
-              <span id="timeline-desc">Karthik opens his phone before leaving home: Focus &amp; overdue doctors are already queued by headquarters.</span>
+              <strong id="timeline-title">10:15 AM · My Doctors &amp; Overdue Alerts</strong>
+              <span id="timeline-desc">Outside clinic: sees Focus priority, 0 of 2 monthly visits, and overdue days at a glance — then taps Log.</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive 20-Second Voice Demo (Tap a language to see real field capture) -->
+    <!-- Interactive 20-Second Voice Demo -->
     <section class="sec sec-white" id="voice-demo" data-track-section="voice-demo">
       <div class="wrap">
         <div class="voice-box">
@@ -243,7 +256,7 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="sec-label">Mobile Walkthrough</span>
-          <h2>Watch Karthik’s Day &amp; Your Manager View in 50 Seconds</h2>
+          <h2>Watch Both Rep &amp; Manager Mobile Views in 50 Seconds</h2>
         </div>
         <div class="video-wrap">
           <video id="demo-video" controls playsinline preload="metadata" poster="assets/demo-poster.png">
